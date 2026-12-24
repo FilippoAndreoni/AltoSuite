@@ -68,20 +68,32 @@ func notify(_ i: Int, _ q: Quota) {
   }
 }
 enum ProbeError: Error { case missing, invalid, timeout }
+#if arch(x86_64)
+let brewDirs = ["/usr/local/bin","/opt/homebrew/bin"]
+#else
+let brewDirs = ["/opt/homebrew/bin","/usr/local/bin"]
+#endif
+func cliPath(_ tool:String)throws -> String{
+ for dir in brewDirs+[home.appendingPathComponent(".local/bin").path] {
+  let path=dir+"/"+tool
+  if FileManager.default.isExecutableFile(atPath:path){return path}
+ }
+ throw ProbeError.missing
+}
 func makeProcess(_ path: String, _ args: [String], _ dir: URL) -> Process {
   let p = Process()
   p.executableURL = URL(fileURLWithPath: path)
   p.arguments = args
   p.currentDirectoryURL = dir
   var env = ProcessInfo.processInfo.environment
-  env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+  env["PATH"] = brewDirs.joined(separator:":")+":/usr/bin:/bin:/usr/sbin:/sbin"
   p.environment = env
   p.standardError = FileHandle.nullDevice
   return p
 }
 func rpc() throws -> [Quota] {
   let p = makeProcess(
-    "/opt/homebrew/bin/codex", ["-s", "read-only", "-a", "never", "app-server"], support)
+    try cliPath("codex"), ["-s", "read-only", "-a", "never", "app-server"], support)
   let input = Pipe()
   let output = Pipe()
   p.standardInput = input
@@ -150,7 +162,7 @@ func claude() throws -> [Quota] {
       return x == y ? a < b : x
     }).first
   else { throw ProbeError.missing }
-  let p = makeProcess("/usr/bin/expect", [script], URL(fileURLWithPath: dir))
+  let p = makeProcess("/usr/bin/expect", [script,try cliPath("claude")], URL(fileURLWithPath: dir))
   p.standardOutput = FileHandle.nullDevice
   p.standardInput = FileHandle.nullDevice
   try p.run()

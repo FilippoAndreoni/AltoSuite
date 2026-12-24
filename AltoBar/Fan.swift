@@ -3,7 +3,7 @@ import SwiftUI
 
 extension Reading {
   var bounds: ClosedRange<Double>? {
-    guard modelID=="MacBookPro17,1",fanCount == 1, minimum >= 1, minimum < limit, limit <= 20000,
+    guard modelID == "MacBookPro17,1", fanCount == 1, minimum >= 1, minimum < limit, limit <= 20000,
       minimum.rounded(.up) < limit.rounded(.down)
     else { return nil }
     return minimum.rounded(.up)...limit.rounded(.down)
@@ -184,7 +184,7 @@ final class FanSession: ObservableObject {
       if automatic { stop() }
       return
     }
-    guard modelID=="MacBookPro17,1" else{return}
+    guard modelID == "MacBookPro17,1" else { return }
     guard available else {
       message = "È necessario Stats in Applicazioni."
       return
@@ -296,7 +296,7 @@ struct RPMTrack: View {
       let width = max(1, geo.size.width - 18)
       let x = width * min(1, max(0, fan.speed / range.upperBound))
       ZStack(alignment: .leading) {
-        Capsule().fill(.white.opacity(0.16)).frame(height: 5)
+        Capsule().fill(.primary.opacity(0.16)).frame(height: 5)
         Capsule().fill(hues[2]).frame(width: x + 9, height: 5)
         Circle().fill(.white).frame(width: 18, height: 18).shadow(
           color: .black.opacity(0.35), radius: 3, y: 1
@@ -322,13 +322,17 @@ struct RPMTrack: View {
       }
   }
 }
-struct FanControls:View {
- @ObservedObject var fan:FanSession
- var r:Reading
- var body:some View {
-  if modelID=="MacBookPro17,1" && r.bounds != nil {ManualFanControls(fan:fan,r:r)}
-  else {Text("Solo monitoraggio · regolazione gestita da macOS").font(.caption).foregroundStyle(.secondary)}
- }
+struct FanControls: View {
+  @ObservedObject var fan: FanSession
+  var r: Reading
+  var body: some View {
+    if modelID == "MacBookPro17,1" && r.bounds != nil {
+      ManualFanControls(fan: fan, r: r)
+    } else {
+      Text("Solo monitoraggio · regolazione gestita da macOS").font(.caption).foregroundStyle(
+        .secondary)
+    }
+  }
 }
 struct ManualFanControls: View {
   @ObservedObject var fan: FanSession
@@ -337,25 +341,12 @@ struct ManualFanControls: View {
     let external = !fan.busy && r.mode == 1 && !fan.manual
     let range = r.bounds ?? 1...2
     VStack(alignment: .leading, spacing: 9) {
-      HStack(spacing: 3) {
-        ForEach([false, true], id: \.self) { manual in
-          let selected = (fan.manual || external) == manual
-          Button {
-            fan.select(manual, r)
-          } label: {
-            Text(manual ? "Manuale" : "Automatico")
-              .font(.system(size: 12, weight: .semibold)).foregroundStyle(
-                selected ? .white : .white.opacity(0.72)
-              )
-              .frame(maxWidth: .infinity).frame(height: 27)
-              .background(
-                selected ? hues[2].opacity(0.30) : .clear, in: RoundedRectangle(cornerRadius: 8)
-              )
-              .contentShape(Rectangle())
-          }.buttonStyle(.plain).disabled(
-            manual && (fan.busy || !fan.available || r.bounds == nil || r.mode != 0))
-        }
-      }.padding(3).background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 11))
+      Picker(
+        "Modalità", selection: Binding(get: { fan.manual || external }, set: { fan.select($0, r) })
+      ) {
+        Text("Automatico").tag(false)
+        Text("Manuale").tag(true).disabled(!fan.available || r.bounds == nil)
+      }.pickerStyle(.segmented).labelsHidden()
       if fan.manual {
         HStack {
           Text("Velocità").foregroundStyle(.secondary)
@@ -380,7 +371,7 @@ struct ManualFanControls: View {
                 ? fan.message
                 : fan.manual
                   ? "0 = automatico · Minimo " + number(range.lowerBound) + " rpm · Durata 10 min"
-                  : "macOS regola la ventola in base alla temperatura."
+                  : "Gestita da macOS"
       )
       .font(.caption).foregroundStyle(.secondary).lineLimit(2).fixedSize(
         horizontal: false, vertical: true)

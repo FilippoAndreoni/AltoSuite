@@ -3,7 +3,9 @@ import SwiftUI
 
 typealias J = [String: Any]
 let home = FileManager.default.homeDirectoryForCurrentUser
-let support = home.appendingPathComponent("Library/Application Support/TokenBar Beta")
+let support = home.appendingPathComponent(
+  Bundle.main.bundleIdentifier == "local.filippo.TokenBar"
+    ? "Library/Application Support/TokenBar" : "Library/Application Support/TokenBar Beta")
 func json(_ d: Data) -> J { (try? JSONSerialization.jsonObject(with: d) as? J) ?? [:] }
 struct Quota: Codable {
   var source = "Registro"
@@ -36,6 +38,26 @@ struct Meter {
   }
 }
 struct Snapshot {
+  var providers: [Int] {
+    meters.indices.filter {
+      meters[$0].week.total > 0 || meters[$0].today.total > 0 || !meters[$0].active.isEmpty
+    }
+  }
+  var menuTitle: String {
+    providers.map { i in
+      let m = meters[i]
+      let value =
+        m.active.max { $0.used < $1.used }.map { ($0.stale ? "~" : "") + $0.percent }
+        ?? compact(m.today.total)
+      return (i == 0 ? "  CX " : "  CL ") + value
+    }.joined()
+  }
+  var emptyText: String {
+    checked == nil
+      ? "Lettura dei registri in corso…"
+      : "Nessun consumo recente. Avvia una sessione o aggiorna le quote."
+  }
+
   var meters = [Meter(), Meter()], checked: Date?, errors = false
 }
 struct Cursor {
@@ -155,6 +177,16 @@ final class Reader {
     }
     state.errors = false
     for (i, path) in [".codex/sessions", ".claude/projects"].enumerated() {
+      guard FileManager.default.fileExists(atPath: home.appendingPathComponent(path).path) else {
+        if state.meters[i].week.total > 0 || !state.meters[i].limits.isEmpty {
+          state.meters[i] = Meter()
+          positions = positions.filter {
+            !$0.key.path.hasPrefix(home.appendingPathComponent(path).path + "/")
+          }
+          seen = seen.filter { !$0.hasPrefix(i == 0 ? "o" : "a") }
+        }
+        continue
+      }
       let keys: [URLResourceKey] = [
         .contentModificationDateKey, .fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey,
       ]

@@ -2,7 +2,7 @@ set timeout 12
 log_user 0
 set env(TERM) xterm-256color
 set stty_init "rows 45 columns 110"
-spawn -noecho /opt/homebrew/bin/claude --setting-sources "" --strict-mcp-config --tools ""
+spawn -noecho [lindex $argv 0] --setting-sources "" --strict-mcp-config --tools ""
 match_max 500000
 set txt ""
 expect {

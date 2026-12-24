@@ -5,8 +5,8 @@ import SwiftUI
 let labels = ["CPU", "RAM", "Ventola", "CPU °C"]
 let symbols = ["cpu", "memorychip", "fanblades", "thermometer.medium"]
 let hues = [
-  Color(red: 0.31, green: 0.87, blue: 0.83), Color(red: 0.68, green: 0.61, blue: 1),
-  Color(red: 0.42, green: 0.76, blue: 1), Color(red: 1, green: 0.65, blue: 0.39),
+  Color(red: 0.08, green: 0.64, blue: 0.59), Color(red: 0.92, green: 0.46, blue: 0.27),
+  Color(red: 0.08, green: 0.64, blue: 0.59), Color(red: 0.92, green: 0.46, blue: 0.27),
 ]
 let totalRAM = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
 let defaults = UserDefaults.standard
@@ -37,7 +37,19 @@ final class Sampler {
     if port == 0 { port = openSensors() }
     if !maxRPM.isFinite { maxRPM = sensor(port, "F0Mx") }
     let m = metrics()
-    let t = readTemperatures()
+    #if arch(x86_64)
+      func values(_ keys: [String]) -> [Double] {
+        keys.map { sensor(port, $0) }.filter { $0.isFinite && $0 > 0 && $0 < 130 }
+      }
+      let coresTemp = values((1...9).map { "TC\($0)C" })
+      let temps =
+        coresTemp.isEmpty ? Array(values(["TC0D", "TC0H", "TC0P", "TCXC"]).prefix(1)) : coresTemp
+      let t = Temperature(
+        cpu: temps.isEmpty ? .nan : temps.reduce(0, +) / Double(temps.count),
+        gpu: values(["TG0D", "TG0P"]).first ?? .nan, hot: temps.max() ?? .nan)
+    #else
+      let t = readTemperatures()
+    #endif
     var r = Reading()
     if m.count > 0 { r.cpu = m.cpu }
     if m.used > 0 {
@@ -65,7 +77,7 @@ final class Sampler {
     r.hot = t.hot
     r.batt = sensor(port, "TB1T")
     r.wifi = sensor(port, "TW0P")
-    if !rpm.isFinite && port != 0 {
+    if !rpm.isFinite && r.fanCount != 0 && port != 0 {
       IOServiceClose(port)
       port = 0
     }
@@ -77,8 +89,6 @@ final class StateModel: ObservableObject {
   @Published var live = Reading()
   @Published var history = [Reading]()
   @Published var selected = 0
-  @Published var unlocked = false
-  @Published var pinned = false
   @Published var screen = 0
   @Published var login = false
   @Published var error = ""
@@ -103,12 +113,31 @@ final class StateModel: ObservableObject {
   }
 }
 
-func machineString(_ name:String)->String{
- var n=0
- guard sysctlbyname(name,nil,&n,nil,0)==0,n>0 else{return ""}
- var bytes=[CChar](repeating:0,count:n)
- guard sysctlbyname(name,&bytes,&n,nil,0)==0 else{return ""}
- return String(cString:bytes)
+func machineString(_ name: String) -> String {
+  var n = 0
+  guard sysctlbyname(name, nil, &n, nil, 0) == 0, n > 0 else { return "" }
+  var bytes = [CChar](repeating: 0, count: n)
+  guard sysctlbyname(name, &bytes, &n, nil, 0) == 0 else { return "" }
+  return String(cString: bytes)
 }
-let chipName=machineString("machdep.cpu.brand_string")
-let modelID=machineString("hw.model")
+let chipName = machineString("machdep.cpu.brand_string")
+let modelID = machineString("hw.model")
+
+#if arch(x86_64)
+  let processorBadge = "Intel"
+  let processorTitle =
+    chipName.contains("Xeon")
+    ? "Intel Xeon"
+    : (["i3", "i5", "i7", "i9"].first(where: { chipName.contains($0 + "-") }).map {
+      "Intel Core " + $0
+    } ?? "Intel")
+  let memoryTitle = "Memoria"
+  let sensorTitle = "Sensori SMC"
+  let hotTitle = "Picco sensori"
+#else
+  let processorTitle = chipName.isEmpty ? "Apple Silicon" : chipName
+  let processorBadge = processorTitle.replacingOccurrences(of: "Apple ", with: "")
+  let memoryTitle = "Memoria unificata"
+  let sensorTitle = "Media dei sensori"
+  let hotTitle = "Core più caldo"
+#endif

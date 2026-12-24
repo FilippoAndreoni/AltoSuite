@@ -23,7 +23,10 @@ struct QuotaCard: View {
         Text(compact(m.today.total) + " oggi").foregroundStyle(.secondary).font(.caption).help(
           "Token locali, cache inclusa")
       }
-      if m.active.isEmpty { Text("Quota non disponibile").foregroundStyle(.secondary) }
+      if m.active.isEmpty {
+        Text(compact(m.week.total) + " token negli ultimi 7 giorni").font(.caption).foregroundStyle(
+          .secondary)
+      }
       ForEach(m.active, id: \.minutes) { q in
         VStack(alignment: .leading, spacing: 5) {
           HStack(alignment: .firstTextBaseline, spacing: 5) {
@@ -123,6 +126,7 @@ struct ChartCard: View {
 }
 struct Panel: View {
   @ObservedObject var model: Model
+  @ObservedObject var state: PanelState
   @State var tab = 0
   @State var weekly = true
   @State var key = ""
@@ -131,97 +135,140 @@ struct Panel: View {
   @AppStorage("auto") var auto = false
   var refresh: () -> Void
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      HStack {
-        Image(systemName: "chart.bar.fill")
-        Text("TokenBar").font(.title2.bold())
-        Spacer()
-        if model.loading.contains(true) { ProgressView().controlSize(.small) }
-        Button {
-          refresh()
-          model.fetch()
-        } label: {
-          Image(systemName: "arrow.clockwise")
-        }.help("Aggiorna quote e token").buttonStyle(.plain).disabled(model.loading.contains(true))
+    Chrome(
+      state: state, title: "TokenBar", icon: "chart.bar.fill", busy: model.loading.contains(true),
+      refresh: {
+        refresh()
+        model.fetch()
       }
-      Picker("Vista", selection: $tab) {
-        Text("Quote").tag(0)
-        Text("Token").tag(1)
-        Text("Impostazioni").tag(2)
-      }.pickerStyle(.segmented).labelsHidden()
-      if tab == 0 {
-        Text("QUOTA UTILIZZATA").font(.caption2.bold()).tracking(1).foregroundStyle(.secondary)
-        ForEach(0..<2, id: \.self) { i in
-          QuotaCard(
-            i: i, m: model.snapshot.meters[i], history: model.history, message: model.messages[i])
-        }
-      } else if tab == 1 {
-        Picker("Periodo", selection: $weekly) {
-          Text("Oggi · ore").tag(false)
-          Text("Ultimi 7 giorni").tag(true)
-        }.pickerStyle(.segmented).labelsHidden()
-        ForEach(0..<2, id: \.self) { i in
-          ChartCard(i: i, m: model.snapshot.meters[i], weekly: weekly).id(weekly)
-        }
-        Text(
-          "Token elaborati su questo Mac, cache inclusa. Passa il puntatore sulle barre per i dettagli."
-        ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-      } else {
-        VStack(alignment: .leading, spacing: 10) {
-          Toggle(
-            "Avvia al login",
-            isOn: Binding(get: { model.login }, set: { model.action?($0 ? "login" : "logout") }))
-          Toggle(
-            "Avvisi all’80%, 90% e 100%",
-            isOn: Binding(get: { alerts }, set: { model.action?($0 ? "alerts" : "silent") }))
-          Toggle("Aggiorna le quote automaticamente", isOn: $auto)
-          Text(
-            "Codex RPC e Claude /usage ogni 2–15 min in base all’attività. Il simbolo ~ indica dati più vecchi di 16 min."
-          ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-          if !model.notice.isEmpty {
-            Text(model.notice).foregroundStyle(.orange).font(.caption).fixedSize(
-              horizontal: false, vertical: true)
+    ) {
+      if state.compact && model.snapshot.providers.isEmpty {
+        Button(model.snapshot.emptyText) { state.compact = false }.buttonStyle(.plain)
+          .foregroundStyle(.secondary)
+      } else if state.compact {
+        HStack(spacing: 10) {
+          ForEach(model.snapshot.providers, id: \.self) { i in
+            let m = model.snapshot.meters[i]
+            let q = m.active.max { $0.used < $1.used }
+            Button {
+              tab = 0
+              state.compact = false
+            } label: {
+              VStack(alignment: .leading, spacing: 6) {
+                Heading(i: i)
+                HStack {
+                  Text(q.map { ($0.stale ? "~" : "") + $0.percent } ?? compact(m.today.total)).font(
+                    .headline)
+                  Spacer()
+                  Text(q?.label ?? "oggi").font(.caption).foregroundStyle(.secondary)
+                }
+                if q != nil {
+                  GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                      Capsule().fill(ink[i].opacity(0.15))
+                      Capsule().fill(ink[i]).frame(width: g.size.width * (q?.used ?? 0) / 100)
+                    }
+                  }.frame(height: 5)
+                }
+              }.padding(10).background(
+                .primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+            }.buttonStyle(.plain)
           }
-        }.toggleStyle(.switch).controlSize(.small)
+        }
+      } else {
+        Picker("Vista", selection: $tab) {
+          Text("Quote").tag(0)
+          Text("Token").tag(1)
+          Text("Impostazioni").tag(2)
+        }.pickerStyle(.segmented).labelsHidden()
+        if model.snapshot.providers.isEmpty && tab != 2 {
+          Text(model.snapshot.emptyText).foregroundStyle(.secondary).fixedSize(
+            horizontal: false, vertical: true
+          ).padding(.vertical, 10)
+        } else if tab == 0 {
+          Text(
+            model.snapshot.providers.contains(where: { !model.snapshot.meters[$0].active.isEmpty })
+              ? "QUOTA UTILIZZATA" : "TOKEN LOCALI"
+          ).font(.caption2.bold()).tracking(1).foregroundStyle(.secondary)
+          ForEach(model.snapshot.providers, id: \.self) { i in
+            QuotaCard(
+              i: i, m: model.snapshot.meters[i], history: model.history, message: model.messages[i])
+          }
+        } else if tab == 1 {
+          Picker("Periodo", selection: $weekly) {
+            Text("Oggi · ore").tag(false)
+            Text("Ultimi 7 giorni").tag(true)
+          }.pickerStyle(.segmented).labelsHidden()
+          ForEach(model.snapshot.providers, id: \.self) { i in
+            ChartCard(i: i, m: model.snapshot.meters[i], weekly: weekly).id(weekly)
+          }
+          Text(
+            "Token elaborati su questo Mac, cache inclusa. Passa il puntatore sulle barre per i dettagli."
+          ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        } else {
+          VStack(alignment: .leading, spacing: 10) {
+            Toggle(
+              "Avvia al login",
+              isOn: Binding(get: { model.login }, set: { model.action?($0 ? "login" : "logout") }))
+            Toggle(
+              "Avvisi all’80%, 90% e 100%",
+              isOn: Binding(get: { alerts }, set: { model.action?($0 ? "alerts" : "silent") }))
+            Toggle("Aggiorna le quote automaticamente", isOn: $auto)
+            Text(
+              "Controllo ogni 2–15 min in base all’attività. Il simbolo ~ indica dati più vecchi di 16 min."
+            ).font(.caption).foregroundStyle(.secondary).fixedSize(
+              horizontal: false, vertical: true)
+            if !model.notice.isEmpty {
+              Text(model.notice).foregroundStyle(.orange).font(.caption).fixedSize(
+                horizontal: false, vertical: true)
+            }
+          }.toggleStyle(.switch).controlSize(.small)
+          if model.snapshot.providers.contains(1) || !model.secret.isEmpty {
+            Divider()
+            HStack {
+              Text("API Anthropic").bold()
+              Spacer()
+              Text(model.costs).foregroundStyle(.secondary)
+            }
+            Text("Spesa organizzazione · mese UTC · ogni 15 min").font(.caption)
+            if model.secret.isEmpty {
+              HStack {
+                SecureField("Admin API key", text: $key)
+                Button("Collega") {
+                  model.connect(key)
+                  key = ""
+                }.disabled(!key.hasPrefix("sk-ant-admin"))
+              }
+              Text("Chiave in memoria fino alla chiusura dell’app.").font(.caption).foregroundStyle(
+                .secondary)
+            } else {
+              Button("Scollega") { model.connect("") }
+            }
+            HStack {
+              Text("Saldo manuale USD")
+              TextField("0,00", text: $balance).frame(width: 85)
+              Spacer()
+              Link(
+                "Console", destination: URL(string: "https://platform.claude.com/settings/billing")!
+              )
+            }
+            Text("Il saldo è manuale. Le quote degli abbonamenti sono separate dai costi API.")
+              .font(
+                .caption
+              ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+          }
+        }
         Divider()
         HStack {
-          Text("API Anthropic").bold()
+          Text(
+            model.snapshot.checked.map { "Lettura locale · " + clock($0) }
+              ?? "Analisi dei registri…"
+          ).foregroundStyle(.secondary)
+          if model.snapshot.errors { Text("Dati parziali").foregroundStyle(.orange) }
           Spacer()
-          Text(model.costs).foregroundStyle(.secondary)
-        }
-        Text("Spesa organizzazione · mese UTC · ogni 15 min").font(.caption)
-        if model.secret.isEmpty {
-          HStack {
-            SecureField("Admin API key", text: $key)
-            Button("Collega") {
-              model.connect(key)
-              key = ""
-            }.disabled(!key.hasPrefix("sk-ant-admin"))
-          }
-          Text("Chiave in memoria fino alla chiusura dell’app.").font(.caption).foregroundStyle(
-            .secondary)
-        } else {
-          Button("Scollega") { model.connect("") }
-        }
-        HStack {
-          Text("Saldo manuale USD")
-          TextField("0,00", text: $balance).frame(width: 85)
-          Spacer()
-          Link("Console", destination: URL(string: "https://platform.claude.com/settings/billing")!)
-        }
-        Text("Il saldo è manuale. Le quote degli abbonamenti sono separate dai costi API.").font(
-          .caption
-        ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+          Button("Esci") { NSApp.terminate(nil) }.buttonStyle(.plain)
+        }.font(.caption)
       }
-      Divider()
-      HStack {
-        Text(
-          model.snapshot.checked.map { "Lettura locale · " + clock($0) } ?? "Analisi dei registri…"
-        ).foregroundStyle(.secondary)
-        if model.snapshot.errors { Text("Dati parziali").foregroundStyle(.orange) }
-        Spacer()
-        Button("Esci") { NSApp.terminate(nil) }.buttonStyle(.plain)
-      }.font(.caption)
-    }.padding(16).frame(width: 385).monospacedDigit()
+    }
   }
 }

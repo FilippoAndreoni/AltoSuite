@@ -5,7 +5,7 @@ import UserNotifications
 
 final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
   let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-  let pop = NSPopover(), model = Model(), reader = Reader()
+  let pop = PanelHost(), model = Model(), reader = Reader()
   let queue = DispatchQueue(label: "local.tokenbar.read", qos: .utility)
   var busy = false, local = Snapshot()
   var direct = [[Quota](), [Quota]()]
@@ -24,16 +24,14 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
     b.target = self
     b.action = #selector(toggle)
     b.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
-    pop.behavior = .transient
-    let vc = NSHostingController(
-      rootView: Panel(
-        model: model,
+    pop.configure(
+      b,
+      Panel(
+        model: model, state: pop.state,
         refresh: { [weak self] in
           self?.update()
           self?.query(true)
         }))
-    vc.sizingOptions = [.preferredContentSize, .intrinsicContentSize]
-    pop.contentViewController = vc
     update()
     query(false)
     Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
@@ -77,21 +75,23 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
     }
   }
   @objc func toggle() {
-    if pop.isShown {
-      pop.performClose(nil)
+    if pop.visible {
+      pop.hide()
       return
     }
     model.login = SMAppService.mainApp.status == .enabled
     update()
-    NSApp.activate(ignoringOtherApps: true)
-    pop.show(relativeTo: item.button!.bounds, of: item.button!, preferredEdge: .minY)
-    pop.contentViewController?.view.window?.makeKey()
+    pop.show()
     query(false)
   }
   func query(_ force: Bool) {
     guard force || defaults.bool(forKey: "auto") else { return }
     for i in 0..<2 {
-      let active = pop.isShown || Date().timeIntervalSince(activity[i]) < 600
+      guard (try? cliPath(i == 0 ? "codex" : "claude")) != nil else {
+        model.messages[i] = ""
+        continue
+      }
+      let active = pop.visible || Date().timeIntervalSince(activity[i]) < 600
       let interval: Double =
         failures[i] > 0
         ? min(900, 150 * pow(2, Double(failures[i]))) : active ? (i == 0 ? 120 : 300) : 900
@@ -157,11 +157,7 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
     }
     if changed { model.history.save() }
     model.snapshot = s
-    let values = s.meters.map { m in
-      if let q = m.active.max(by: { $0.used < $1.used }) { return (q.stale ? "~" : "") + q.percent }
-      return s.checked == nil ? "…" : compact(m.today.total)
-    }
-    let title = "  CX " + values[0] + "  CL " + values[1]
+    let title = s.menuTitle
     item.button?.title = title
     let detail = s.meters.flatMap {
       $0.active.map { $0.source + " " + $0.label + " " + $0.percent + " " + clock($0.seen) }
@@ -174,18 +170,24 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
       try? info.write(to: file, atomically: true, encoding: .utf8)
     }
     item.button?.toolTip =
-      "CX Codex · CL Claude · quota più utilizzata o token di oggi\n"
-      + s.meters.enumerated().map { i, m in
-        brands[i] + ": "
-          + m.active.map { $0.label + " " + $0.percent + " (" + clock($0.seen) + ")" }.joined(
+      s.providers.isEmpty
+      ? s.emptyText
+      : s.providers.map { i in
+        let m = s.meters[i]
+        let text =
+          m.active.isEmpty
+          ? compact(m.today.total) + " token oggi"
+          : m.active.map { $0.label + " " + $0.percent + " (" + clock($0.seen) + ")" }.joined(
             separator: ", ")
+        return brands[i] + " · " + text
       }.joined(separator: "\n")
   }
 }
 let app = NSApplication.shared
-if NSRunningApplication.runningApplications(withBundleIdentifier: "local.macbars.beta.TokenBar")
-  .contains(where: { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier })
-{
+if NSRunningApplication.runningApplications(
+  withBundleIdentifier: Bundle.main.bundleIdentifier ?? "local.macbars.beta.TokenBar"
+)
+.contains(where: { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }) {
   exit(0)
 }
 let delegate = Delegate()

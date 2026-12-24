@@ -1,5 +1,5 @@
-TokenBar 2.0.1 · Beta per Mac con chip Apple
-Compilata per macOS 14 o successivi. Avvio verificato solo su macOS 26 con Apple M1.
+TokenBar 2.2.1 · Beta universale per Mac Intel e Apple Silicon
+Richiede macOS 14 o successivi. Avvio verificato su Apple M1 con macOS 26, anche tramite Rosetta 2. Non collaudata su un Mac Intel fisico.
 
 1. Estrai l’archivio e trascina TokenBar.app nella cartella Applicazioni.
 2. Apri TokenBar da Applicazioni. L’app compare nella barra dei menu.
@@ -8,11 +8,11 @@ Compilata per macOS 14 o successivi. Avvio verificato solo su macOS 26 con Apple
 Questa beta ha una firma locale e non è autenticata da Apple. Gatekeeper potrebbe impedirne l’apertura. Non disattivare le protezioni di macOS. Informazioni Apple
 https://support.apple.com/it-it/102445
 
-CX indica Codex e CL Claude Code. La percentuale è la quota utilizzata più alta disponibile. Senza quota vengono mostrati i token locali. I dati sono stimati dai registri locali di ~/.codex/sessions e ~/.claude/projects e dalla cache di Claude. Le statistiche locali includono la cache e non corrispondono alla fattura.
+La barra mostra solo i servizi con quote valide o utilizzo negli ultimi sette giorni. CX indica Codex e CL Claude Code. La percentuale è la quota utilizzata più alta disponibile. Senza quota vengono mostrati i token locali. I dati sono stimati dai registri locali di ~/.codex/sessions e ~/.claude/projects e dalla cache di Claude. Le statistiche locali includono la cache e non corrispondono alla fattura.
 
-L’aggiornamento delle quote tramite CLI è facoltativo e disattivato inizialmente. La freccia di aggiornamento lo esegue una volta. Richiede i programmi già autenticati in /opt/homebrew/bin/codex e/o /opt/homebrew/bin/claude. Per Claude viene usato /usage in una cartella già accettata in Claude Code tramite /usr/bin/expect. Se manca un requisito i dati possono essere parziali. L’integrazione Admin API è facoltativa, separata e non necessaria per i contatori. Non condividere chiavi o credenziali.
+L’aggiornamento delle quote tramite CLI è facoltativo e disattivato inizialmente. La freccia di aggiornamento lo esegue una volta. Richiede i programmi già autenticati (codex o claude) in /usr/local/bin, /opt/homebrew/bin o ~/.local/bin. Per Claude viene usato /usage in una cartella già accettata in Claude Code tramite /usr/bin/expect. Se manca un requisito i dati possono essere parziali. L’integrazione Admin API è facoltativa, separata e non necessaria per i contatori. Non condividere chiavi o credenziali.
 
 I dati locali della beta sono salvati in ~/Library/Application Support/TokenBar Beta.
 
 Per sviluppatori
-Su un Mac Apple Silicon con Xcode, esegui bash build.sh dalla cartella Sorgenti per compilare una copia locale.
+Su un Mac con Xcode, esegui bash build.sh dalla cartella Sorgenti per compilare una copia locale.
