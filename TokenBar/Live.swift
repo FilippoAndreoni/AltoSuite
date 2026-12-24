@@ -1,0 +1,164 @@
+import Foundation
+import UserNotifications
+
+struct History {
+  var series = [[Quota](), [Quota]()]
+  let file = support.appendingPathComponent("history-v2.json")
+  init(load: Bool = true) {
+    if load, let data = try? Data(contentsOf: file),
+      let rows = try? JSONDecoder().decode([[Quota]].self, from: data), rows.count == 2
+    {
+      series = rows
+    }
+  }
+  mutating func add(_ i: Int, _ q: Quota) -> Bool {
+    guard q.reset > q.seen, q.seen <= Date().addingTimeInterval(60),
+      q.seen > Date().addingTimeInterval(-8 * 86400)
+    else { return false }
+    if let last = series[i].last(where: { $0.minutes == q.minutes }),
+      last.seen >= q.seen
+        || (last.used == q.used && last.reset == q.reset
+          && q.seen.timeIntervalSince(last.seen) < 60)
+    {
+      return false
+    }
+    series[i].removeAll { $0.seen < Date().addingTimeInterval(-8 * 86400) }
+    series[i].append(q)
+    return true
+  }
+  func save() { try? JSONEncoder().encode(series).write(to: file, options: .atomic) }
+  func trend(_ i: Int, _ q: Quota) -> String {
+    if q.used >= 100 { return "Limite raggiunto" }
+    if q.stale { return "Stima sospesa · dati vecchi" }
+    let period: Double = q.minutes > 1440 ? 86400 : 3600
+    let points = series[i].filter {
+      $0.minutes == q.minutes && abs($0.reset.timeIntervalSince(q.reset)) < 60
+        && q.seen.timeIntervalSince($0.seen) <= period && $0.seen <= q.seen
+    }
+    guard let first = points.first, points.count >= 3, q.seen.timeIntervalSince(first.seen) >= 600,
+      q.used >= first.used
+    else { return "Stima dopo almeno 10 min di rilevazioni" }
+    let rate = (q.used - first.used) * 3600 / q.seen.timeIntervalSince(first.seen)
+    if rate == 0 { return "Consumo stabile nel periodo osservato" }
+    let end = q.seen.addingTimeInterval((100 - q.used) / rate * 3600)
+    let speed = String(format: "%.2f", rate).replacingOccurrences(of: ".", with: ",")
+    return speed + " punti %/h · "
+      + (end >= q.reset
+        ? "Entro la quota al rinnovo"
+        : end <= Date() ? "Verifica la quota" : "Fine stimata " + clock(end))
+  }
+}
+func thresholds(_ previous: Int, _ value: Double) -> Int? {
+  [80, 90, 100].last { Int(value) >= $0 && $0 > previous }
+}
+func notify(_ i: Int, _ q: Quota) {
+  let d = UserDefaults.standard
+  guard d.bool(forKey: "alerts"), !q.stale else { return }
+  let key = "alert-\(i)-\(q.minutes)"
+  let old =
+    d.double(forKey: key + "reset") == q.reset.timeIntervalSince1970 ? d.integer(forKey: key) : 0
+  guard let level = thresholds(old, q.used) else { return }
+  let content = UNMutableNotificationContent()
+  content.title = (i == 0 ? "Codex" : "Claude") + " · " + q.percent + " utilizzato"
+  content.body = "Soglia del \(level)% · \(q.label) · rinnovo " + clock(q.reset)
+  let req = UNNotificationRequest(identifier: key + "-\(level)", content: content, trigger: nil)
+  d.set(q.reset.timeIntervalSince1970, forKey: key + "reset")
+  d.set(level, forKey: key)
+  UNUserNotificationCenter.current().add(req) { error in if error != nil { d.set(old, forKey: key) }
+  }
+}
+enum ProbeError: Error { case missing, invalid, timeout }
+func makeProcess(_ path: String, _ args: [String], _ dir: URL) -> Process {
+  let p = Process()
+  p.executableURL = URL(fileURLWithPath: path)
+  p.arguments = args
+  p.currentDirectoryURL = dir
+  var env = ProcessInfo.processInfo.environment
+  env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+  p.environment = env
+  p.standardError = FileHandle.nullDevice
+  return p
+}
+func rpc() throws -> [Quota] {
+  let p = makeProcess(
+    "/opt/homebrew/bin/codex", ["-s", "read-only", "-a", "never", "app-server"], support)
+  let input = Pipe()
+  let output = Pipe()
+  p.standardInput = input
+  p.standardOutput = output
+  try p.run()
+  let writer = input.fileHandleForWriting
+  let reader = output.fileHandleForReading
+  defer {
+    try? writer.close()
+    try? reader.close()
+    if p.isRunning { p.terminate() }
+  }
+  var buf = Data()
+  let end = Date().addingTimeInterval(16)
+  func request(_ id: Int, _ method: String, _ args: J) throws -> J {
+    var d = try JSONSerialization.data(
+      withJSONObject: ["id": id, "method": method, "params": args] as J)
+    d.append(10)
+    try writer.write(contentsOf: d)
+    while Date() < end {
+      if let idx = buf.firstIndex(of: 10) {
+        let j = json(Data(buf[..<idx]))
+        buf.removeSubrange(...idx)
+        if j["id"] as? Int != id { continue }
+        guard let r = j["result"] as? J else { throw ProbeError.invalid }
+        return r
+      }
+      var fd = pollfd(fd: reader.fileDescriptor, events: Int16(POLLIN), revents: 0)
+      if poll(&fd, 1, 500) == 0 { continue }
+      let bytes = reader.availableData
+      guard !bytes.isEmpty, buf.count < 4_194_304 else { throw ProbeError.invalid }
+      buf.append(bytes)
+    }
+    throw ProbeError.timeout
+  }
+  _ = try request(
+    1, "initialize", ["clientInfo": ["name": "tokenbar", "title": "TokenBar", "version": "2.0"]])
+  let result = try request(2, "account/rateLimits/read", [:])
+  guard let r = (result["rateLimitsByLimitId"] as? J)?["codex"] as? J ?? result["rateLimits"] as? J,
+    (r["limitId"] as? String ?? "codex") == "codex"
+  else { throw ProbeError.invalid }
+  let rows: [Quota] = ["primary", "secondary"].compactMap { key in
+    guard let row = r[key] as? J, let pct = row["usedPercent"] as? Double, (0...100).contains(pct),
+      let minutes = row["windowDurationMins"] as? Int, minutes > 0,
+      let end = row["resetsAt"] as? Double, end > Date().timeIntervalSince1970
+    else { return nil }
+    return Quota(
+      source: "Codex RPC", minutes: minutes, used: pct, reset: Date(timeIntervalSince1970: end),
+      seen: Date())
+  }
+  guard !rows.isEmpty else { throw ProbeError.invalid }
+  return rows
+}
+func claude() throws -> [Quota] {
+  let reader = Reader()
+  let start = Date()
+  guard let script = Bundle.main.path(forResource: "usage", ofType: "exp"),
+    let projects = reader.config()["projects"] as? [String: J],
+    let dir = projects.keys.filter({ path in
+      path.hasPrefix(home.path + "/") && projects[path]?["hasTrustDialogAccepted"] as? Bool == true
+        && FileManager.default.fileExists(atPath: path)
+        && !FileManager.default.fileExists(atPath: path + "/.claude")
+    }).sorted(by: { a, b in
+      let x = a.contains("/scratch-")
+      let y = b.contains("/scratch-")
+      return x == y ? a < b : x
+    }).first
+  else { throw ProbeError.missing }
+  let p = makeProcess("/usr/bin/expect", [script], URL(fileURLWithPath: dir))
+  p.standardOutput = FileHandle.nullDevice
+  p.standardInput = FileHandle.nullDevice
+  try p.run()
+  p.waitUntilExit()
+  reader.loadClaude()
+  let rows = reader.state.meters[1].active.filter {
+    $0.seen >= start.addingTimeInterval(p.terminationStatus == 0 ? -90 : 0)
+  }
+  guard !rows.isEmpty else { throw ProbeError.invalid }
+  return rows
+}

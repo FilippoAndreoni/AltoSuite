@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AltoSuite — AltoBar e TokenBar per Mac</title>
+<meta name="description" content="Due app gratuite e open source per la barra dei menu di macOS. Monitora il Mac con AltoBar e le quote di Codex e Claude Code con TokenBar.">
+<link rel="icon" href="mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:0 24px;background:#fafaf9;color:#161b24;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:1020px}a{color:inherit;text-underline-offset:3px}header,footer,.row,.brand,.btn{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:24px 0}.brand{font-weight:750;font-size:21px;letter-spacing:-.9px}header a,footer{font-size:14px}header a{text-decoration:none;font-weight:600}header a:hover{text-decoration:underline}h1{font-size:clamp(34px,5vw,56px);line-height:1.04;letter-spacing:-.055em;margin:40px 0 14px}p{color:#555e6a;margin:0}section{text-align:center;margin:0 auto 38px}section p{font-size:17px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}article{display:flex;flex-direction:column;background:white;border-radius:24px;border:1px solid #e6e7ea;overflow:hidden;padding:10px}.pic{display:grid;place-items:center;overflow:hidden;height:clamp(290px,32vw,350px);border-radius:16px;background:linear-gradient(135deg,#dcf8ef,#a6dfdc)}.second{background:linear-gradient(135deg,#eeeafe,#c2c9fb)}.pic img{display:block;max-height:86%;max-width:87%;filter:drop-shadow(0 12px 14px #17183030)}.pic{grid-template-rows:100%;grid-template-columns:100%}.copy{padding:18px 14px 14px;display:flex;flex:1;flex-direction:column}h2{font-size:27px;letter-spacing:-1px;margin:0}small{font-size:13px;color:#596270}.copy p{margin:6px 0 22px;flex:1}.btn{justify-content:center;text-decoration:none;font-size:15px;font-weight:600;background:#181e29;color:white;border-radius:12px;padding:12px}.btn:hover{background:#324159}.btn svg{width:18px;height:18px}aside{font-size:14px;padding:24px 6px 30px;color:#555e6a}aside strong{color:#161b24}details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:#232b38}details p{margin-top:8px}footer{border-top:1px solid #ddd;padding:20px 0 30px;color:#555e6a;flex-wrap:wrap}@media(max-width:680px){body{padding:0 15px}.grid{grid-template-columns:1fr}section{margin-bottom:26px}h1{margin-top:20px}section p{font-size:15px}.pic{height:300px}header{padding-top:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="mark.svg" width="36" height="36" alt="">AltoSuite</div><a href="https://github.com/FilippoAndreoni/AltoSuite">GitHub ↗</a></header>
+<main>
+<section><h1>Il Mac e le quote AI,<br>nella barra dei menu.</h1><p>Due app gratuite e open source. Installa solo quella che ti serve.</p></section>
+<div class="grid">
+<article>
+<div class="pic"><img src="alto.png" alt="AltoBar con grafici di CPU, memoria, ventola e temperatura. Dati di esempio."></div>
+<div class="copy">
+<div class="row"><h2>AltoBar</h2><small>1.3.1 · Beta</small></div>
+<p>Tieni d’occhio CPU, RAM, temperatura e giri della ventola. Segui i grafici degli ultimi 60 secondi.</p>
+<a class="btn" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.1.0-beta.1/AltoBar-1.3.1-beta-arm64.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Scarica AltoBar</a>
+</div></article>
+<article>
+<div class="pic second"><img src="token.png" alt="TokenBar con le percentuali utilizzate e i rinnovi di Codex e Claude Code. Dati di esempio."></div>
+<div class="copy">
+<div class="row"><h2>TokenBar</h2><small>2.0.1 · Beta</small></div>
+<p>Controlla i token usati sul Mac, le quote di Codex e Claude Code e gli orari di rinnovo.</p>
+<a class="btn" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.1.0-beta.1/TokenBar-2.0.1-beta-arm64.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Scarica TokenBar</a>
+</div></article>
+</div>
+<aside>
+<strong>Mac con chip Apple · macOS 14 o successivo.</strong> Le beta hanno una firma locale e non sono autenticate da Apple. macOS potrebbe bloccarne l’apertura.
+<details><summary>Installazione e compatibilità</summary>
+<p>Estrai lo ZIP, trascina l’app in Applicazioni e aprila. La trovi nella barra dei menu. Se macOS mostra un avviso, consulta la <a href="https://support.apple.com/it-it/102445">guida Apple</a>. Ogni ZIP include anche i sorgenti.</p>
+<p>Avvio verificato su MacBook Pro M1 con macOS 26. I sensori di AltoBar variano in base al modello. Il controllo manuale della ventola è sperimentale, richiede Stats e si attiva solo su MacBook Pro M1 da 13″ del 2020.</p>
+<p>TokenBar legge i registri locali. Per aggiornare le quote servono gli strumenti da terminale di Codex o Claude Code già configurati e autenticati. Puoi attivare l’aggiornamento automatico nelle impostazioni.</p>
+</details></aside>
+</main><footer><span>AltoSuite · Licenza MIT</span><a href="https://github.com/FilippoAndreoni/AltoSuite/issues">Segnala un problema ↗</a></footer>
+</body></html>
