@@ -13,6 +13,7 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
     failures = [0, 0]
   let defaults = UserDefaults.standard
   func applicationDidFinishLaunching(_ notification: Notification) {
+    Suite.shared.launch { [weak self] in self?.pop.show() }
     guard let b = item.button else { return }
     try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
     defaults.register(defaults: ["auto": false])

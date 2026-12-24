@@ -1,0 +1,13 @@
+ClipBar 0.2.0 · macOS 14 o successivo, Apple Silicon e Intel
+
+Apri il DMG, trascina l’app in Applicazioni ed espelli il disco. Apri l’app da Applicazioni. L’ingranaggio nella barra estesa apre configurazione, aggiornamenti e disinstallazione.
+
+Scegli Attiva per raccogliere le nuove copie. ⇧⌘V apre il pannello. Puoi disabilitare la scorciatoia nelle impostazioni se la usi già altrove. Clicca una voce per copiarla e usa ⌘V nella destinazione. ⌥ clic copia il solo testo. Il pulsante Appunti importa la copia corrente mentre la raccolta è attiva.
+
+iPhone e iPad
+Attiva Handoff, Wi-Fi e Bluetooth sui dispositivi vicini con lo stesso Apple Account. Apple rende disponibile l’ultima copia per breve tempo. ClipBar può registrare i dati che macOS espone durante il monitoraggio. Se mancano, prova subito il pulsante Appunti. Non c’è una sincronizzazione completa della cronologia né un’identificazione certa dell’origine.
+https://support.apple.com/it-it/102430
+
+Privacy
+Archivio locale in ~/Library/Application Support/ClipBar/history.plist senza cifratura aggiuntiva. Massimo 100 elementi, 8 MB per copia e circa 32 MB di contenuti. Conservazione iniziale 24 ore, preferiti senza scadenza. La scadenza viene applicata all’avvio e periodicamente durante l’esecuzione. Per i file si conservano riferimenti. Nessun caricamento su server da parte di ClipBar.
+Le esclusioni dipendono dall’app in primo piano e dai contrassegni degli appunti. Non possono riconoscere ogni segreto, specialmente sui dispositivi remoti. Usa Pausa prima di copiare dati sensibili. Pausa interrompe le nuove acquisizioni. Per eliminare i dati già salvati usa Impostazioni > Elimina cronologia e preferiti.

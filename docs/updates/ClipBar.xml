@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+<channel><title>ClipBar</title><item>
+<title>ClipBar 0.2.0</title>
+<sparkle:version>8</sparkle:version>
+<sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.3.0-beta.1/ClipBar-0.2.0.dmg" length="2046853" type="application/octet-stream" sparkle:edSignature="DJubDYP0fy+fIqYPip4jH+8zNc/qy3qnIr1Jf0eM46BRtVPjPXliuIKPHgc164PTWT497J3LxzwRgJ5Ky4imDg=="/>
+</item></channel></rss>

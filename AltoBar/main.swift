@@ -14,10 +14,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var previous: String?
   var initial = true
   func applicationDidFinishLaunching(_ note: Notification) {
+    Suite.shared.blocked = { [weak self] in self?.m.fan.busy == true }
+    Suite.shared.launch { [weak self] in self?.popup.show() }
     guard let b = item.button else { return }
     b.target = self
     b.action = #selector(toggle)
-    b.setAccessibilityLabel("AltoBar")
+    b.setAccessibilityLabel("StatBar")
     popup.configure(b, Panel(model: m, state: popup.state))
     popup.keepOpen = { [weak self] in self?.m.fan.busy == true }
     m.action = { [weak self] op in self?.action(op) }
@@ -74,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     previous = key
     item.button?.image = menuImage(m)
     item.button?.toolTip =
-      "AltoBar   ·   CPU " + v.value(0) + "   RAM " + v.value(1) + "   Ventola " + v.value(2)
+      "StatBar   ·   CPU " + v.value(0) + "   RAM " + v.value(1) + "   Ventola " + v.value(2)
       + " rpm   CPU " + degrees(v.temp)
   }
   @objc func toggle() {
@@ -103,7 +105,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       } catch { m.error = "Controlla gli elementi di login in Impostazioni di Sistema." }
       m.login = SMAppService.mainApp.status == .enabled
       if SMAppService.mainApp.status == .requiresApproval {
-        m.error = "Autorizza AltoBar in Elementi login."
+        m.error = "Autorizza StatBar in Elementi login."
       }
     case "monitor":
       NSWorkspace.shared.open(

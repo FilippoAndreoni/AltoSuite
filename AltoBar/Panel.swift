@@ -208,14 +208,11 @@ struct Panel: View {
   var r: Reading { model.live }
   var body: some View {
     Chrome(
-      state: state, title: "AltoBar", icon: "waveform.path.ecg", busy: false,
+      state: state, title: "StatBar", icon: "waveform.path.ecg", busy: false,
       refresh: { model.action("refresh") }
     ) {
       if !state.compact {
-        Picker("Vista", selection: $model.screen) {
-          Text("Sistema").tag(0)
-          Text("Impostazioni").tag(2)
-        }.pickerStyle(.segmented).labelsHidden()
+        BarTabs(selection: $model.screen)
       }
       if !state.compact && model.screen == 2 {
         Options(model: model)
@@ -262,6 +259,7 @@ struct Panel: View {
           Text("Lettura locale · " + r.time.formatted(date: .omitted, time: .shortened))
             .foregroundStyle(.secondary)
           Spacer()
+          SuiteButton()
           Button("Esci") { NSApp.terminate(nil) }.buttonStyle(.plain)
         }.font(.caption)
       }

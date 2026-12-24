@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 let brands = ["Codex", "Claude Code"]
-let ink = [Color(red: 0.08, green: 0.64, blue: 0.59), Color(red: 0.92, green: 0.46, blue: 0.27)]
+let ink = [brand, brand]
 struct Heading: View {
   var i: Int
   var body: some View {
@@ -38,7 +38,7 @@ struct QuotaCard: View {
           GeometryReader { g in
             ZStack(alignment: .leading) {
               Capsule().fill(ink[i].opacity(0.15))
-              Capsule().fill(q.used >= 90 ? Color.red : q.used >= 80 ? Color.orange : ink[i]).frame(
+              Capsule().fill(q.used >= 90 ? Color.red : q.used >= 80 ? Color(red: 0.96, green: 0.34, blue: 0.10) : ink[i]).frame(
                 width: g.size.width * q.used / 100)
             }
           }.frame(height: 6)
@@ -176,11 +176,7 @@ struct Panel: View {
           }
         }
       } else {
-        Picker("Vista", selection: $tab) {
-          Text("Quote").tag(0)
-          Text("Token").tag(1)
-          Text("Impostazioni").tag(2)
-        }.pickerStyle(.segmented).labelsHidden()
+        BarTabs(selection: $tab)
         if model.snapshot.providers.isEmpty && tab != 2 {
           Text(model.snapshot.emptyText).foregroundStyle(.secondary).fixedSize(
             horizontal: false, vertical: true
@@ -266,6 +262,7 @@ struct Panel: View {
           ).foregroundStyle(.secondary)
           if model.snapshot.errors { Text("Dati parziali").foregroundStyle(.orange) }
           Spacer()
+          SuiteButton()
           Button("Esci") { NSApp.terminate(nil) }.buttonStyle(.plain)
         }.font(.caption)
       }

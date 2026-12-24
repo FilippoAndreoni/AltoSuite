@@ -28,8 +28,8 @@ for size in [16, 32, 128, 256, 512] {
         roundedRect: NSRect(x: CGFloat(225 + i * 120), y: 512 - h / 2, width: 94, height: h),
         xRadius: 47, yRadius: 47)
       NSColor(
-        srgbRed: 0.30 + 0.07 * Double(i), green: 0.92 - 0.045 * Double(i),
-        blue: 0.81 + 0.045 * Double(i), alpha: 1
+        srgbRed: 1.0, green: 0.24 + 0.045 * Double(i),
+        blue: 0.28 + 0.045 * Double(i), alpha: 1
       ).setFill()
       mark.fill()
     }

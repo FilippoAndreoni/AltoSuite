@@ -4,10 +4,7 @@ import SwiftUI
 
 let labels = ["CPU", "RAM", "Ventola", "CPU °C"]
 let symbols = ["cpu", "memorychip", "fanblades", "thermometer.medium"]
-let hues = [
-  Color(red: 0.08, green: 0.64, blue: 0.59), Color(red: 0.92, green: 0.46, blue: 0.27),
-  Color(red: 0.08, green: 0.64, blue: 0.59), Color(red: 0.92, green: 0.46, blue: 0.27),
-]
+let hues = Array(repeating: brand, count: 4)
 let totalRAM = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
 let defaults = UserDefaults.standard
 func number(_ d: Double, _ decimals: Int = 0) -> String {

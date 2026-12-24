@@ -17,72 +17,26 @@ extension Reading {
 }
 
 enum FanCommand {
-  static let tool = "/Applications/Stats.app/Contents/Resources/smc"
+  static var tool: String {
+    Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/StatFan").path
+  }
   static func script(speed: Int, token: UUID) -> String {
-    // Only an integer and a generated UUID are interpolated. No user-provided paths.
+    let source = "'" + tool.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    let session = speed == 0 ? "auto" : token.uuidString
     return """
       set -eu
       umask 077
       export PATH=/usr/bin:/bin:/usr/sbin:/sbin
-      d=$(/usr/bin/mktemp -d /private/var/root/AltoBar.XXXXXXXX)
-      bin="$d/smc"
-      active=0
-      restore() {
-        "$bin" fan 0 -m 0 || :
-        "$bin" reset || :
-        "$bin" fans | /usr/bin/grep -qi 'Mode: automatic'
-      }
-      finish() {
-        trap - EXIT INT TERM HUP
-        if [ "$active" = 1 ]; then
-          restore || restore || echo RESTORE_FAILED
-        fi
-        /bin/rm -f "$bin"
-        /bin/rmdir "$d"
-      }
-      trap finish EXIT
-      trap 'exit 1' INT TERM HUP
-      /bin/cp -X \(tool) "$bin"
+      d=$(/usr/bin/mktemp -d /private/var/root/StatBar.XXXXXXXX)
+      bin="$d/StatFan"
+      trap '/bin/rm -f "$bin"; /bin/rmdir "$d"' EXIT
+      /bin/cp -PX \(source) "$bin"
+      [ -f "$bin" ] && [ ! -L "$bin" ] || exit 1
       /bin/chmod 700 "$bin"
-      /usr/bin/codesign --verify --strict -R='anchor apple generic and identifier "smc" and certificate leaf[subject.OU] = "RP2S87B72W"' "$bin"
-      "$bin" fans | /usr/bin/grep -Eq '^Number of fans: 1([.]0)?$'
-      speed=\(speed)
-      if [ "$speed" = 0 ]; then
-        restore || restore || echo RESTORE_FAILED
-        exit 0
-      fi
-      pulse=/private/tmp/altobar-\(token.uuidString)
-      start=$(/bin/date +%s)
-      alive() {
-        [ -f "$pulse" ] || return 1
-        now=$(/bin/date +%s)
-        stamp=$(/usr/bin/stat -f %m "$pulse") || return 1
-        [ "$now" -ge "$start" ] && [ "$now" -lt "$((start+600))" ] && [ "$stamp" -le "$now" ] && [ "$((now-stamp))" -lt 12 ]
-      }
-      alive || exit 1
-      "$bin" fans | /usr/bin/grep -qi 'Mode: automatic'
-      active=1
-      "$bin" fan 0 -m 1
-      alive || exit 1
-      range=$("$bin" fans | /usr/bin/awk '/^Minimal speed:/{lo=$3} /^Maximum speed:/{hi=$3} END{if(lo>0 && hi>lo && hi<=20000) print int(lo),int(hi)}')
-      set -- $range
-      [ "$#" = 2 ] || exit 1
-      lo=$1
-      hi=$2
-      set_speed() {
-        speed=$(/usr/bin/stat -f %z "$pulse") || exit 1
-        [ "$speed" -ge "$lo" ] && [ "$speed" -le "$hi" ] || exit 1
-        "$bin" fan 0 -v "$speed"
-        /bin/sleep 0.3
-        "$bin" fans | /usr/bin/awk -v v="$speed" '/^Target speed:/{t=$3} /^Mode:/{m=$2} END{exit !(m=="forced" && t>v-3 && t<v+3)}'
-      }
-      set_speed
-      echo RUNNING
-      while alive; do
-        requested=$(/usr/bin/stat -f %z "$pulse") || break
-        if [ "$requested" != "$speed" ]; then set_speed; fi
-        /bin/sleep 0.35
-      done
+      actual=$(/usr/bin/shasum -a 256 "$bin" | /usr/bin/cut -d ' ' -f1)
+      [ "$actual" = "\(fanDigest)" ] || exit 1
+      /usr/bin/codesign --verify --strict "$bin"
+      "$bin" \(session) \(getuid())
       """
   }
   static func run(_ script: String) -> String {
@@ -94,7 +48,7 @@ enum FanCommand {
       """
       on run argv
         with timeout of 720 seconds
-          do shell script (item 1 of argv) with prompt "AltoBar — Autorizza il controllo temporaneo della ventola tramite Stats." with administrator privileges
+          do shell script (item 1 of argv) with prompt "StatBar — Autorizza il controllo temporaneo della ventola." with administrator privileges
         end timeout
       end run
       """, script,
@@ -186,7 +140,7 @@ final class FanSession: ObservableObject {
     }
     guard modelID == "MacBookPro17,1" else { return }
     guard available else {
-      message = "È necessario Stats in Applicazioni."
+      message = "Componente StatFan non disponibile."
       return
     }
     let token = UUID()
@@ -224,7 +178,7 @@ final class FanSession: ObservableObject {
         self.started = nil
         self.automaticCheck = Date()
         if result == "RESTORE_FAILED" {
-          self.message = "Verifica il ripristino in Stats."
+          self.message = "Ripristino non confermato. Seleziona Automatico."
           return
         }
         if result == "CANCEL" {
@@ -237,7 +191,8 @@ final class FanSession: ObservableObject {
         }
         self.message =
           result == "ERROR"
-          ? "Comando non riuscito. Controlla Stats." : "Verifica modalità automatica…"
+          ? "Regolazione non riuscita. Verifica la modalità automatica."
+          : "Verifica modalità automatica…"
       }
     }
   }
@@ -247,7 +202,7 @@ final class FanSession: ObservableObject {
         if message.contains("Verifica") { message = "Gestione automatica confermata." }
         automaticCheck = nil
       } else if Date().timeIntervalSince(t) > 3 {
-        message = "Auto non confermato. Ripristina da Stats."
+        message = "Auto non confermato. Seleziona Automatico."
         automaticCheck = nil
       }
     }
@@ -362,7 +317,7 @@ struct ManualFanControls: View {
       }
       Text(
         !fan.available
-          ? "Installa Stats in Applicazioni."
+          ? "Reinstalla StatBar per ripristinare StatFan."
           : external
             ? "Controllo esterno · scegli Automatico per ripristinare macOS."
             : fan.manual && !r.healthy
@@ -370,7 +325,8 @@ struct ManualFanControls: View {
               : !fan.message.isEmpty
                 ? fan.message
                 : fan.manual
-                  ? "0 = automatico · Minimo " + number(range.lowerBound) + " rpm · Durata 10 min"
+                  ? "Sperimentale · 0 = auto · Minimo " + number(range.lowerBound)
+                    + " rpm · Durata 10 min"
                   : "Gestita da macOS"
       )
       .font(.caption).foregroundStyle(.secondary).lineLimit(2).fixedSize(

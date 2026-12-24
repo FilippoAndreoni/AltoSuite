@@ -1,18 +1,7 @@
-AltoBar 1.5.0 · Beta universale per Mac Intel e Apple Silicon
-Richiede macOS 14 o successivi. Avvio verificato su Apple M1 con macOS 26, anche tramite Rosetta 2. Non collaudata su un Mac Intel fisico.
+StatBar 1.6.0 · macOS 14 o successivo, Apple Silicon e Intel
 
-1. Estrai l’archivio e trascina AltoBar.app nella cartella Applicazioni.
-2. Apri AltoBar da Applicazioni. L’app compare nella barra dei menu.
-3. Per rimuoverla, disattiva Avvia al login se attivo, scegli Esci e sposta l’app nel Cestino.
-
-Questa beta ha una firma locale e non è autenticata da Apple. Gatekeeper potrebbe impedirne l’apertura. Non disattivare le protezioni di macOS. Informazioni Apple
-https://support.apple.com/it-it/102445
+Apri il DMG, trascina l’app in Applicazioni ed espelli il disco. Apri l’app da Applicazioni. L’ingranaggio nella barra estesa apre configurazione, aggiornamenti e disinstallazione.
 
 In Sistema seleziona CPU, RAM, RPM o TEMP per i dettagli. Impostazioni personalizza la barra. I sensori dipendono dal modello e dalla versione di macOS. Un trattino indica un dato assente, zero indica una lettura effettiva.
 
-La regolazione manuale è sperimentale, riservata al MacBook Pro M1 da 13 pollici del 2020 (MacBookPro17,1). È stata simulata e non collaudata sul motore. Richiede Stats installata in /Applications/Stats.app e autorizzazione di macOS. Nessun componente di Stats è incluso. Per il solo monitoraggio non serve Stats.
-Lascia Automatico se non sei sicuro. Il cursore invia il comando al rilascio, zero ripristina Automatico. Non usare più regolatori insieme. Dopo 10 minuti l’app tenta il ripristino automatico. Controlla che il ripristino sia riuscito e, se necessario, ripristina Automatico in Stats.
-https://github.com/exelban/stats
-
-Per sviluppatori
-Su un Mac con Xcode, esegui bash build.sh dalla cartella Sorgenti per compilare una copia locale.
+Il controllo manuale sperimentale è integrato in StatBar. Solo su MacBook Pro M1 da 13 pollici del 2020 con una ventola. Autorizzazione amministratore richiesta per la sessione. Testato in simulazione. Lascia Automatico se hai dubbi. Non usare regolatori concorrenti. Zero richiede il ripristino automatico, tentato anche dopo 10 minuti o in caso di temperature anomale. Verifica sempre l’esito.

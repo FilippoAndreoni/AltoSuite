@@ -69,16 +69,62 @@ func notify(_ i: Int, _ q: Quota) {
 }
 enum ProbeError: Error { case missing, invalid, timeout }
 #if arch(x86_64)
-let brewDirs = ["/usr/local/bin","/opt/homebrew/bin"]
+  let brewDirs = ["/usr/local/bin", "/opt/homebrew/bin"]
 #else
-let brewDirs = ["/opt/homebrew/bin","/usr/local/bin"]
+  let brewDirs = ["/opt/homebrew/bin", "/usr/local/bin"]
 #endif
-func cliPath(_ tool:String)throws -> String{
- for dir in brewDirs+[home.appendingPathComponent(".local/bin").path] {
-  let path=dir+"/"+tool
-  if FileManager.default.isExecutableFile(atPath:path){return path}
- }
- throw ProbeError.missing
+func cliPath(_ tool: String) throws -> String {
+  let fm = FileManager.default
+  guard ["codex", "claude"].contains(tool) else { throw ProbeError.missing }
+  func valid(_ path: String) -> Bool {
+    var dir: ObjCBool = false
+    return path.hasPrefix("/") && URL(fileURLWithPath: path).lastPathComponent == tool
+      && fm.fileExists(atPath: path, isDirectory: &dir) && !dir.boolValue
+      && fm.isExecutableFile(atPath: path)
+  }
+  if let explicit = UserDefaults.standard.string(forKey: "cli." + tool) {
+    guard valid(explicit) else { throw ProbeError.missing }
+    return explicit
+  }
+  var dirs =
+    brewDirs
+    + [".local/bin", ".volta/bin", ".npm-global/bin", ".bun/bin", "bin"].map {
+      home.appendingPathComponent($0).path
+    }
+  let nvm = home.appendingPathComponent(".nvm/versions/node")
+  let versions = (try? fm.contentsOfDirectory(atPath: nvm.path)) ?? []
+  for v in versions.sorted(by: { $0.compare($1, options: .numeric) == .orderedDescending })
+  where v.hasPrefix("v") {
+    dirs.append(nvm.appendingPathComponent(v + "/bin").path)
+  }
+  let name = tool == "codex" ? "Codex" : "Claude"
+  for base in ["/Applications", home.appendingPathComponent("Applications").path] {
+    dirs.append(base + "/" + name + ".app/Contents/Resources")
+  }
+  for dir in dirs {
+    let path = dir + "/" + tool
+    if valid(path) { return path }
+  }
+  throw ProbeError.missing
+}
+func loginState(_ path: String, _ i: Int) -> String {
+  let p = makeProcess(path, i == 0 ? ["login", "status"] : ["auth", "status", "--json"], home)
+  p.standardInput = FileHandle.nullDevice
+  let result = Pipe()
+  p.standardOutput = i == 0 ? FileHandle.nullDevice : result
+  do { try p.run() } catch { return "Avvio non riuscito" }
+  let deadline = Date().addingTimeInterval(8)
+  while p.isRunning && Date() < deadline { Thread.sleep(forTimeInterval: 0.1) }
+  if p.isRunning {
+    p.terminate()
+    return "Verifica scaduta"
+  }
+  guard p.terminationStatus == 0 else { return "Accesso non confermato" }
+  if i == 1 {
+    let info = json(result.fileHandleForReading.readDataToEndOfFile())
+    guard info["loggedIn"] as? Bool == true else { return "Accesso non confermato" }
+  }
+  return "Accesso verificato"
 }
 func makeProcess(_ path: String, _ args: [String], _ dir: URL) -> Process {
   let p = Process()
@@ -86,7 +132,11 @@ func makeProcess(_ path: String, _ args: [String], _ dir: URL) -> Process {
   p.arguments = args
   p.currentDirectoryURL = dir
   var env = ProcessInfo.processInfo.environment
-  env["PATH"] = brewDirs.joined(separator:":")+":/usr/bin:/bin:/usr/sbin:/sbin"
+  env["PATH"] =
+    ([
+      URL(fileURLWithPath: path).deletingLastPathComponent().path,
+      home.appendingPathComponent(".local/bin").path,
+    ] + brewDirs).joined(separator: ":") + ":/usr/bin:/bin:/usr/sbin:/sbin"
   p.environment = env
   p.standardError = FileHandle.nullDevice
   return p
@@ -162,7 +212,11 @@ func claude() throws -> [Quota] {
       return x == y ? a < b : x
     }).first
   else { throw ProbeError.missing }
-  let p = makeProcess("/usr/bin/expect", [script,try cliPath("claude")], URL(fileURLWithPath: dir))
+  let cli = try cliPath("claude")
+  let p = makeProcess("/usr/bin/expect", [script, cli], URL(fileURLWithPath: dir))
+  let oldPath = p.environment?["PATH"] ?? "/usr/bin:/bin"
+  p.environment?["PATH"] =
+    URL(fileURLWithPath: cli).deletingLastPathComponent().path + ":" + oldPath
   p.standardOutput = FileHandle.nullDevice
   p.standardInput = FileHandle.nullDevice
   try p.run()

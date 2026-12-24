@@ -65,7 +65,7 @@ struct Chrome<Body: View>: View {
     let mask = Bubble(tip: state.arrow, pointer: !state.unlocked)
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 8) {
-        Image(systemName: icon)
+        Image(systemName: icon).foregroundStyle(brand)
         Text(title).font(.title2.bold())
         if state.unlocked {
           Handle().frame(maxWidth: .infinity).frame(height: 22).overlay(
@@ -97,7 +97,7 @@ struct Chrome<Body: View>: View {
         control("xmark", "Nascondi", "hide")
       }
       content()
-    }.padding(16).frame(width: 385).monospacedDigit()
+    }.padding(16).frame(width: 385).monospacedDigit().tint(brand)
       .padding(.top, state.unlocked ? 0 : 10)
       .background(.regularMaterial, in: mask)
       .overlay(mask.stroke(.primary.opacity(0.16), lineWidth: 1).allowsHitTesting(false))
@@ -214,5 +214,35 @@ final class PanelHost: NSObject {
     default: break
     }
     DispatchQueue.main.async { if self.visible { self.position() } }
+  }
+}
+
+let brand = Color(
+  nsColor: NSColor(name: nil) { appearance in
+    if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
+      return NSColor(red: 1.0, green: 0.6118, blue: 0.2863, alpha: 1)
+    }
+    return NSColor(red: 0.6471, green: 0.2902, blue: 0.0, alpha: 1)
+  })
+let selectionFill = Color(red: 1.0, green: 0.6, blue: 0.2392)
+struct BarTabs: View {
+  @Binding var selection: Int
+  let labels = ["Quote", "Token", "Impostazioni"]
+  let values = [0, 1, 2]
+  var body: some View {
+    HStack(spacing: 0) {
+      ForEach(labels.indices, id: \.self) { i in
+        let active = selection == values[i]
+        Button {
+          selection = values[i]
+        } label: {
+          Text(labels[i]).font(.system(size: 13, weight: active ? .semibold : .medium))
+            .frame(maxWidth: .infinity).frame(height: 25)
+            .foregroundStyle(active ? Color.black : Color.primary)
+            .background(active ? selectionFill : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+            .contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected : [])
+      }
+    }.frame(width: 294).background(.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
   }
 }
