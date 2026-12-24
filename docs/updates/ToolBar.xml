@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+<channel><title>ToolBar</title><item>
+<title>ToolBar 0.2.0</title>
+<sparkle:version>6</sparkle:version>
+<sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.4.0-beta.1/ToolBar-0.2.0.dmg" length="2886243" type="application/octet-stream" sparkle:edSignature="CeeK+Cjs+QUIS2OGzBJzyrQ4XCzaR3RkPmWe1yjgIiWmJxsIGVjItoG6jI3fuA3/Z2CUJHgeWKWYz7Cp1b2+BQ=="/>
+</item></channel></rss>

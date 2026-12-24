@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
 <channel><title>StatBar</title><item>
-<title>StatBar 1.6.0</title>
-<sparkle:version>8</sparkle:version>
-<sparkle:shortVersionString>1.6.0</sparkle:shortVersionString>
+<title>StatBar 1.8.1</title>
+<sparkle:version>12</sparkle:version>
+<sparkle:shortVersionString>1.8.1</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.3.0-beta.1/StatBar-1.6.0.dmg" length="2594594" type="application/octet-stream" sparkle:edSignature="wj2CJJ2h9Uy9sg6bgLVe+rx5DUeC904EGq8tKOOPBnAEyOxiYCx0HThvrrEmn5Sj/qqu97gnjDKttUM4NmeFAQ=="/>
+<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.4.0-beta.1/StatBar-1.8.1.dmg" length="2712878" type="application/octet-stream" sparkle:edSignature="hvR3+8T8uQhzyXABq/iVY49bmGWXTwS3s3GUYP1/WLJPOeKlasK9gxcrw7U1khdBXwT6JD5iuAyGuybGuiEcDw=="/>
 </item></channel></rss>

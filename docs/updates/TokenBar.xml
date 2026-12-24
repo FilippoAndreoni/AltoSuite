@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
 <channel><title>TokenBar</title><item>
-<title>TokenBar 2.3.0</title>
-<sparkle:version>8</sparkle:version>
-<sparkle:shortVersionString>2.3.0</sparkle:shortVersionString>
+<title>TokenBar 2.4.0</title>
+<sparkle:version>10</sparkle:version>
+<sparkle:shortVersionString>2.4.0</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.3.0-beta.1/TokenBar-2.3.0.dmg" length="2141050" type="application/octet-stream" sparkle:edSignature="KDLRQ7NWLOmQ6Kg//a12IOzRjZdh7IPzMrzvL1XG4GEVHSCxuazCCTWcvuYgePiJC4OQD850l4js1iGWkk7BCg=="/>
+<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.4.0-beta.1/TokenBar-2.4.0.dmg" length="2216227" type="application/octet-stream" sparkle:edSignature="5msGhY7urFsCdZG3aRtUj0dfD/3HzkZp9u7UAlCObsM1ZTr51s13jB+uD3AltRP1RemoogOXSb8i7makZmerCA=="/>
 </item></channel></rss>
