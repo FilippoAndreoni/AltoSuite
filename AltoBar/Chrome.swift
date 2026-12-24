@@ -227,8 +227,8 @@ let brand = Color(
 let selectionFill = Color(red: 0.7725, green: 0.1608, blue: 0.2157)
 struct BarTabs: View {
   @Binding var selection: Int
-  let labels = ["Sistema", "Impostazioni"]
-  let values = [0, 2]
+  let labels = ["Sistema", "Energia", "Impostazioni"]
+  let values = [0, 1, 2]
   var body: some View {
     HStack(spacing: 0) {
       ForEach(labels.indices, id: \.self) { i in

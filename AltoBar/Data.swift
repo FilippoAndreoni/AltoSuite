@@ -2,9 +2,11 @@ import AppKit
 import ServiceManagement
 import SwiftUI
 
-let labels = ["CPU", "RAM", "Ventola", "CPU °C"]
-let symbols = ["cpu", "memorychip", "fanblades", "thermometer.medium"]
-let hues = Array(repeating: brand, count: 4)
+let labels = ["CPU", "RAM", "Ventola", "CPU °C", "Carica", "Potenza"]
+let symbols = [
+  "cpu", "memorychip", "fanblades", "thermometer.medium", "battery.75percent", "bolt.fill",
+]
+let hues = Array(repeating: brand, count: 6)
 let totalRAM = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
 let defaults = UserDefaults.standard
 func number(_ d: Double, _ decimals: Int = 0) -> String {
@@ -87,10 +89,9 @@ final class StateModel: ObservableObject {
   @Published var history = [Reading]()
   @Published var selected = 0
   @Published var screen = 0
-  @Published var login = false
-  @Published var error = ""
-  @Published var visible = (0..<4).map {
-    defaults.object(forKey: "show\($0)") as? Bool ?? ($0 != 3)
+  let power = Power()
+  @Published var visible = (0..<6).map {
+    defaults.object(forKey: "show\($0)") as? Bool ?? ($0 < 3)
   }
   @Published var interval = defaults.integer(forKey: "interval")
   @Published var style = defaults.integer(forKey: "style")

@@ -52,6 +52,7 @@ private struct Handle: NSViewRepresentable {
 struct Chrome<Body: View>: View {
   @ObservedObject var state: PanelState
   let title: String, icon: String
+  var deposit: Bool = false
   let busy: Bool, refresh: () -> Void
   @ViewBuilder let content: () -> Body
   func control(_ glyph: String, _ label: String, _ op: String) -> some View {
@@ -81,11 +82,13 @@ struct Chrome<Body: View>: View {
             if busy {
               ProgressView().controlSize(.small)
             } else {
-              Image(systemName: "clipboard")
+              Image(systemName: deposit ? "plus" : "clipboard")
             }
           }.frame(width: 19, height: 22)
-        }.buttonStyle(.plain).disabled(busy).help("Importa appunto corrente").accessibilityLabel(
-          "Importa appunto corrente")
+        }.buttonStyle(.plain).disabled(busy).help(
+          deposit ? "Aggiungi file" : "Importa appunto corrente"
+        ).accessibilityLabel(
+          deposit ? "Aggiungi file" : "Importa appunto corrente")
         control(
           state.unlocked ? "lock.open" : "lock",
           state.unlocked ? "Riancora" : "Sblocca lo spostamento", "lock")
@@ -228,7 +231,7 @@ let brand = Color(
 let selectionFill = Color(red: 1.0, green: 0.8549, blue: 0.2824)
 struct BarTabs: View {
   @Binding var selection: Int
-  let labels = ["Cronologia", "Preferiti", "Impostazioni"]
+  let labels = ["Appunti", "Deposito", "Impostazioni"]
   let values = [0, 1, 2]
   var body: some View {
     HStack(spacing: 0) {

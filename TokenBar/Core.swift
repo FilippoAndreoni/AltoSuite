@@ -43,14 +43,16 @@ struct Snapshot {
       meters[$0].week.total > 0 || meters[$0].today.total > 0 || !meters[$0].active.isEmpty
     }
   }
-  var menuTitle: String {
-    providers.map { i in
-      let m = meters[i]
-      let value =
-        m.active.max { $0.used < $1.used }.map { ($0.stale ? "~" : "") + $0.percent }
-        ?? compact(m.today.total)
-      return (i == 0 ? "  CX " : "  CL ") + value
-    }.joined()
+  var menuTitle: String { menuFace.full }
+  var menuFace: MenuFace {
+    MenuFace.token(
+      providers.map { i in
+        let m = meters[i]
+        let value =
+          m.active.max { $0.used < $1.used }.map { ($0.stale ? "~" : "") + $0.percent }
+          ?? compact(m.today.total)
+        return (i == 0 ? "CX" : "CL", value)
+      })
   }
   var emptyText: String {
     checked == nil
@@ -243,7 +245,6 @@ final class Model: ObservableObject {
   @Published var messages = ["", ""]
   @Published var loading = [false, false]
   @Published var history = History()
-  @Published var login = false
   @Published var notice = ""
   var action: ((String) -> Void)?
   @Published var costs = "Da collegare"

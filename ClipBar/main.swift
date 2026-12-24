@@ -5,16 +5,16 @@ import SwiftUI
 struct Panel: View {
   @ObservedObject var h: History
   @ObservedObject var state: PanelState
-  @State var tab = 0
+  @ObservedObject var m: Shelf
+  @State var favorites = false
+  @AppStorage("openOnDrag") var openOnDrag = true
   @State var query = ""
   @State var confirm = false
-  @State var login = SMAppService.mainApp.status == .enabled
-  @AppStorage("showCount") var showCount = false
   @AppStorage("shortcut") var shortcut = true
   @FocusState var focused: Bool
   var filtered: [Clip] {
     h.clips.filter {
-      (state.compact || tab != 1 || $0.star)
+      (!favorites || $0.star)
         && (query.isEmpty || $0.title.localizedCaseInsensitiveContains(query)
           || $0.kind.localizedCaseInsensitiveContains(query))
     }
@@ -94,22 +94,9 @@ struct Panel: View {
         "Fino a 100 elementi e 32 MB in locale. I preferiti non scadono. I file restano nella posizione originale."
       ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       Divider()
-      Toggle("Mostra conteggio nella barra", isOn: $showCount)
+      MenuStylePicker()
       Toggle("Scorciatoia globale  ⇧⌘V", isOn: $shortcut)
-      Toggle(
-        "Avvia al login",
-        isOn: Binding(
-          get: { login },
-          set: { value in
-            do {
-              if value {
-                try SMAppService.mainApp.register()
-              } else {
-                try SMAppService.mainApp.unregister()
-              }
-            } catch { h.message = "Controlla Elementi login" }
-            login = SMAppService.mainApp.status == .enabled
-          }))
+      AppPreferences()
       Divider()
       HStack {
         Text("App escluse").fontWeight(.semibold)
@@ -154,6 +141,7 @@ struct Panel: View {
           h.message = ""
         }
       }
+      Toggle("Apri Deposito trascinando sull’icona", isOn: $openOnDrag)
     }.toggleStyle(.switch).controlSize(.small)
   }
   var list: some View {
@@ -162,6 +150,12 @@ struct Panel: View {
         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
         TextField("Cerca negli appunti", text: $query).textFieldStyle(.plain).focused($focused)
           .onSubmit { if let c = filtered.first { use(c) } }
+        Button {
+          favorites.toggle()
+        } label: {
+          Image(systemName: favorites ? "star.fill" : "star").foregroundStyle(
+            favorites ? brand : Color.secondary)
+        }.buttonStyle(.plain).help(favorites ? "Tutti gli appunti" : "Solo preferiti")
         if !query.isEmpty {
           Button {
             query = ""
@@ -181,16 +175,16 @@ struct Panel: View {
       if filtered.isEmpty {
         if !state.compact {
           VStack(spacing: 8) {
-            Image(systemName: tab == 1 ? "star" : "doc.on.clipboard").font(.title).foregroundStyle(
+            Image(systemName: favorites ? "star" : "doc.on.clipboard").font(.title).foregroundStyle(
               brand)
             Text(
               !query.isEmpty
                 ? "Nessun risultato"
-                : tab == 1
+                : favorites
                   ? "Nessun preferito"
                   : h.paused ? "La tua cronologia locale" : "Copia qualcosa per iniziare"
             ).font(.headline)
-            if query.isEmpty && tab == 0 {
+            if query.isEmpty && !favorites {
               Text(
                 h.paused
                   ? "Con Attiva salvi le nuove copie sul Mac per \(h.days == 1 ? "24 ore":"\(h.days) giorni"). I preferiti restano. Metti in pausa prima di copiare dati sensibili."
@@ -210,28 +204,37 @@ struct Panel: View {
   }
   var body: some View {
     Chrome(
-      state: state, title: "ClipBar", icon: "doc.on.clipboard.fill", busy: false,
-      refresh: { h.read(manual: true) }
+      state: state, title: "ClipBar", icon: "doc.on.clipboard.fill", deposit: m.tab == 1,
+      busy: false,
+      refresh: { if m.tab == 1 { m.pick() } else { h.read(manual: true) } }
     ) {
       if !state.compact {
-        BarTabs(selection: $tab)
+        BarTabs(selection: $m.tab)
       }
-      if tab == 2 && !state.compact { settings } else { list }
+      if m.tab == 1 {
+        FilePanel(m: m, state: state)
+      } else if m.tab == 2 && !state.compact {
+        settings
+      } else {
+        list
+      }
       if !state.compact || !h.message.isEmpty {
         Divider()
         HStack {
           Text(
-            h.message.isEmpty
-              ? (h.paused ? "Privata" : "\(h.clips.count) / 100  ·  Clic per copiare") : h.message
+            m.tab == 1
+              ? m.label + " · Temporaneo"
+              : h.message.isEmpty
+                ? (h.paused ? "Privata" : "\(h.clips.count) / 100  ·  Clic per copiare") : h.message
           ).foregroundStyle(.secondary).lineLimit(2)
           Spacer()
-          if !h.paused { Button("Pausa") { h.toggle() } }
+          if m.tab != 1 && !h.paused { Button("Pausa") { h.toggle() } }
           SuiteButton()
           Button("Esci") { NSApp.terminate(nil) }
         }.buttonStyle(.plain).font(.caption.weight(.medium))
       }
     }.onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
-      if tab != 2 || state.compact { focused = true }
+      if m.tab == 0 || state.compact { focused = true }
     }
   }
 }
@@ -240,8 +243,18 @@ final class Delegate: NSObject, NSApplicationDelegate {
   let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
   let pop = PanelHost()
   let h = History()
+  let m = Shelf(), target = Target(frame: .zero)
+  func shortcutPressed() {
+    if pop.visible && m.tab == 0 {
+      pop.hide()
+    } else {
+      m.tab = 0
+      if !pop.visible { pop.show() }
+    }
+  }
   var key: EventHotKeyRef?
   var binding: Bool?
+  @objc func updateAppearance() { self.drawMenu() }
   @objc func toggle() { if pop.visible { pop.hide() } else { pop.show() } }
   func tick() {
     h.poll()
@@ -261,30 +274,57 @@ final class Delegate: NSObject, NSApplicationDelegate {
         h.message = "⇧⌘V già in uso"
       }
     }
+    drawMenu()
+  }
+  var lastMenu = ""
+  func drawMenu() {
     guard let b = item.button else { return }
-    let icon = h.paused ? "clipboard" : "doc.on.clipboard"
-    let tip = h.paused ? "ClipBar · In pausa" : "ClipBar · Cronologia attiva"
-    if b.toolTip != tip {
-      b.image = NSImage(systemSymbolName: icon, accessibilityDescription: "ClipBar")
-      b.toolTip = tip
-    }
-    let title = defaults.bool(forKey: "showCount") ? " \(h.clips.count)" : ""
-    if b.title != title { b.title = title }
+    let face = MenuFace.clip(h.clips.count, m.files.count, paused: h.paused)
+    let key = face.full + String(MenuStyle.current.rawValue)
+    guard lastMenu != key else { return }
+    lastMenu = key
+    face.apply(b)
+    b.toolTip = "ClipBar · " + face.full
+    b.setAccessibilityLabel(b.toolTip!)
   }
   func applicationDidFinishLaunching(_ notification: Notification) {
-    UserDefaults.standard.register(defaults: ["shortcut": true])
+    UserDefaults.standard.register(defaults: ["shortcut": true, "openOnDrag": true])
     Suite.shared.launch { [weak self] in self?.pop.show() }
+    MenuStyle.prepare(
+      item, fallback: UserDefaults.standard.bool(forKey: "showCount") ? .medium : .icon)
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(updateAppearance), name: .menuStyleChanged, object: nil)
     guard let b = item.button else { return }
     b.target = self
     b.action = #selector(toggle)
     b.imagePosition = .imageLeading
-    pop.configure(b, Panel(h: h, state: pop.state))
+    pop.configure(b, Panel(h: h, state: pop.state, m: m))
+    m.changed = { [weak self] in self?.drawMenu() }
+    m.show = { [weak self] in if let self, !self.pop.visible { self.pop.show() } }
+    pop.keepOpen = { [weak self] in self?.m.dialog == true }
+    target.frame = b.bounds
+    target.autoresizingMask = [.width, .height]
+    target.clicked = { [weak self] in self?.toggle() }
+    target.hover = { [weak self] flag in
+      guard let self else { return }
+      self.m.hover = flag
+      if flag, UserDefaults.standard.bool(forKey: "openOnDrag") {
+        self.m.tab = 1
+        self.m.show()
+      }
+    }
+    target.dropped = { [weak self] urls in
+      self?.m.add(urls)
+      self?.m.show()
+    }
+    b.addSubview(target)
+
     var spec = EventTypeSpec(
       eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
     InstallEventHandler(
       GetApplicationEventTarget(),
       { _, _, ptr in
-        if let ptr { Unmanaged<Delegate>.fromOpaque(ptr).takeUnretainedValue().toggle() }
+        if let ptr { Unmanaged<Delegate>.fromOpaque(ptr).takeUnretainedValue().shortcutPressed() }
         return noErr
       }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), nil)
     tick()

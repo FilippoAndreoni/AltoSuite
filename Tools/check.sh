@@ -6,7 +6,7 @@ clang -DSIMULATE -IAltoBar AltoBar/FanHelper.c -o .build/simulation
 .build/simulation
 mount=$(mktemp -d)
 trap 'hdiutil detach "$mount" >/dev/null 2>&1 || true; rmdir "$mount" 2>/dev/null || true' EXIT
-for name in StatBar TokenBar ClipBar;do
+for name in StatBar TokenBar ClipBar NetBar ToolBar;do
  file=$(echo "$dest/$name"-*.dmg)
  hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$file" >/dev/null
  app="$mount/$name.app"

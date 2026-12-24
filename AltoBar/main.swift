@@ -16,6 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   func applicationDidFinishLaunching(_ note: Notification) {
     Suite.shared.blocked = { [weak self] in self?.m.fan.busy == true }
     Suite.shared.launch { [weak self] in self?.popup.show() }
+    MenuStyle.prepare(item, fallback: .medium)
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(updateAppearance), name: .menuStyleChanged, object: nil)
     guard let b = item.button else { return }
     b.target = self
     b.action = #selector(toggle)
@@ -23,11 +26,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     popup.configure(b, Panel(model: m, state: popup.state))
     popup.keepOpen = { [weak self] in self?.m.fan.busy == true }
     m.action = { [weak self] op in self?.action(op) }
-    m.login = SMAppService.mainApp.status == .enabled
     if CommandLine.arguments.contains("--fan") { m.selected = 2 }
     NSWorkspace.shared.notificationCenter.addObserver(
       self, selector: #selector(sleeping), name: NSWorkspace.willSleepNotification, object: nil)
-    draw()
+    m.power.onChange = { [weak self] in self?.draw() }
+    m.power.sample()
+    Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+      self?.m.power.sample()
+    }
     schedule()
     NSWorkspace.shared.notificationCenter.addObserver(
       self, selector: #selector(wake), name: NSWorkspace.didWakeNotification, object: nil)
@@ -71,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
   func draw() {
     let v = m.live
-    let key = (0..<4).map { v.value($0) }.joined(separator: " ")
+    let key = (0..<6).map { m.menuValue($0) }.joined(separator: " ")
     guard previous != key else { return }
     previous = key
     item.button?.image = menuImage(m)
@@ -79,34 +85,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       "StatBar   ·   CPU " + v.value(0) + "   RAM " + v.value(1) + "   Ventola " + v.value(2)
       + " rpm   CPU " + degrees(v.temp)
   }
+  @objc func updateAppearance() {
+    self.m.style = MenuStyle.current.rawValue
+    self.previous = nil
+    self.draw()
+  }
   @objc func toggle() {
     if popup.visible {
       popup.hide()
     } else {
-      m.login = SMAppService.mainApp.status == .enabled
       popup.show()
     }
   }
   func action(_ op: String) {
     switch op {
-    case "refresh": tick()
+    case "refresh":
+      m.power.sample(true)
+      tick()
     case "timer": schedule()
     case "draw":
       previous = nil
       draw()
-    case "login", "logout":
-      m.error = ""
-      do {
-        if op == "login" {
-          try SMAppService.mainApp.register()
-        } else {
-          try SMAppService.mainApp.unregister()
-        }
-      } catch { m.error = "Controlla gli elementi di login in Impostazioni di Sistema." }
-      m.login = SMAppService.mainApp.status == .enabled
-      if SMAppService.mainApp.status == .requiresApproval {
-        m.error = "Autorizza StatBar in Elementi login."
-      }
     case "monitor":
       NSWorkspace.shared.open(
         URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"))

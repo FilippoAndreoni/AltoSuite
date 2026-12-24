@@ -62,20 +62,15 @@ struct Options: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
       Text("Nella barra dei menu").font(.headline)
-      HStack {
-        ForEach(0..<4, id: \.self) { i in
+      LazyVGrid(
+        columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 3), spacing: 10
+      ) {
+        ForEach(0..<6, id: \.self) { i in
           Toggle(labels[i], isOn: Binding(get: { model.visible[i] }, set: { _ in model.change(i) }))
-          if i != 3 { Spacer() }
+
         }
       }
-      Picker("Aspetto", selection: $model.style) {
-        Text("Compatto").tag(0)
-        Text("Icone").tag(1)
-        Text("Solo logo").tag(2)
-      }.pickerStyle(.segmented).onChange(of: model.style) { _, v in
-        defaults.set(v, forKey: "style")
-        model.action("draw")
-      }
+      MenuStylePicker()
       Picker("Aggiorna ogni", selection: $model.interval) {
         ForEach([1, 2, 5], id: \.self) { n in Text("\(n) s").tag(n) }
       }.pickerStyle(.segmented).onChange(of: model.interval) { _, v in
@@ -87,12 +82,8 @@ struct Options: View {
           defaults.set(v, forKey: "color")
           model.action("draw")
         }
-        Spacer()
-        Toggle(
-          "Avvia al login",
-          isOn: Binding(get: { model.login }, set: { model.action($0 ? "login" : "logout") }))
       }.toggleStyle(.switch).controlSize(.small)
-      if !model.error.isEmpty { Text(model.error).font(.caption).foregroundStyle(.orange) }
+      AppPreferences()
     }
   }
 }
@@ -214,7 +205,9 @@ struct Panel: View {
       if !state.compact {
         BarTabs(selection: $model.screen)
       }
-      if !state.compact && model.screen == 2 {
+      if !state.compact && model.screen == 1 {
+        EnergyPanel(m: model.power, state: state)
+      } else if !state.compact && model.screen == 2 {
         Options(model: model)
         Divider()
         Button("Apri Monitoraggio Attività") { model.action("monitor") }

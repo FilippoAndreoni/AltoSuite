@@ -1,0 +1,17 @@
+ToolBar 0.2.0 · Beta universale · macOS 14 o successivo
+
+Trascina file sull’icona o premi +. Le azioni dipendono dalla selezione. Senza selezione si applicano a tutto l’elenco. Ordina le righe con la freccia prima di unire più PDF o creare un PDF da immagini. Scegli una cartella per l’esportazione. Dopo il salvataggio, ToolBar rimuove dall’elenco solo i file elaborati e torna alla zona di rilascio. I file originali e le copie esistenti rimangono invariati. L’elenco si svuota quando esci.
+
+Le conversioni foto supportano immagini singole fino a 80 megapixel. La pulizia rimuove EXIF e GPS creando una copia PNG. Per oscurare dati visibili scegli una sola foto e copri le zone trascinando il mouse. Verifica sempre la copia prima di condividerla. OCR in italiano e inglese. I PDF cifrati non sono supportati. La compressione può perdere qualità e non garantisce un file più piccolo. Le GIF usano i primi cinque secondi del video senza audio. Il fotogramma viene preso a metà video.
+
+In Utilità puoi formattare JSON, contare parole e caratteri, cambiare maiuscole e minuscole, ottenere un QR dal testo, campionare un colore e convertire unità. Testo e QR condividono il contenuto. Copia scrive negli appunti di sistema.
+
+Compila con bash ToolBar/build.sh dalla radice con Xcode e CMake disponibili. La prima compilazione scarica libwebp 1.6.0 e ne verifica il checksum. La libreria è integrata nell’app. Licenza e brevetti in Contents/Resources/COPYING e PATENTS.
+
+Con il pannello aperto usa ⌘V per aggiungere file dal Finder o immagini dagli appunti. Le immagini incollate vengono convertite in PNG temporanei rimossi alla chiusura normale. Il testo viene inserito nel campo attivo o aggiunto in Utilità.
+
+Comprimi foto e Comprimi video mostrano il totale prima e dopo e il risparmio stimato. Per le foto scegli la qualità JPEG dal 5% al 100%. Per i video scegli uno dei tre profili MP4 di macOS, che possono anche cambiare la risoluzione. La stima usa una prova completa fino a 15 secondi e tre campioni sui video più lunghi. Contenuto, audio e movimento possono influire sul risultato. Le copie possono anche risultare più grandi.
+
+In Impostazioni puoi disattivare Avvia al login e Aggiornamenti automatici. Entrambi sono attivi per impostazione predefinita. Il pulsante ⓘ apre le informazioni sull’app e permette di disinstallarla.
+
+In Impostazioni scegli Estesa, Media o Solo icona. Per riordinare le app nella parte destra della barra dei menu, tieni premuto ⌘ e trascina la voce.

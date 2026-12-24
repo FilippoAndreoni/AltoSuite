@@ -14,14 +14,16 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
   let defaults = UserDefaults.standard
   func applicationDidFinishLaunching(_ notification: Notification) {
     Suite.shared.launch { [weak self] in self?.pop.show() }
+    MenuStyle.prepare(item, fallback: .extended)
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(updateAppearance), name: .menuStyleChanged, object: nil)
     guard let b = item.button else { return }
+
     try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
     defaults.register(defaults: ["auto": false])
     UNUserNotificationCenter.current().delegate = self
     model.action = { [weak self] op in self?.action(op) }
-    model.login = SMAppService.mainApp.status == .enabled
-    b.image = NSImage(systemSymbolName: "chart.bar.fill", accessibilityDescription: "TokenBar")
-    b.imagePosition = .imageLeading
+    drawMenu(model.snapshot)
     b.target = self
     b.action = #selector(toggle)
     b.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
@@ -48,18 +50,6 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
   func action(_ op: String) {
     model.notice = ""
     switch op {
-    case "login", "logout":
-      do {
-        if op == "login" {
-          try SMAppService.mainApp.register()
-        } else {
-          try SMAppService.mainApp.unregister()
-        }
-      } catch { model.notice = "Controlla Impostazioni di Sistema → Generali → Elementi login." }
-      model.login = SMAppService.mainApp.status == .enabled
-      if SMAppService.mainApp.status == .requiresApproval {
-        model.notice = "Autorizza TokenBar in Elementi login nelle Impostazioni di Sistema."
-      }
     case "alerts":
       UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { ok, _ in
         DispatchQueue.main.async {
@@ -75,12 +65,17 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
     default: break
     }
   }
+  func drawMenu(_ s: Snapshot) {
+    guard let b = item.button else { return }
+    s.menuFace.apply(b)
+    b.setAccessibilityLabel("TokenBar " + s.menuTitle)
+  }
+  @objc func updateAppearance() { self.drawMenu(self.model.snapshot) }
   @objc func toggle() {
     if pop.visible {
       pop.hide()
       return
     }
-    model.login = SMAppService.mainApp.status == .enabled
     update()
     pop.show()
     query(false)
@@ -159,13 +154,13 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
     if changed { model.history.save() }
     model.snapshot = s
     let title = s.menuTitle
-    item.button?.title = title
+    drawMenu(s)
     let detail = s.meters.flatMap {
       $0.active.map { $0.source + " " + $0.label + " " + $0.percent + " " + clock($0.seen) }
     }.joined(separator: " · ")
     let info =
       title + " " + detail + " rpc=" + (direct[0].first.map { clock($0.seen) } ?? "—")
-      + " login=\(model.login) " + model.messages.joined(separator: " ")
+      + " login=\(Suite.shared.login) " + model.messages.joined(separator: " ")
     let file = support.appendingPathComponent("menu.txt")
     if (try? String(contentsOf: file, encoding: .utf8)) != info {
       try? info.write(to: file, atomically: true, encoding: .utf8)

@@ -1,0 +1,12 @@
+NetBar 0.2.1 · Beta universale · macOS 14 o successivo
+Compila con bash NetBar/build.sh dalla radice del progetto. Copia .build/apps/NetBar.app in Applicazioni.
+
+La barra misura ogni secondo i byte ricevuti e inviati sull’interfaccia attiva. In Impostazioni puoi selezionare byte o bit al secondo. I grafici usano scale indipendenti. La velocità del collegamento Wi-Fi è distinta dalla velocità di Internet.
+
+Consumi mostra oggi, gli ultimi 7 o gli ultimi 30 giorni incluso oggi. Sono stime dal primo avvio, mentre l’app è in esecuzione. Includono traffico locale e test, possono differire dai dati del gestore e non sommano interfacce multiple. Durante stop, cambi di rete e azzeramenti dei contatori alcuni intervalli vengono scartati. I totali giornalieri sono conservati in ~/Library/Application Support/NetBar/usage.json. In Consumi nettop stima il traffico recente dei primi cinque processi. Non conserva un elenco storico di siti o app.
+
+Solo su richiesta, Ping invia tre richieste a 1.1.1.1, Mostra IP pubblico interroga api64.ipify.org e Speed test usa networkQuality di macOS. Il test di velocità può consumare molti dati. Gli indirizzi copiati finiscono negli appunti, quindi possono essere conservati da ClipBar se attivo.
+
+In Impostazioni puoi disattivare Avvia al login e Aggiornamenti automatici. Entrambi sono attivi per impostazione predefinita. Il pulsante ⓘ apre le informazioni sull’app e permette di disinstallarla.
+
+In Impostazioni scegli Estesa, Media o Solo icona. Per riordinare le app nella parte destra della barra dei menu, tieni premuto ⌘ e trascina la voce.

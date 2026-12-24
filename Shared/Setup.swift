@@ -13,16 +13,93 @@ final class Suite: ObservableObject {
   var blocked: () -> Bool = { false }
   var showBar: () -> Void = {}
   @Published var note = ""
-  @Published var automatic = false
+  @Published var automatic = true
+  @Published var login = false
+  @Published var loginWarning = false
+  var infoWindow: NSWindow?
+  func refreshLogin() {
+    let status = SMAppService.mainApp.status
+    login = status == .enabled
+    loginWarning = status == .requiresApproval
+  }
+  func setLogin(_ enabled: Bool) {
+    defaults.set(true, forKey: "loginDefaultApplied")
+    do {
+      if enabled {
+        if SMAppService.mainApp.status == .requiresApproval {
+          SMAppService.openSystemSettingsLoginItems()
+        } else if SMAppService.mainApp.status != .enabled {
+          try SMAppService.mainApp.register()
+        }
+      } else {
+        try SMAppService.mainApp.unregister()
+      }
+      refreshLogin()
+    } catch {
+      refreshLogin()
+      loginWarning = true
+    }
+    NSLog("%@ login enabled=%d approval=%d", app, login, loginWarning)
+  }
+  func setAutomatic(_ enabled: Bool) {
+    let u = updater.updater
+    if enabled { u.automaticallyChecksForUpdates = true }
+    u.automaticallyDownloadsUpdates = enabled
+    if !enabled { u.automaticallyChecksForUpdates = false }
+    automatic = u.automaticallyChecksForUpdates && u.automaticallyDownloadsUpdates
+  }
   func launch(_ show: @escaping () -> Void) {
     showBar = show
-    updater.startUpdater()
-    automatic = updater.updater.automaticallyChecksForUpdates
-    if !defaults.bool(forKey: "setupDone") {
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.open() }
+    let preview = CommandLine.arguments.contains("--preview")
+    if !preview {
+      updater.startUpdater()
+      automatic =
+        updater.updater.automaticallyChecksForUpdates
+        && updater.updater.automaticallyDownloadsUpdates
+      refreshLogin()
+      if !defaults.bool(forKey: "loginDefaultApplied"),
+        !Bundle.main.bundlePath.hasPrefix("/Volumes/"),
+        !Bundle.main.bundlePath.contains("/AppTranslocation/")
+      {
+        if login || loginWarning {
+          defaults.set(true, forKey: "loginDefaultApplied")
+        } else {
+          setLogin(true)
+        }
+      }
+      if !defaults.bool(forKey: "setupDone") {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.openSetup() }
+      }
+    }
+    if CommandLine.arguments.contains("--info") {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.open() }
     }
   }
   func open() {
+    note = ""
+    if infoWindow == nil {
+      let w = NSWindow(contentViewController: NSHostingController(rootView: About(s: self)))
+      w.styleMask = [.titled, .closable, .fullSizeContentView]
+      w.title = "Info su " + app
+      w.titleVisibility = .hidden
+      w.titlebarAppearsTransparent = true
+      w.isReleasedWhenClosed = false
+      w.isMovableByWindowBackground = true
+      w.setContentSize(NSSize(width: 286, height: 222))
+      infoWindow = w
+    }
+    guard let w = infoWindow else { return }
+    NSApp.activate(ignoringOtherApps: true)
+    let screen =
+      NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
+    if let frame = screen?.visibleFrame {
+      w.setFrameOrigin(
+        NSPoint(x: round(frame.midX - w.frame.width / 2), y: round(frame.midY - w.frame.height / 2))
+      )
+    }
+    w.makeKeyAndOrderFront(nil)
+  }
+  func openSetup() {
     NSApp.activate(ignoringOtherApps: true)
     if window == nil {
       let host = NSHostingController(rootView: Setup(s: self))
@@ -42,7 +119,7 @@ final class Suite: ObservableObject {
   }
   func uninstall() {
     if blocked() {
-      note = "Termina prima la regolazione della ventola."
+      note = "Attendi la fine dell’operazione in corso."
       return
     }
     let alert = NSAlert()
@@ -75,6 +152,7 @@ final class Suite: ObservableObject {
       var paths = [
         "Caches/" + id, "HTTPStorages/" + id, "Saved Application State/" + id + ".savedState",
       ]
+      if app == "NetBar" { paths.append("Application Support/NetBar") }
       if app == "ClipBar" { paths.append("Application Support/ClipBar") }
       if app == "TokenBar" {
         if id == "local.filippo.TokenBar" {
@@ -126,10 +204,57 @@ struct SuiteButton: View {
     Button {
       Suite.shared.open()
     } label: {
-      Image(systemName: "gearshape").frame(width: 20, height: 16)
-    }
-    .buttonStyle(.plain).help("Configurazione, aggiornamenti e disinstallazione")
-    .accessibilityLabel("Gestisci app")
+      Image(systemName: "info.circle").font(.system(size: 14, weight: .medium)).frame(
+        width: 20, height: 16)
+    }.buttonStyle(.plain).help("Informazioni sull’app").accessibilityLabel("Informazioni")
+  }
+}
+struct About: View {
+  @ObservedObject var s: Suite
+  var body: some View {
+    VStack(spacing: 5) {
+      Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
+      Text(s.app).font(.title2.bold())
+      Text(
+        "Versione "
+          + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+      ).font(.caption).foregroundStyle(.secondary)
+      Text("Creata da Filippo Andreoni").font(.callout.weight(.medium)).padding(.top, 3)
+      if !s.note.isEmpty {
+        Text(s.note).font(.caption).foregroundStyle(.orange).lineLimit(2).help(s.note)
+      }
+      Spacer(minLength: 0)
+      Divider()
+      HStack {
+        Button("Disinstalla…") { s.uninstall() }.buttonStyle(.plain).foregroundStyle(.secondary)
+          .font(.caption)
+        Spacer()
+        Button("Chiudi") { s.infoWindow?.close() }.keyboardShortcut(.defaultAction)
+      }.padding(.top, 3)
+    }.padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 14).frame(width: 286, height: 222)
+      .tint(brand)
+  }
+}
+struct AppPreferences: View {
+  @ObservedObject var s = Suite.shared
+  var body: some View {
+    VStack(alignment: .leading, spacing: 9) {
+      Toggle("Avvia al login", isOn: Binding(get: { s.login }, set: s.setLogin))
+      if s.loginWarning {
+        Button("Verifica in Elementi login…") { SMAppService.openSystemSettingsLoginItems() }.font(
+          .caption)
+      }
+      HStack {
+        Toggle("Aggiornamenti automatici", isOn: Binding(get: { s.automatic }, set: s.setAutomatic))
+          .help("Cerca e scarica le nuove versioni dell’app ogni giorno")
+        Spacer()
+          Button("Verifica ora") { s.updater.checkForUpdates(nil) }
+      }
+    }.toggleStyle(.switch).controlSize(.small)
+      .onAppear { s.refreshLogin() }
+      .onReceive(
+        NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+      ) { _ in s.refreshLogin() }
   }
 }
 struct Setup: View {
@@ -138,8 +263,17 @@ struct Setup: View {
     VStack(alignment: .leading, spacing: 16) {
       HStack(spacing: 12) {
         Image(
-          systemName: s.app == "StatBar"
-            ? "waveform.path.ecg" : s.app == "TokenBar" ? "chart.bar.fill" : "doc.on.clipboard.fill"
+          systemName: s.app == "ToolBar"
+            ? "wrench.and.screwdriver.fill"
+            : s.app == "PowerBar"
+              ? "bolt.fill"
+              : s.app == "DropBar"
+                ? "tray.and.arrow.down.fill"
+                : s.app == "NetBar"
+                  ? "arrow.up.arrow.down"
+                  : s.app == "StatBar"
+                    ? "waveform.path.ecg"
+                    : s.app == "TokenBar" ? "chart.bar.fill" : "doc.on.clipboard.fill"
         )
         .font(.system(size: 24, weight: .semibold)).foregroundStyle(brand).frame(
           width: 46, height: 46
@@ -155,16 +289,44 @@ struct Setup: View {
       }
       #if TOKENBAR
         Connections()
+      #elseif POWERBAR
+        Text(
+          "Controlla carica, autonomia e potenza istantanea. Nella scheda Batteria trovi la capacità massima e i cicli rilevati da macOS."
+        ).fixedSize(horizontal: false, vertical: true)
+        Text(
+          "PowerBar legge i sensori senza modificare la ricarica. Le misure disponibili dipendono dal modello."
+        ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+      #elseif TOOLBAR
+        Text(
+          "Trascina file sull’icona degli strumenti. ToolBar propone le azioni compatibili e salva nuove copie nella cartella scelta."
+        ).fixedSize(horizontal: false, vertical: true)
+        Text(
+          "In Utilità trovi testo, codici QR, colori e conversioni. Le elaborazioni avvengono sul Mac."
+        ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+      #elseif DROPBAR
+        Text(
+          "Trascina file o cartelle sull’icona del vassoio. Dal deposito puoi trascinarli in un’altra app, copiarli o condividerli."
+        ).fixedSize(horizontal: false, vertical: true)
+        Text(
+          "Il deposito conserva riferimenti solo fino all’uscita. Gli strumenti esportano nuove copie. Rimuovere una voce lascia intatto l’originale."
+        ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+      #elseif NETBAR
+        Text(
+          "Le frecce indicano il traffico in tempo reale. I consumi partono dalla prima apertura e restano su questo Mac."
+        ).fixedSize(horizontal: false, vertical: true)
+        Text(
+          "Solo su richiesta, il ping contatta Cloudflare, l’IP pubblico usa ipify e il test di velocità usa i server di Apple. Il test può consumare molti dati."
+        ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       #elseif CLIPBAR
         Text(
           "Apri la barra con ⇧⌘V. Premi Attiva per salvare le nuove copie sul Mac per 24 ore. I preferiti restano finché li elimini."
         ).fixedSize(horizontal: false, vertical: true)
         Text(
-          "Clicca una voce, poi usa ⌘V. Con ⌥ clic copi solo il testo. Metti in pausa prima di copiare informazioni riservate."
+          "Trascina file sull’icona per tenerli nel Deposito fino all’uscita. Clicca un appunto, poi usa ⌘V. Con ⌥ clic copi solo il testo. Metti in pausa prima di copiare informazioni riservate."
         ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       #else
         Text(
-          "Seleziona CPU, memoria, temperatura o ventola per esplorare i grafici. Personalizza i valori visibili dalle impostazioni."
+          "Seleziona CPU, memoria, temperatura o ventola per esplorare i grafici. In Energia trovi consumi e salute della batteria."
         ).fixedSize(horizontal: false, vertical: true)
         Text(
           "Il monitoraggio è pronto. Sui modelli compatibili il controllo manuale sperimentale richiede l’autorizzazione di macOS. Per l’uso quotidiano lascia Automatico."
@@ -172,24 +334,6 @@ struct Setup: View {
       #endif
       Divider()
       HStack {
-        Toggle(
-          "Cerca aggiornamenti ogni giorno",
-          isOn: Binding(
-            get: { s.automatic },
-            set: {
-              s.automatic = $0
-              s.updater.updater.automaticallyChecksForUpdates = $0
-            })
-        ).toggleStyle(.switch).controlSize(.small)
-        Spacer()
-        Button("Verifica ora") { s.updater.checkForUpdates(nil) }
-      }
-      if !s.note.isEmpty {
-        Text(s.note).font(.caption).foregroundStyle(.red).fixedSize(
-          horizontal: false, vertical: true)
-      }
-      HStack {
-        Button("Disinstalla…") { s.uninstall() }.buttonStyle(.plain).foregroundStyle(.secondary)
         Spacer()
         Button("Apri " + s.app) { s.close() }.keyboardShortcut(.defaultAction)
       }

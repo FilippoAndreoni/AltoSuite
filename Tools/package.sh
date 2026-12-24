@@ -39,14 +39,14 @@ package_one(){
  hdiutil verify "$file" >/dev/null
  }
 pids=()
-for name in StatBar TokenBar ClipBar; do
+for name in StatBar TokenBar ClipBar NetBar ToolBar; do
  package_one "$name" &
  pids+=("$!")
 done
 failed=0
 for pid in "${pids[@]}";do wait "$pid" || failed=1;done
 [[ "$failed" == 0 ]] || exit 1
-for name in StatBar TokenBar ClipBar;do
+for name in StatBar TokenBar ClipBar NetBar ToolBar;do
  app="$PWD/.build/${BUILD_FOLDER:-apps}/$name.app"
  plist="$app/Contents/Info.plist"
  version=$(plutil -extract CFBundleShortVersionString raw "$plist")
@@ -57,7 +57,7 @@ for name in StatBar TokenBar ClipBar;do
  test "$(.build/sparkle/bin/generate_keys --account AltoSuite -p)" = "$(plutil -extract SUPublicEDKey raw "$plist")"
  signature=$("$signer" --account AltoSuite -p "$file")
  swift Tools/verify.swift "$(plutil -extract SUPublicEDKey raw "$plist")" "$file" "$signature"
- tag=${RELEASE_TAG:-v0.3.0-beta.1}
+ tag=${RELEASE_TAG:-v0.4.0-beta.1}
  cat > "$dest/updates/$name.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">

@@ -2,12 +2,11 @@
 
 [Download](https://filippoandreoni.github.io/AltoSuite/) · [Release](https://github.com/FilippoAndreoni/AltoSuite/releases) · [Licenza MIT](LICENSE)
 
-Tre app per la barra dei menu di macOS 14 o successivo. Scegli quelle che ti servono. Lo stesso file funziona su Apple Silicon e Intel. Le immagini mostrano dati di esempio.
+Cinque app per la barra dei menu di macOS 14 o successivo. Scegli quelle che ti servono. Lo stesso file funziona su Apple Silicon e Intel. Le immagini mostrano dati di esempio.
 
-| [StatBar](AltoBar/LEGGIMI.txt) | [TokenBar](TokenBar/LEGGIMI.txt) | [ClipBar](ClipBar/LEGGIMI.txt) |
-|---|---|---|
-| ![StatBar](docs/alto.png) | ![TokenBar](docs/token.png) | ![ClipBar](docs/clip.png) |
-| CPU, RAM, temperatura e ventola | Consumi di Codex e Claude Code | Cronologia locale degli appunti |
+![Le tre viste di ciascuna app con dati di esempio](docs/confronto.png)
+
+Ogni app ha tre formati, Estesa, Media e Solo icona. Per riordinare le icone nella barra dei menu tieni premuto ⌘ mentre le trascini.
 
 ## Installazione
 
@@ -15,9 +14,9 @@ Queste istruzioni riguardano i nuovi DMG. Per le beta precedenti in formato ZIP 
 
 1. Apri il DMG, trascina l’app in Applicazioni ed espelli il disco. Se usi già AltoBar, esci prima di passare a StatBar.
 2. Apri l’app da Applicazioni. Segui la breve configurazione iniziale.
-3. Per ritrovare la configurazione usa l’ingranaggio in fondo al pannello esteso. Qui puoi controllare gli aggiornamenti o disinstallare l’app.
+3. In Impostazioni trovi Avvia al login e Aggiornamenti automatici, attivi per impostazione predefinita. Il pulsante ⓘ apre le informazioni sull’app e il comando per disinstallarla.
 
-I tre DMG della versione 0.3.0-beta.1 sono firmati con Developer ID e autenticati da Apple. Le copie compilate in locale senza Developer ID possono essere bloccate da Gatekeeper. [Informazioni Apple](https://support.apple.com/it-it/102445).
+I cinque DMG della versione 0.4.0-beta.1 sono firmati con Developer ID e autenticati da Apple. Le copie compilate in locale senza Developer ID possono essere bloccate da Gatekeeper. [Informazioni Apple](https://support.apple.com/it-it/102445).
 
 **StatBar** è pronta all’apertura. Le letture disponibili dipendono dal modello. Il controllo manuale è sperimentale, integrato e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola. Richiede autorizzazione amministratore al momento dell’uso. Testato in simulazione. Consigliamo Automatico.
 
@@ -25,9 +24,13 @@ I tre DMG della versione 0.3.0-beta.1 sono firmati con Developer ID e autenticat
 
 **ClipBar** inizia in pausa. Scegli *Attiva* per conservare le copie sul Mac. Premi ⇧⌘V, fai clic su una voce e incolla con ⌘V. Per evitare che informazioni sensibili finiscano nella cronologia, sospendi la raccolta prima di copiarle. Consulta [archiviazione e limiti](ClipBar/LEGGIMI.txt).
 
+**NetBar** mostra le velocità di download e upload e i totali giornalieri. Le verifiche di IP pubblico, ping e velocità sono facoltative. [Dettagli](NetBar/LEGGIMI.txt).
+
+**ToolBar** elabora file e testo in locale. Trascina un file sull’icona oppure incollalo con ⌘V. Puoi unire PDF, estrarre testo, comprimere immagini e video e creare copie senza modificare gli originali. [Dettagli](ToolBar/LEGGIMI.txt).
+
 ## Aggiornamenti e rimozione
 
-Sparkle controlla ogni giorno il feed su GitHub Pages. L’installazione richiede conferma. Puoi disattivare il controllo o avviarlo manualmente. Le richieste di aggiornamento contattano GitHub. I dati locali degli appunti non vengono inclusi. Disinstalla disattiva l’avvio al login, azzera le preferenze e sposta app e dati gestiti nel Cestino. I programmi esterni e i file originali restano sul Mac.
+Sparkle controlla ogni giorno il feed su GitHub Pages. Scarica automaticamente le nuove versioni disponibili. Puoi disattivare gli aggiornamenti automatici dalle impostazioni di ciascuna app. Le richieste di aggiornamento contattano GitHub. I dati locali degli appunti non vengono inclusi. Disinstalla disattiva l’avvio al login, azzera le preferenze e sposta app e dati gestiti nel Cestino. I programmi esterni e i file originali restano sul Mac.
 
 ## Build from source
 
@@ -37,6 +40,8 @@ On a Mac with Xcode, run the script for the app you want. The first build downlo
 bash AltoBar/build.sh
 bash TokenBar/build.sh
 bash ClipBar/build.sh
+bash NetBar/build.sh
+bash ToolBar/build.sh
 ```
 
-Open the DMG, drag the app into Applications and launch it there. Use the gear in the expanded panel to configure updates or uninstall. Local builds are ad hoc signed. See [release instructions](Tools/RELEASE.md). Do not include private logs, credentials or clipboard contents in issue reports.
+Building ToolBar requires CMake and downloads a pinned copy of libwebp. Its license and patent grant are bundled in the app. Copy the built app to Applications and launch it there. Use Settings for updates and ⓘ to uninstall. Local builds are ad hoc signed. See [release instructions](Tools/RELEASE.md). Do not include private logs, credentials or clipboard contents in issue reports.

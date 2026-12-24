@@ -3,12 +3,20 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
 app=$1
+chrome=Chrome.swift
 case "$app" in
- AltoBar) display=StatBar; flags=(-D STATBAR -import-objc-header Sensors.h -framework IOKit Fan.swift Data.swift Menu.swift Panel.swift);;
+ ToolBar) display=ToolBar; chrome=../Shared/Chrome.swift; flags=(-D TOOLBAR -framework Quartz -framework PDFKit ../Shared/Shelf.swift ../Shared/FilePanel.swift Export.swift Utilities.swift Panel.swift);;
+ AltoBar) display=StatBar; flags=(-D STATBAR -import-objc-header Sensors.h -framework IOKit Fan.swift Energy.swift EnergyPanel.swift Data.swift Menu.swift Panel.swift);;
  TokenBar) display=TokenBar; flags=(-D TOKENBAR -import-objc-header scan.h Core.swift Live.swift Panel.swift Connections.swift);;
- ClipBar) display=ClipBar; flags=(-D CLIPBAR History.swift);;
+ NetBar) display=NetBar; flags=(-D NETBAR -import-objc-header Traffic.h -framework CoreWLAN -framework Network Data.swift Panel.swift);;
+ ClipBar) display=ClipBar; flags=(-D CLIPBAR History.swift ../Shared/Shelf.swift ../Shared/FilePanel.swift);;
  *) exit 1;;
 esac
+if [[ "$app" == ToolBar ]];then
+ webp="$root/.build/webp"
+ if [[ ! -f "$webp/libsharpyuv.a" ]];then bash Tools/webp.sh;fi
+ flags+=(-import-objc-header "$webp/libwebp-1.6.0/src/webp/encode.h" "$webp/libwebp.a" "$webp/libsharpyuv.a")
+fi
 sparkle=$root/.build/sparkle
 if [[ ! -d "$sparkle/Sparkle.framework" ]];then
  mkdir -p "$sparkle"
@@ -23,6 +31,9 @@ out="$tmp/$display.app"
 c="$out/Contents"
 mkdir -p "$c"/{MacOS,Resources,Frameworks}
 cp Info.plist "$c/"
+if [[ "$app" == ToolBar ]];then
+ cp "$webp/libwebp-1.6.0"/{COPYING,PATENTS} "$c/Resources/"
+fi
 art="$root/.build/$display"
 mkdir -p "$art/App.iconset"
 swift ../Tools/Art.swift "$display" "$art"
@@ -62,7 +73,7 @@ fi
 for cpu in arm64 x86_64; do
  extra=()
  if [[ "$app" == AltoBar ]];then extra=("$tmp/$cpu.o" "$tmp/Digest.swift");fi
- swiftc -target ${cpu}-apple-macos14.0 -O -whole-module-optimization -F "$sparkle" -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks "${flags[@]}" ${extra[@]+"${extra[@]}"} Chrome.swift ../Shared/Setup.swift main.swift -o "$tmp/$cpu"
+ swiftc -target ${cpu}-apple-macos14.0 -O -whole-module-optimization -F "$sparkle" -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks "${flags[@]}" ${extra[@]+"${extra[@]}"} "$chrome" ../Shared/MenuFace.swift ../Shared/Setup.swift main.swift -o "$tmp/$cpu"
 done
 lipo -create "$tmp/arm64" "$tmp/x86_64" -output "$c/MacOS/$app"
 sign "$out"

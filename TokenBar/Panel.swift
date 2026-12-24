@@ -203,9 +203,10 @@ struct Panel: View {
           ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         } else {
           VStack(alignment: .leading, spacing: 10) {
-            Toggle(
-              "Avvia al login",
-              isOn: Binding(get: { model.login }, set: { model.action?($0 ? "login" : "logout") }))
+            MenuStylePicker()
+            AppPreferences()
+            Divider()
+            Button("Configura Codex e Claude Code…"){Suite.shared.openSetup()}
             Toggle(
               "Avvisi all’80%, 90% e 100%",
               isOn: Binding(get: { alerts }, set: { model.action?($0 ? "alerts" : "silent") }))

@@ -1,9 +1,13 @@
-TokenBar 2.3.0 · macOS 14 o successivo, Apple Silicon e Intel
+TokenBar 2.4.0 · macOS 14 o successivo, Apple Silicon e Intel
 
-Apri il DMG, trascina l’app in Applicazioni ed espelli il disco. Apri l’app da Applicazioni. L’ingranaggio nella barra estesa apre configurazione, aggiornamenti e disinstallazione.
+Apri il DMG, trascina l’app in Applicazioni ed espelli il disco. Apri l’app da Applicazioni.
 
 La barra mostra solo i servizi con quote valide o utilizzo negli ultimi sette giorni. CX indica Codex e CL Claude Code. La percentuale è la quota utilizzata più alta disponibile. Senza quota vengono mostrati i token locali. I dati sono stimati dai registri locali di ~/.codex/sessions e ~/.claude/projects e dalla cache di Claude. Le statistiche locali includono la cache e non corrispondono alla fattura.
 
 L’aggiornamento delle quote tramite CLI è facoltativo e disattivato inizialmente. La freccia di aggiornamento lo esegue una volta. Richiede i programmi già autenticati (codex o claude). Usa Verifica accessi. Se uno strumento non è rilevato, selezionalo con Configura. Homebrew non è richiesto. Per Claude viene usato /usage in una cartella già accettata in Claude Code tramite /usr/bin/expect. Se manca un requisito i dati possono essere parziali. L’integrazione Admin API è facoltativa, separata e non necessaria per i contatori. Non condividere chiavi o credenziali.
 
 I dati locali della beta sono salvati in ~/Library/Application Support/TokenBar Beta.
+
+In Impostazioni puoi disattivare Avvia al login e Aggiornamenti automatici. Entrambi sono attivi per impostazione predefinita. Il pulsante ⓘ apre le informazioni sull’app e permette di disinstallarla. Per verificare gli accessi scegli Configura Codex e Claude Code in Impostazioni.
+
+In Impostazioni scegli Estesa, Media o Solo icona. Per riordinare le app nella parte destra della barra dei menu, tieni premuto ⌘ e trascina la voce.
