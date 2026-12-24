@@ -5,5 +5,5 @@
 <sparkle:version>11</sparkle:version>
 <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.4.0-beta.1/ClipBar-0.4.0.dmg" length="2225633" type="application/octet-stream" sparkle:edSignature="XQHBmXEd7dfuiGSX3C8ig69gWpovVySjnbzieuN2T0Kh+t+E6A58+YYtOMBPVPuv2DJlwoZsL93FRyJS9i+/BA=="/>
+<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.4.1-beta.1/ClipBar-0.4.0.dmg" length="2225633" type="application/octet-stream" sparkle:edSignature="XQHBmXEd7dfuiGSX3C8ig69gWpovVySjnbzieuN2T0Kh+t+E6A58+YYtOMBPVPuv2DJlwoZsL93FRyJS9i+/BA=="/>
 </item></channel></rss>

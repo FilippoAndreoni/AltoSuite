@@ -16,7 +16,7 @@ Queste istruzioni riguardano i nuovi DMG. Per le beta precedenti in formato ZIP 
 2. Apri l’app da Applicazioni. Segui la breve configurazione iniziale.
 3. In Impostazioni trovi Avvia al login e Aggiornamenti automatici, attivi per impostazione predefinita. Il pulsante ⓘ apre le informazioni sull’app e il comando per disinstallarla.
 
-I cinque DMG della versione 0.4.0-beta.1 sono firmati con Developer ID e autenticati da Apple. Le copie compilate in locale senza Developer ID possono essere bloccate da Gatekeeper. [Informazioni Apple](https://support.apple.com/it-it/102445).
+I cinque DMG della versione 0.4.1-beta.1 sono firmati con Developer ID e autenticati da Apple. Le copie compilate in locale senza Developer ID possono essere bloccate da Gatekeeper. [Informazioni Apple](https://support.apple.com/it-it/102445).
 
 **StatBar** è pronta all’apertura. Le letture disponibili dipendono dal modello. Il controllo manuale è sperimentale, integrato e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola. Richiede autorizzazione amministratore al momento dell’uso. Testato in simulazione. Consigliamo Automatico.
 
