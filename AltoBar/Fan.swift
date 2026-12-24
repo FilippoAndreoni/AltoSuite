@@ -10,7 +10,8 @@ extension Reading {
   }
   var healthy: Bool {
     let load = ProcessInfo.processInfo.thermalState
-    return bounds != nil && rpm.isFinite && hot.isFinite && hot < 85 && gpu.isFinite && gpu < 85
+    return bounds != nil && rpm.isFinite && rpm >= 0 && hot.isFinite && hot > 0 && hot < 85
+      && gpu.isFinite && gpu > 0 && gpu < 85
       && load != .critical && load != .serious && abs(time.timeIntervalSinceNow) < 9
   }
   var fanMode: String { mode == 1 ? "Manuale" : mode == 0 ? "Automatica" : "Non disponibile" }
@@ -58,7 +59,9 @@ enum FanCommand {
     do { try p.run() } catch { return "ERROR" }
     let output = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
     p.waitUntilExit()
-    if output.contains("RESTORE_FAILED") { return "RESTORE_FAILED" }
+    for code in [
+      "RESTORE_FAILED", "STATFAN_SENSOR", "STATFAN_STOPPED", "STATFAN_MODE", "STATFAN_TARGET",
+    ] where output.contains(code) { return code }
     if p.terminationStatus != 0 { return output.contains("-128") ? "CANCEL" : "ERROR" }
     return output.contains("RUNNING") ? "RUNNING" : "AUTO"
   }
@@ -146,6 +149,10 @@ final class FanSession: ObservableObject {
     let token = UUID()
     let target = automatic ? 0 : Int(speed.rounded())
     if !automatic {
+      guard r.rpm != 0 || r.target == 0 else {
+        message = "Ventola in transizione. Riprova tra qualche secondo."
+        return
+      }
       guard r.mode == 0, r.healthy, r.bounds?.contains(Double(target)) == true else {
         message = "Controlla sensori, modalità e temperatura."
         return
@@ -185,21 +192,25 @@ final class FanSession: ObservableObject {
           self.message = "Autorizzazione annullata."
           return
         }
-        if self.cancelled {
-          self.message = "Verifica modalità automatica…"
-          return
+        switch result {
+        case "STATFAN_STOPPED": self.message = "Ventola ferma. Regolazione interrotta."
+        case "STATFAN_MODE": self.message = "Il Mac ha rifiutato la modalità manuale."
+        case "STATFAN_TARGET": self.message = "Il Mac non ha confermato i giri richiesti."
+        case "STATFAN_SENSOR":
+          self.message = "Regolazione interrotta. Controlla sensori e temperatura."
+        case "ERROR" where !self.cancelled:
+          self.message = "Regolazione non riuscita. Controlla la modalità."
+        default: self.message = "Verifica modalità automatica…"
         }
-        self.message =
-          result == "ERROR"
-          ? "Regolazione non riuscita. Verifica la modalità automatica."
-          : "Verifica modalità automatica…"
       }
     }
   }
   func check(_ r: Reading) {
     if let t = automaticCheck, r.time > t {
       if r.mode == 0 {
-        if message.contains("Verifica") { message = "Gestione automatica confermata." }
+        if message == "Verifica modalità automatica…" {
+          message = "Gestione automatica confermata."
+        }
         automaticCheck = nil
       } else if Date().timeIntervalSince(t) > 3 {
         message = "Auto non confermato. Seleziona Automatico."
@@ -211,7 +222,7 @@ final class FanSession: ObservableObject {
       stop("Ritorno in automatico per sicurezza…")
       return
     }
-    if r.mode == 1 && abs(r.target - Double(goal)) < 3 {
+    if r.mode == 1 && r.rpm > 0 && abs(r.target - Double(goal)) < 3 {
       if !confirmed {
         started = Date()
         lastChange = Date()

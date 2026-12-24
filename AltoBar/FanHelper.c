@@ -42,9 +42,22 @@ static int restore(void){
  }
  return readKey("F0Md")==0;
 }
+// A stopped fan is valid only on entry from automatic mode with a zero target.
+// Use a single bounded window. A slider change must never restart this clock.
+typedef struct { int starting; double deadline; } SpinUp;
 static int safe(Temperature t,double rpm,double lo,double hi,long requested){
  return isfinite(t.hot)&&t.hot>0&&t.hot<85&&isfinite(t.gpu)&&t.gpu>0&&t.gpu<85&&
-   isfinite(rpm)&&rpm>0&&lo>0&&lo<hi&&hi<=20000&&requested>=lo&&requested<=hi;
+   isfinite(rpm)&&rpm>=0&&rpm<20000&&lo>0&&lo<hi&&hi<=20000&&requested>=lo&&requested<=hi;
+}
+static int rotationOK(SpinUp *state,double rpm,int armed,double target,double now){
+ if(!isfinite(rpm)||rpm<0||!isfinite(now))return 0;
+ if(rpm>0){state->starting=0;return 1;}
+ if(!armed){
+   if(target!=0)return 0;
+   state->starting=1;
+   state->deadline=now+5;
+ }
+ return state->starting&&now<state->deadline;
 }
 static int setRPM(long rpm){
  if(!sendValue(0,rpm))return 0;
@@ -57,7 +70,7 @@ int main(int argc,char **argv){
  if(argc!=3||geteuid()!=0||sysctlbyname("hw.model",model,&len,NULL,0)||strcmp(model,"MacBookPro17,1"))return 2;
  port=openSensors();
  if(!port||readKey("FNum")!=1)return 2;
- if(!strcmp(argv[1],"auto"))return restore()?0:3;
+ if(!strcmp(argv[1],"auto")){if(restore())return 0;fputs("RESTORE_FAILED\n",stderr);return 3;}
  uuid_t uuid;
  if(uuid_parse(argv[1],uuid)||readKey("F0Md")!=0)return 2;
  char path[128];snprintf(path,sizeof(path),"/private/tmp/altobar-%s",argv[1]);
@@ -66,6 +79,8 @@ int main(int argc,char **argv){
  signal(SIGHUP,stop);signal(SIGINT,stop);signal(SIGTERM,stop);signal(SIGPIPE,stop);
  time_t start=time(NULL),changed=start;
  int armed=0,ok=0;long last=0;
+ SpinUp spin={0};
+ const char *failure=NULL;
  while(!quit){
   struct stat st;time_t now=time(NULL);
   if(lstat(path,&st)||!S_ISREG(st.st_mode)||st.st_uid!=owner||st.st_nlink!=1||
@@ -73,21 +88,27 @@ int main(int argc,char **argv){
   long speed=st.st_size;
   double rpm=readKey("F0Ac");
   Temperature t=readTemperatures();
-  if(!safe(t,rpm,lo,hi,speed)||quit||readKey("F0Md")!=armed)break;
+  if(quit||readKey("F0Md")!=armed)break;
+  if(!safe(t,rpm,lo,hi,speed)){failure="STATFAN_SENSOR";break;}
+  if(!rotationOK(&spin,rpm,armed,readKey("F0Tg"),clock_gettime_nsec_np(CLOCK_MONOTONIC)/1e9)){
+    failure="STATFAN_STOPPED";break;
+  }
   if(!armed){
    armed=1;
-   if(!sendValue(1,1))break;
+   if(!sendValue(1,1)){failure="STATFAN_MODE";break;}
   }
   if(speed!=last){
-   if(!setRPM(speed))break;
+   if(!setRPM(speed)){failure="STATFAN_TARGET";break;}
    last=speed;changed=now;
-   if(!ok){puts("RUNNING");fflush(stdout);ok=1;}
+
   }
+  if(!ok&&!spin.starting){puts("RUNNING");fflush(stdout);ok=1;}
   double target=readKey("F0Tg");
   if(!isfinite(target)||fabs(target-last)>=3||(now-changed>15&&rpm<0.7*last))break;
   usleep(500000);
  }
- if(armed&&!restore()){puts("RESTORE_FAILED");return 3;}
+ if(armed&&!restore()){fputs("RESTORE_FAILED\n",stderr);return 3;}
+ if(failure){fprintf(stderr,"%s\n",failure);return 1;}
  return ok?0:1;
 }
 #else
@@ -99,6 +120,20 @@ int main(void){
  t.hot=86;assert(!safe(t,1210,1199,7199,3000));
  t.hot=NAN;assert(!safe(t,1210,1199,7199,3000));
  assert(sendValue(1,1)&&setRPM(3200)&&restore()&&mode==0);
+ SpinUp spin={0};
+ t.hot=60;
+ assert(safe(t,0,1199,7199,2500));
+ assert(!safe(t,0,1199,7199,0)&&!safe(t,-1,1199,7199,2500)&&!safe(t,NAN,1199,7199,2500));
+ assert(!rotationOK(&spin,0,0,NAN,0)&&!rotationOK(&spin,0,0,1200,0));
+ assert(rotationOK(&spin,0,0,0,0));
+ assert(sendValue(1,1)&&setRPM(2500));
+ assert(rotationOK(&spin,0,1,2500,1)&&rotationOK(&spin,0,1,3000,4.99));
+ assert(!rotationOK(&spin,0,1,3000,5)&&restore()&&mode==0);
+ assert(rotationOK(&spin,0,0,0,10)&&rotationOK(&spin,900,1,2500,11));
+ assert(!rotationOK(&spin,0,1,2500,12));
+ assert(!rotationOK(&spin,NAN,1,2500,12));
+ assert(!safe((Temperature){50,86,60},0,1199,7199,2500));
  puts("Fan simulation OK");
+ return 0;
 }
 #endif

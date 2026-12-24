@@ -1,4 +1,4 @@
-StatBar 1.8.1 · macOS 14 o successivo, Apple Silicon e Intel
+StatBar 1.8.2 · macOS 14 o successivo, Apple Silicon e Intel
 
 Apri il DMG, trascina l’app in Applicazioni ed espelli il disco. Apri l’app da Applicazioni.
 
