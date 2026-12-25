@@ -131,6 +131,7 @@ dialog .preview img,dialog .preview span{opacity:1;transform:none}
 }
 .footprint{scroll-margin-top:94px}
 #support{scroll-margin-top:85px}
-.support-actions{display:grid;justify-items:center;gap:17px}
-#share{grid-area:auto;justify-self:center}
-#give{color:var(--button);font-size:14px;font-weight:550;text-decoration:underline;text-underline-offset:4px}
+.support-actions{display:grid;justify-items:center;gap:10px}
+#give{grid-area:auto;justify-self:center;font-size:15px;gap:10px}
+.terms{font-size:13px;color:var(--sub);text-wrap:balance}
+#share{margin-top:12px;color:var(--button);font-size:14px;font-weight:550;text-decoration:underline;text-underline-offset:4px}
