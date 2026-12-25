@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
 <channel><title>Alto Suite</title><item>
-<title>Alto Suite 2.0.2</title>
-<sparkle:version>3</sparkle:version>
-<sparkle:shortVersionString>2.0.2</sparkle:shortVersionString>
+<title>Alto Suite 2.0.3</title>
+<sparkle:version>4</sparkle:version>
+<sparkle:shortVersionString>2.0.3</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.2-beta.1/AltoSuite-2.0.2.dmg" length="4817972" type="application/octet-stream" sparkle:edSignature="/F0lWEFlzukz/zR92cuuqE6qa1VVEHQC0r8LcZwb2k2LVSoGpLuKVGV6VAB2xMX5zj579mQwE2EOEvw53p+BCg=="/>
+<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.3-beta.1/AltoSuite-2.0.3.dmg" length="4422975" type="application/octet-stream" sparkle:edSignature="vuhEr8rHB1CHfTyOLmkmD6EZMIpKulH8FloXBWQTBxngWXzqOS+daYg/IhN0ilQ1PXEoF3j2oSkLD8HVgvaSCw=="/>
 </item></channel></rss>

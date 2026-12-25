@@ -53,7 +53,7 @@ const translations={
     '<b>ClipBar</b> starts paused. Enable history to save copies locally. Pause before copying sensitive data. The shelf clears when you quit.',
     '<b>NetBar</b> keeps app names, identifiers and daily usage on your Mac for 30 days, starting at first launch. App estimates include all interfaces. Ping, public IP and speed tests contact Cloudflare, ipify and Apple respectively, only on request.',
     '<b>ToolBar</b> processes files locally and saves new copies. Estimates for long videos use a sample.',
-    'Beta 2.0.2 · Release notes ↗'
+    'Beta 2.0.3 · Release notes ↗'
   ],
   fr:[
     'Votre Mac en un clin d’œil.','Cinq barres dans une app gratuite. Activez celles dont vous avez besoin.',
@@ -74,7 +74,7 @@ const translations={
     '<b>ClipBar</b> démarre en pause. Activez l’historique pour enregistrer les copies sur le Mac. Suspendez-le avant de copier des données sensibles. Le dépôt se vide à la fermeture.',
     '<b>NetBar</b> conserve sur le Mac les noms, identifiants et volumes quotidiens par app pendant 30 jours à partir du premier lancement. Les estimations incluent toutes les interfaces. Ping, IP publique et test de débit contactent respectivement Cloudflare, ipify et Apple à votre demande.',
     '<b>ToolBar</b> traite les fichiers localement et crée des copies. Les estimations des vidéos longues utilisent un échantillon.',
-    'Bêta 2.0.2 · Notes de version ↗'
+    'Bêta 2.0.3 · Notes de version ↗'
   ],
   de:[
     'Dein Mac auf einen Blick.','Fünf Menüleisten-Tools in einer kostenlosen App. Aktiviere nur die, die du brauchst.',
@@ -95,7 +95,7 @@ const translations={
     '<b>ClipBar</b> startet pausiert. Aktiviere den Verlauf für lokale Kopien und pausiere ihn vor dem Kopieren sensibler Daten. Die Ablage wird beim Beenden geleert.',
     '<b>NetBar</b> speichert ab dem ersten Start App-Namen, Kennungen und Tageswerte 30 Tage auf dem Mac. Die Schätzungen umfassen alle Schnittstellen. Ping, öffentliche IP und Geschwindigkeitstest kontaktieren nur auf Anfrage Cloudflare, ipify bzw. Apple.',
     '<b>ToolBar</b> verarbeitet Dateien lokal und erstellt Kopien. Schätzungen für lange Videos beruhen auf einer Stichprobe.',
-    'Beta 2.0.2 · Versionshinweise ↗'
+    'Beta 2.0.3 · Versionshinweise ↗'
   ]
 };
 const ui={
