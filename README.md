@@ -1,30 +1,22 @@
-# AltoSuite
+# Alto Suite
 
-[Download](https://filippoandreoni.github.io/AltoSuite/) · [Release](https://github.com/FilippoAndreoni/AltoSuite/releases) · [Licenza MIT](LICENSE)
+[Scarica Alto Suite](https://filippoandreoni.github.io/AltoSuite/) · [Release](https://github.com/FilippoAndreoni/AltoSuite/releases)
 
-Cinque app per la barra dei menu di macOS 14 o successivo. Scegli quelle che ti servono. Lo stesso file funziona su Apple Silicon e Intel. Le immagini mostrano dati di esempio.
+Cinque barre in una sola app gratuita per macOS 14 o successivo. Un unico DMG per Apple Silicon e Intel, firmato con Developer ID e autenticato da Apple. Il test su hardware Intel resta da effettuare.
 
-![Le tre viste di ciascuna app con dati di esempio](docs/confronto.png)
-
-Ogni app ha tre formati, Estesa, Media e Solo icona. Per riordinare le icone nella barra dei menu tieni premuto ⌘ mentre le trascini.
-
-## Lingue e anteprime
-
-Le cinque app seguono la lingua di macOS e supportano italiano, inglese, francese e tedesco. Per impostare una lingua diversa per una singola app, apri Impostazioni di Sistema → Generali → Lingua e zona → Applicazioni. Riapri l’app dopo la modifica.
-
-Il sito permette di scegliere tra Alba, Studio, Notte, Indice e Pop. La lingua e il formato delle anteprime sono indipendenti dalle impostazioni delle app. La scelta resta nel browser e nel link.
+![Le tre viste di ciascuna barra con dati di esempio](docs/confronto.png)
 
 ## Installazione
 
-Queste istruzioni riguardano i nuovi DMG. Per le beta precedenti in formato ZIP usa il file LEGGIMI incluso nel download.
+1. Se usi le app separate, salva gli elementi temporanei, disattiva il loro avvio al login e chiudile.
+2. Apri il DMG, trascina Alto Suite in Applicazioni ed espelli il disco.
+3. Apri Alto Suite e attiva le barre che ti servono. Scegli per ognuna Estesa, Media o Solo icona. Per spostarle tieni premuto ⌘ mentre trascini.
 
-1. Apri il DMG, trascina l’app in Applicazioni ed espelli il disco. Se usi già AltoBar, esci prima di passare a StatBar.
-2. Apri l’app da Applicazioni. Segui la breve configurazione iniziale.
-3. In Impostazioni trovi Avvia al login e Aggiornamenti automatici, attivi per impostazione predefinita. Il pulsante ⓘ apre le informazioni sull’app e il comando per disinstallarla.
+L’icona a griglia nei pannelli riapre Alto Suite. Da qui puoi gestire l’avvio al login e gli aggiornamenti automatici, attivi di default. La suite segue la lingua di macOS e supporta italiano, inglese, francese e tedesco.
 
-I cinque DMG della versione 1.4.2-beta.1 sono firmati con Developer ID e autenticati da Apple. Le copie compilate in locale senza Developer ID possono essere bloccate da Gatekeeper. [Informazioni Apple](https://support.apple.com/it-it/102445).
+## Le cinque barre
 
-**StatBar** mostra le app che usano più CPU e RAM. In Sistema scegli CPU o RAM e passa da Grafico ad App. Le letture disponibili dipendono dal modello. Il controllo manuale è sperimentale, integrato e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola. Richiede autorizzazione amministratore al momento dell’uso. Testato in simulazione. Consigliamo Automatico.
+**StatBar** mostra le app che usano più CPU e RAM. La percentuale CPU è riferita alla capacità complessiva del Mac. In Sistema scegli CPU o RAM e passa da Grafico ad App. Le letture disponibili dipendono dal modello. Il controllo manuale è sperimentale, integrato e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola. Richiede autorizzazione amministratore al momento dell’uso. Testato in simulazione. Consigliamo Automatico.
 
 **TokenBar** legge i consumi locali. Per aggiornare le quote puoi usare Codex, Claude Code o entrambi. Accedi al servizio nel rispettivo programma e scegli *Verifica accessi*. Se il programma manca, *Configura* apre la guida ufficiale o il selettore del Finder. Homebrew e le chiavi API non sono necessari per i contatori. L’aggiornamento delle quote è facoltativo. Per Claude viene eseguito /usage in un progetto già autorizzato. Il report aziendale di spesa richiede una chiave Admin Anthropic separata.
 
@@ -34,11 +26,11 @@ I cinque DMG della versione 1.4.2-beta.1 sono firmati con Developer ID e autenti
 
 **ToolBar** elabora file e testo in locale. Trascina un file sull’icona oppure incollalo con ⌘V. Puoi unire PDF, estrarre testo, comprimere immagini e video e creare copie senza modificare gli originali. [Dettagli](ToolBar/LEGGIMI.txt).
 
-## Aggiornamenti e rimozione
+## Codice delle versioni precedenti
 
-Sparkle controlla ogni giorno il feed su GitHub Pages. Scarica automaticamente le nuove versioni disponibili. Puoi disattivare gli aggiornamenti automatici dalle impostazioni di ciascuna app. Le richieste di aggiornamento contattano GitHub. I dati locali degli appunti non vengono inclusi. Disinstalla disattiva l’avvio al login, azzera le preferenze e sposta app e dati gestiti nel Cestino. I programmi esterni e i file originali restano sul Mac.
+I sorgenti pubblici delle cinque app separate restano disponibili con [licenza MIT](LICENSE). Gli archivi automatici del repository contengono questi sorgenti e il sito. Per installare la suite 2.0.1 usa il DMG nelle release.
 
-## Build from source
+## Build delle app separate
 
 On a Mac with Xcode, run the script for the app you want. The first build downloads the pinned [Sparkle](https://sparkle-project.org/) release and checks its SHA-256 digest. Universal builds go to `.build/apps`. Tested locally on Apple Silicon. Testing on a physical Intel Mac is pending.
 
