@@ -46,14 +46,14 @@ const translations={
     'Installation and updates',
     'If you use the standalone apps, save temporary files and quit them first. Open the DMG, drag Alto Suite to Applications and eject the disk. Open Alto Suite and turn on the bars you want.',
     'One Developer ID signed, Apple-notarized DMG for Apple Silicon and Intel. Chip detection runs in your browser. Testing on a physical Intel Mac is pending.',
-    'Launch at login and automatic updates are on by default. Change them in Alto Suite. Reopen the dashboard with the grid button in any bar or launch Alto Suite again from Applications.',
+    'Launch at login and automatic updates are on by default. Change them in Alto Suite. Reopen the dashboard with the grid button in any bar or launch Alto Suite again from Applications. Open <b>Permissions</b> to check login, notifications and fan control.',
     'Features, requirements and privacy',
-    '<b>StatBar</b> shows the sensors available on your Mac. CPU percentages use total Mac capacity. CPU and memory rankings update only while visible. Experimental manual fan control is limited to the 13-inch 2020 MacBook Pro M1 with one fan. Allow StatFan to run in the background once in System Settings. The fan returns to automatic mode after 10 minutes.',
+    '<b>StatBar</b> shows the sensors available on your Mac. CPU percentages use total Mac capacity. CPU and memory rankings update only while visible. Experimental manual fan control is limited to the 13-inch 2020 MacBook Pro M1 with one fan. In Alto Suite → Permissions, select Fan control and follow the steps to allow Alto Suite to run in the background. The fan returns to automatic mode after 10 minutes.',
     '<b>TokenBar</b> reads local logs. Sign in to Codex or Claude Code in the corresponding command-line tool to update quotas. Either one works.',
     '<b>ClipBar</b> starts paused. Enable history to save copies locally. Pause before copying sensitive data. The shelf clears when you quit.',
     '<b>NetBar</b> keeps app names, identifiers and daily usage on your Mac for 30 days, starting at first launch. App estimates include all interfaces. Ping, public IP and speed tests contact Cloudflare, ipify and Apple respectively, only on request.',
     '<b>ToolBar</b> processes files locally and saves new copies. Estimates for long videos use a sample.',
-    'Beta 2.0.8 · Release notes ↗'
+    'Beta 2.0.9 · Release notes ↗'
   ],
   fr:[
     'Votre Mac en un clin d’œil.','Cinq barres dans une app gratuite. Activez celles dont vous avez besoin.',
@@ -67,14 +67,14 @@ const translations={
     'Installation et mises à jour',
     'Si vous utilisez les anciennes apps, enregistrez les fichiers temporaires et quittez ces apps. Ouvrez le DMG, glissez Alto Suite dans Applications et éjectez le disque. Ouvrez Alto Suite et activez les barres de votre choix.',
     'Un seul DMG signé avec Developer ID et notarié par Apple pour les Mac Apple Silicon et Intel. La détection se fait dans le navigateur. Les tests sur un Mac Intel physique restent à réaliser.',
-    'Le lancement à la connexion et les mises à jour automatiques sont activés par défaut. Modifiez ces options dans Alto Suite. Utilisez le bouton en forme de grille dans une barre ou rouvrez Alto Suite depuis Applications.',
+    'Le lancement à la connexion et les mises à jour automatiques sont activés par défaut. Modifiez ces options dans Alto Suite. Utilisez le bouton en forme de grille dans une barre ou rouvrez Alto Suite depuis Applications. Dans <b>Autorisations</b>, vérifiez le lancement à la connexion, les notifications et le contrôle du ventilateur.',
     'Fonctions, configuration et confidentialité',
-    '<b>StatBar</b> affiche les capteurs disponibles. Les pourcentages CPU sont rapportés à la capacité totale du Mac. Les classements CPU et RAM sont actualisés uniquement à l’écran. Le contrôle manuel expérimental du ventilateur est réservé au MacBook Pro M1 13 pouces de 2020 à un ventilateur. Autorisez une fois StatFan à fonctionner en arrière-plan dans Réglages Système. Le ventilateur repasse en mode automatique au bout de 10 minutes.',
+    '<b>StatBar</b> affiche les capteurs disponibles. Les pourcentages CPU sont rapportés à la capacité totale du Mac. Les classements CPU et RAM sont actualisés uniquement à l’écran. Le contrôle manuel expérimental du ventilateur est réservé au MacBook Pro M1 13 pouces de 2020 à un ventilateur. Dans Alto Suite → Autorisations, choisissez Contrôle du ventilateur et suivez le guide pour autoriser Alto Suite à fonctionner en arrière-plan. Le ventilateur repasse en mode automatique au bout de 10 minutes.',
     '<b>TokenBar</b> lit les journaux locaux. Connectez-vous à Codex ou Claude Code dans le terminal pour actualiser les quotas. Un seul outil suffit.',
     '<b>ClipBar</b> démarre en pause. Activez l’historique pour enregistrer les copies sur le Mac. Suspendez-le avant de copier des données sensibles. Le dépôt se vide à la fermeture.',
     '<b>NetBar</b> conserve sur le Mac les noms, identifiants et volumes quotidiens par app pendant 30 jours à partir du premier lancement. Les estimations incluent toutes les interfaces. Ping, IP publique et test de débit contactent respectivement Cloudflare, ipify et Apple à votre demande.',
     '<b>ToolBar</b> traite les fichiers localement et crée des copies. Les estimations des vidéos longues utilisent un échantillon.',
-    'Bêta 2.0.8 · Notes de version ↗'
+    'Bêta 2.0.9 · Notes de version ↗'
   ],
   de:[
     'Dein Mac auf einen Blick.','Fünf Menüleisten-Tools in einer kostenlosen App. Aktiviere nur die, die du brauchst.',
@@ -88,14 +88,14 @@ const translations={
     'Installation und Updates',
     'Wenn du die bisherigen Apps nutzt, sichere temporäre Dateien und beende die Apps. Öffne die DMG-Datei, ziehe Alto Suite in Programme und wirf das Volume aus. Öffne Alto Suite und aktiviere die gewünschten Tools.',
     'Ein mit Developer ID signiertes und von Apple notarisiertes DMG für Apple Silicon und Intel. Dein Browser erkennt den Chip lokal. Der Test auf einem Intel-Mac steht noch aus.',
-    'Automatische Updates und der Start bei der Anmeldung sind voreingestellt. Ändere sie in Alto Suite. Öffne die Übersicht über das Rastersymbol in einem Tool oder starte Alto Suite erneut aus Programme.',
+    'Automatische Updates und der Start bei der Anmeldung sind voreingestellt. Ändere sie in Alto Suite. Öffne die Übersicht über das Rastersymbol in einem Tool oder starte Alto Suite erneut aus dem Ordner „Programme“. Unter <b>Berechtigungen</b> kannst du den Start bei der Anmeldung, Mitteilungen und die Lüftersteuerung prüfen.',
     'Funktionen, Voraussetzungen und Datenschutz',
-    '<b>StatBar</b> zeigt die verfügbaren Sensoren. CPU-Prozente beziehen sich auf die Gesamtkapazität des Mac. Die CPU- und RAM-Listen werden nur aktualisiert, wenn sie sichtbar sind. Die experimentelle Lüftersteuerung ist auf das MacBook Pro M1 von 2020 mit 13 Zoll und einem Lüfter beschränkt. Erlaube StatFan einmalig in den Systemeinstellungen, im Hintergrund zu laufen. Nach 10 Minuten wechselt der Lüfter zurück in den Automatikmodus.',
+    '<b>StatBar</b> zeigt die verfügbaren Sensoren. CPU-Prozente beziehen sich auf die Gesamtkapazität des Mac. Die CPU- und RAM-Listen werden nur aktualisiert, wenn sie sichtbar sind. Die experimentelle Lüftersteuerung ist auf das MacBook Pro M1 von 2020 mit 13 Zoll und einem Lüfter beschränkt. Wähle in Alto Suite unter „Berechtigungen“ die Lüftersteuerung und folge der Anleitung, um Alto Suite im Hintergrund zu erlauben. Nach 10 Minuten wechselt der Lüfter zurück in den Automatikmodus.',
     '<b>TokenBar</b> liest lokale Protokolle. Melde dich für die Kontingente im Terminal bei Codex oder Claude Code an. Ein Tool reicht aus.',
     '<b>ClipBar</b> startet pausiert. Aktiviere den Verlauf für lokale Kopien und pausiere ihn vor dem Kopieren sensibler Daten. Die Ablage wird beim Beenden geleert.',
     '<b>NetBar</b> speichert ab dem ersten Start App-Namen, Kennungen und Tageswerte 30 Tage auf dem Mac. Die Schätzungen umfassen alle Schnittstellen. Ping, öffentliche IP und Geschwindigkeitstest kontaktieren nur auf Anfrage Cloudflare, ipify bzw. Apple.',
     '<b>ToolBar</b> verarbeitet Dateien lokal und erstellt Kopien. Schätzungen für lange Videos beruhen auf einer Stichprobe.',
-    'Beta 2.0.8 · Versionshinweise ↗'
+    'Beta 2.0.9 · Versionshinweise ↗'
   ]
 };
 const ui={

@@ -12,11 +12,11 @@ Cinque barre in una sola app gratuita per macOS 14 o successivo. Un unico DMG pe
 2. Apri il DMG, trascina Alto Suite in Applicazioni ed espelli il disco.
 3. Al primo avvio scegli *Apri Alto Suite*. La donazione è facoltativa. Attiva le barre che ti servono. Scegli per ognuna Estesa, Media o Solo icona. Per spostarle tieni premuto ⌘ mentre trascini.
 
-L’icona a griglia nei pannelli riapre Alto Suite. Da qui puoi gestire l’avvio al login e gli aggiornamenti automatici, attivi di default. La suite segue la lingua di macOS e supporta italiano, inglese, francese e tedesco.
+L’icona a griglia nei pannelli riapre Alto Suite. Da qui puoi gestire l’avvio al login e gli aggiornamenti automatici, attivi di default. In **Autorizzazioni** puoi verificare anche le notifiche e il servizio della ventola. Gli avvisi sulle quote si attivano in TokenBar. La suite segue la lingua di macOS e supporta italiano, inglese, francese e tedesco.
 
 ## Le cinque barre
 
-**StatBar** mostra le app che usano più CPU e RAM. La percentuale CPU è riferita alla capacità complessiva del Mac. In Sistema scegli CPU o RAM e passa da Grafico ad App. Le letture disponibili dipendono dal modello. Il controllo manuale è sperimentale, integrato e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola. Per usarlo, autorizza StatFan una volta nelle Impostazioni di Sistema tra le attività in background. Dopo 10 minuti la ventola torna in automatico. Testato in simulazione. Consigliamo Automatico.
+**StatBar** mostra le app che usano più CPU e RAM. La percentuale CPU è riferita alla capacità complessiva del Mac. In Sistema scegli CPU o RAM e passa da Grafico ad App. Le letture disponibili dipendono dal modello. Il controllo manuale è sperimentale, integrato e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola. In Alto Suite → Autorizzazioni, scegli Controllo ventola e segui la guida per consentire ad Alto Suite di funzionare in background. Dopo 10 minuti la ventola torna in automatico. Testato in simulazione. Consigliamo Automatico.
 
 **TokenBar** legge i consumi locali. Per aggiornare le quote puoi usare Codex, Claude Code o entrambi. Accedi al servizio nel rispettivo programma e scegli *Verifica accessi*. Se il programma manca, *Configura* apre la guida ufficiale o il selettore del Finder. Homebrew e le chiavi API non sono necessari per i contatori. L’aggiornamento delle quote è facoltativo. Per Claude viene eseguito /usage in un progetto già autorizzato. Il report aziendale di spesa richiede una chiave Admin Anthropic separata.
 
