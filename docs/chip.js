@@ -27,8 +27,3 @@ function gpuName() {
     gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 }
-
-macFamily(navigator, gpuName).then(family => {
-  if (!family) return;
-  document.getElementById("chip").textContent = "Mac " + family + " rilevato · Download universale";
-});

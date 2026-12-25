@@ -6,29 +6,30 @@
 <title>AltoSuite · Cinque app per la barra dei menu del Mac</title>
 <meta name="description" content="Scarica StatBar, TokenBar, ClipBar, NetBar e ToolBar. Cinque app gratuite e open source per macOS, compatibili con Apple Silicon e Intel.">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="suite.css">
-<script src="chip.js" defer></script>
+<link rel="stylesheet" href="suite.css?v=2">
+<script src="chip.js?v=2" defer></script>
 </head>
-<body>
-<header><b><img src="mark.svg" width="32" height="32" alt="">AltoSuite</b><a href="https://github.com/FilippoAndreoni/AltoSuite">GitHub ↗</a></header>
+<body data-style="alba" data-mode="mid">
+<header><div class="nav">
+<a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">AltoSuite</a>
+<nav aria-label="Stile del sito"><button type="button" data-theme="alba" aria-pressed="true"><i></i>Alba</button><button type="button" data-theme="studio" aria-pressed="false"><i></i>Studio</button><button type="button" data-theme="notte" aria-pressed="false"><i></i>Notte</button><button type="button" data-theme="indice" aria-pressed="false"><i></i>Indice</button><button type="button" data-theme="pop" aria-pressed="false"><i></i>Pop</button></nav>
+<div class="links"><select aria-label="Lingua"><option value="it">IT</option><option value="en">EN</option><option value="fr">FR</option><option value="de">DE</option></select><a href="https://github.com/FilippoAndreoni/AltoSuite">GitHub ↗</a></div>
+</div></header>
 <main>
 <section class="hero">
-<h1>La tua barra dei menu.</h1>
-<p>Cinque app gratuite e open source per Mac. Installa solo quelle che ti servono.</p>
-<div class="compat"><span id="chip" role="status">Download universale · Intel e Apple Silicon</span><span>macOS 14 o successivo</span></div>
-</section>
-<section class="catalog" aria-label="Download e anteprime">
-<div class="controls">
- <a href="confronto.png">Confronta le 15 viste ↗</a>
- <fieldset><legend>Formato delle anteprime</legend>
- <label><input id="wide" name="format" type="radio">Estesa</label>
- <label><input id="mid" name="format" type="radio" checked>Media</label>
- <label><input id="icon" name="format" type="radio">Solo icona</label>
- </fieldset>
-</div>
+<div class="intro"><h1>Il Mac, a colpo d’occhio.</h1>
+<p>Cinque app gratuite e open source per la barra dei menu. Scegli quelle che ti servono.</p></div>
+<div class="display" aria-hidden="true"><div class="bar"></div></div>
+<fieldset><legend>Formato anteprime</legend><i class="thumb" aria-hidden="true"></i>
+<label><input name="format" value="wide" type="radio"><span>Estesa</span></label>
+<label><input name="format" value="mid" type="radio" checked><span>Media</span></label>
+<label><input name="format" value="icon" type="radio"><span>Solo icona</span></label>
+</fieldset></section>
+<div class="compat"><span id="chip">Apple Silicon + Intel</span><span>macOS 14+</span><a href="confronto.png">Confronta le 15 viste ↗</a></div>
+<section class="catalog" aria-label="App">
 <article style="--accent:#ff525a">
  <img class="logo" src="menu/StatBar.png" width="64" height="64" alt="">
- <div class="summary"><h2>StatBar <small>1.9.0</small></h2><p>Scopri quali app usano più CPU e RAM. Controlla temperatura, ventola e batteria.</p></div>
+ <div class="summary"><h2>StatBar <small>1.9.0</small></h2><p>Controlla CPU, RAM, temperatura, ventola e batteria. Scopri quali app consumano di più.</p></div>
  <div class="preview"><img class="wide" src="menu/StatBar-wide.png" height="22" alt="StatBar · Estesa"><img class="mid" src="menu/StatBar-mid.png" height="22" alt="StatBar · Media"><img class="icon" src="menu/StatBar-icon.png" height="22" alt="StatBar · Solo icona"></div>
  <a class="get" aria-label="Scarica StatBar 1.9.0 per Mac" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v1.4.1-beta.1/StatBar-1.9.0.dmg"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg> Scarica</a>
 </article>
@@ -68,7 +69,7 @@
 <p><b>TokenBar</b> legge i registri locali. Per aggiornare le quote accedi a Codex o Claude Code nel rispettivo programma da terminale. Ne basta uno.</p>
 <p><b>ClipBar</b> inizia in pausa. Attiva la cronologia per salvare le copie in locale e sospendila prima di copiare dati sensibili. Il deposito si svuota all’uscita.</p>
 <p><b>NetBar</b> conserva sul Mac nomi, identificativi e consumi giornalieri delle app per 30 giorni. Lo storico parte dal primo avvio della nuova versione. Le stime per app includono tutte le interfacce. Solo su richiesta, le funzioni di ping, IP pubblico e test di velocità contattano rispettivamente Cloudflare, ipify e Apple.</p>
-<p><b>ToolBar</b> elabora i file in locale e salva nuove copie. Il peso indicato per i video lunghi è una stima a campione.</p></details>
+<p><b>ToolBar</b> elabora i file in locale e salva nuove copie. Le stime per i video lunghi si basano su un campione.</p></details>
 </main>
 <footer><span>AltoSuite · Filippo Andreoni</span><a href="https://github.com/FilippoAndreoni/AltoSuite/releases/tag/v1.4.1-beta.1">Beta 1.4.1 · Note di versione ↗</a></footer>
-</body></html>
+<script src="suite.js" defer></script></body></html>
