@@ -2,109 +2,104 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alto Suite — Cinque strumenti nella barra dei menu</title>
-<meta name="description" content="StatBar, TokenBar, ClipBar, NetBar e ToolBar in una sola app gratuita per macOS.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alto Suite · Il Mac, a colpo d’occhio.</title>
+<meta name="description" content="Scarica StatBar, TokenBar, ClipBar, NetBar e ToolBar. Una sola app gratuita per macOS, compatibile con Apple Silicon e Intel.">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="suite.css?v=207">
+<link rel="stylesheet" href="suite.css?v=206">
 <script src="chip.js?v=2" defer></script>
-<script src="suite.js?v=207" defer></script>
 </head>
-<body>
-<a class="skip" href="#main" data-i="skip">Vai al contenuto</a>
-<header class="wrap">
- <a href="./" class="brand"><img src="mark.svg" width="32" height="32" alt="">Alto Suite</a>
- <nav>
-  <a href="#StatBar" data-i="bars">Le barre</a>
-  <a href="#leggera" data-i="usage">Consumi</a>
-  <a href="#privacy" data-i="privacy">Privacy</a>
-  <a href="https://github.com/FilippoAndreoni/AltoSuite">GitHub ↗</a>
- </nav>
- <select aria-label="Lingua"><option value="it">IT</option><option value="en">EN</option><option value="fr">FR</option><option value="de">DE</option></select>
-</header>
-<main id="main">
-<section class="hero" aria-labelledby="headline">
- <div class="intro">
-  <h1 id="headline" data-i="title">Cinque strumenti nella barra dei menu</h1>
-  <p data-i="intro">Controlla il Mac, la rete e le quote di Codex e Claude Code. Ritrova gli appunti e comprimi i file. Attiva solo le barre che ti servono.</p>
-  <a class="download" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.2-beta.1/AltoSuite-2.0.2.dmg"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg><span data-i="download">Scarica Alto Suite</span></a>
-  <p class="compat"><span data-i="free">Gratis</span> · macOS 14+ · <span id="chip">Apple Silicon + Intel</span></p>
- </div>
- <div class="demo wrap">
-  <fieldset>
-   <legend data-i="mode">Formato nella barra</legend>
-   <div class="switch"><label><input type="radio" name="format" aria-controls="menubar" value="wide"><span data-i="wide">Estesa</span></label><label><input type="radio" name="format" aria-controls="menubar" value="mid" checked><span data-i="mid">Media</span></label><label><input type="radio" name="format" aria-controls="menubar" value="icon"><span data-i="icon">Solo icona</span></label></div>
-  </fieldset>
-  <span class="hint" data-i="hint">Seleziona un’icona per andare alla sezione della barra.</span>
- </div>
- <div class="strip">
-  <button class="prev" aria-controls="menubar" aria-label="Scorri a sinistra" hidden>‹</button>
-  <div id="menubar" role="group" aria-label="Anteprima della barra dei menu">
-   <div class="rail">
-    <div class="finder" aria-hidden="true"><span class="apple"></span><strong>Finder</strong><span data-i="file">File</span><span data-i="edit">Modifica</span><span data-i="view">Vista</span></div>
-    <div class="items"><a href="#ToolBar" title="ToolBar" aria-label="ToolBar"><img src="menu/ToolBar-mid.png" alt="" data-bar="ToolBar"></a><a href="#ClipBar" title="ClipBar" aria-label="ClipBar"><img src="menu/ClipBar-mid.png" alt="" data-bar="ClipBar"></a><a href="#NetBar" title="NetBar" aria-label="NetBar"><img src="menu/NetBar-mid.png" alt="" data-bar="NetBar"></a><a href="#TokenBar" title="TokenBar" aria-label="TokenBar"><img src="menu/TokenBar-mid.png" alt="" data-bar="TokenBar"></a><a href="#StatBar" title="StatBar" aria-label="StatBar"><img src="menu/StatBar-mid.png" alt="" data-bar="StatBar"></a></div>
-    <div class="system" aria-hidden="true">
-     <svg viewBox="0 0 30 20" width="30"><rect x="1" y="4" width="24" height="12" rx="3"/><path d="M28 8v4"/><rect x="3.5" y="6.5" width="17" height="7" rx="1" fill="currentColor" stroke="none"/></svg>
-     <svg width="21" viewBox="0 0 22 20"><path stroke-width="2.6" d="M2 6q9-8 18 0M5.5 10q5.5-5 11 0M9 14q2-2 4 0M11 16h0"/></svg>
-     <svg class="search" width="18" viewBox="0 0 18 18"><circle cx="7" cy="7" r="5.6"/><path d="m11 11 5.5 5.5"/></svg>
-     <svg width="18" viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="6" rx="3"/><rect x="1" y="11" width="16" height="6" rx="3"/><circle cx="4.5" cy="4" r="1" fill="currentColor"/><circle cx="13.5" cy="14" r="1" fill="currentColor"/></svg>
-     <time>11:52</time>
-    </div>
-   </div>
-  </div>
-  <button class="next" aria-controls="menubar" aria-label="Scorri a destra" hidden>›</button>
- </div>
- <div class="product">
-  <a href="panels/StatBar-it.png" data-panel="StatBar" class="shot" aria-haspopup="dialog"><img src="panels/StatBar-it.png" alt="StatBar, carico della CPU negli ultimi 60 secondi" width="770" fetchpriority="high"></a>
- </div>
- <small class="sample" data-i="sample">Alto Suite 2.0.2 · Dati di esempio</small>
+<body data-mode="mid">
+<header><div class="nav">
+<a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">Alto Suite</a>
+<div class="links"><select aria-label="Lingua"><option value="it">IT</option><option value="en">EN</option><option value="fr">FR</option><option value="de">DE</option></select><a href="https://github.com/FilippoAndreoni/AltoSuite">GitHub ↗</a></div>
+</div></header>
+<main>
+<section class="hero">
+<div class="intro"><h1>Il Mac, a colpo d’occhio.</h1>
+<p>Cinque barre in un’unica app gratuita. Attiva solo quelle che ti servono.</p>
+<a class="get primary" aria-label="Scarica Alto Suite per Mac" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.2-beta.1/AltoSuite-2.0.2.dmg"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg> Scarica Alto Suite</a></div>
+<div class="display" aria-hidden="true"><div class="bar"></div></div>
+<fieldset><legend>Formato anteprime</legend><i class="thumb" aria-hidden="true"></i>
+<label><input name="format" value="wide" type="radio"><span>Estesa</span></label>
+<label><input name="format" value="mid" type="radio" checked><span>Media</span></label>
+<label><input name="format" value="icon" type="radio"><span>Solo icona</span></label>
+</fieldset></section>
+<div class="compat"><span id="chip">Apple Silicon + Intel</span><span>macOS 14+</span><a href="confronto.png">Confronta le 15 viste ↗</a></div>
+<section class="catalog" aria-label="App">
+<article style="--accent:#ff525a">
+ <img class="logo" src="menu/StatBar.png" width="64" height="64" alt="">
+ <div class="summary"><h2>StatBar</h2><p>Controlla CPU, RAM, temperatura, ventola e batteria. Scopri quali app consumano di più.</p></div>
+ <div class="preview"><img class="wide" src="menu/StatBar-wide.png" height="22" alt="StatBar · Estesa"><img class="mid" src="menu/StatBar-mid.png" height="22" alt="StatBar · Media"><img class="icon" src="menu/StatBar-icon.png" height="22" alt="StatBar · Solo icona"></div>
+ <a class="get" aria-label="Scarica Alto Suite per Mac" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.2-beta.1/AltoSuite-2.0.2.dmg"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg> Scarica</a>
+</article>
+<article style="--accent:#ff9326">
+ <img class="logo" src="menu/TokenBar.png" width="64" height="64" alt="">
+ <div class="summary"><h2>TokenBar</h2><p>Segui consumi, quote utilizzate e rinnovi di Codex e Claude Code.</p></div>
+ <div class="preview"><img class="wide" src="menu/TokenBar-wide.png" height="22" alt="TokenBar · Estesa"><img class="mid" src="menu/TokenBar-mid.png" height="22" alt="TokenBar · Media"><img class="icon" src="menu/TokenBar-icon.png" height="22" alt="TokenBar · Solo icona"></div>
+ <a class="get" aria-label="Scarica Alto Suite per Mac" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.2-beta.1/AltoSuite-2.0.2.dmg"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg> Scarica</a>
+</article>
+<article style="--accent:#ffda39">
+ <img class="logo" src="menu/ClipBar.png" width="64" height="64" alt="">
+ <div class="summary"><h2>ClipBar</h2><p>Ritrova gli appunti con ⇧⌘V e trascina i file nel deposito temporaneo.</p></div>
+ <div class="preview"><img class="wide" src="menu/ClipBar-wide.png" height="22" alt="ClipBar · Estesa"><img class="mid" src="menu/ClipBar-mid.png" height="22" alt="ClipBar · Media"><img class="icon" src="menu/ClipBar-icon.png" height="22" alt="ClipBar · Solo icona"></div>
+ <a class="get" aria-label="Scarica Alto Suite per Mac" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.2-beta.1/AltoSuite-2.0.2.dmg"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg> Scarica</a>
+</article>
+<article style="--accent:#38d26d">
+ <img class="logo" src="menu/NetBar.png" width="64" height="64" alt="">
+ <div class="summary"><h2>NetBar</h2><p>Segui il traffico in tempo reale e confronta i consumi per app di oggi, 7 o 30 giorni.</p></div>
+ <div class="preview"><img class="wide" src="menu/NetBar-wide.png" height="22" alt="NetBar · Estesa"><img class="mid" src="menu/NetBar-mid.png" height="22" alt="NetBar · Media"><img class="icon" src="menu/NetBar-icon.png" height="22" alt="NetBar · Solo icona"></div>
+ <a class="get" aria-label="Scarica Alto Suite per Mac" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.2-beta.1/AltoSuite-2.0.2.dmg"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg> Scarica</a>
+</article>
+<article style="--accent:#bc78fa">
+ <img class="logo" src="menu/ToolBar.png" width="64" height="64" alt="">
+ <div class="summary"><h2>ToolBar</h2><p>Comprimi foto e video, unisci PDF ed estrai testo dalle immagini sul Mac.</p></div>
+ <div class="preview"><img class="wide" src="menu/ToolBar-wide.png" height="22" alt="ToolBar · Estesa"><img class="mid" src="menu/ToolBar-mid.png" height="22" alt="ToolBar · Media"><img class="icon" src="menu/ToolBar-icon.png" height="22" alt="ToolBar · Solo icona"></div>
+ <a class="get" aria-label="Scarica Alto Suite per Mac" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.2-beta.1/AltoSuite-2.0.2.dmg"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg> Scarica</a>
+</article>
+
 </section>
-<div class="wrap">
- <div class="two">
-  <article id="StatBar"><div class="label"><img src="menu/StatBar.png" width="44" height="44" alt=""><h2>StatBar</h2></div><p data-i="StatBar">Passa dal grafico della CPU o della RAM alle app che ne usano di più. Controlla temperatura, ventola e batteria.</p><a class="shot" href="panels/StatBar-ram-it.png" data-panel="StatBar-ram" aria-haspopup="dialog"><img loading="lazy" src="panels/StatBar-ram-it.png" alt="StatBar, grafico della memoria e pressione RAM" width="770"></a></article>
-  <article id="TokenBar"><div class="label"><img src="menu/TokenBar.png" width="44" height="44" alt=""><h2>TokenBar</h2></div><p data-i="TokenBar">Controlla la quota utilizzata, quando si rinnova e quanti token hai consumato oggi. Puoi usare Codex, Claude Code o entrambi.</p><a class="shot" href="panels/TokenBar-it.png" data-panel="TokenBar" aria-haspopup="dialog"><img loading="lazy" src="panels/TokenBar-it.png" alt="TokenBar, quote e rinnovi di Codex e Claude Code" width="770"></a></article>
- </div>
- <div class="three">
-  <article id="ClipBar"><div class="label"><img src="menu/ClipBar.png" width="44" height="44" alt=""><h2>ClipBar</h2></div><p data-i="ClipBar">Premi ⇧⌘V per cercare tra gli appunti. Trascina i file nel deposito temporaneo.</p><a class="shot" href="panels/ClipBar-it.png" data-panel="ClipBar" aria-haspopup="dialog"><img loading="lazy" src="panels/ClipBar-it.png" alt="ClipBar, ricerca e cronologia degli appunti" width="770"></a></article>
-  <article id="NetBar"><div class="label"><img src="menu/NetBar.png" width="44" height="44" alt=""><h2>NetBar</h2></div><p data-i="NetBar">Segui download e upload. Confronta il traffico per app di oggi, degli ultimi 7 o 30 giorni.</p><a class="shot" href="panels/NetBar-it.png" data-panel="NetBar" aria-haspopup="dialog"><img loading="lazy" src="panels/NetBar-it.png" alt="NetBar, velocità e dettagli della rete Wi-Fi" width="770"></a></article>
-  <article id="ToolBar"><div class="label"><img src="menu/ToolBar.png" width="44" height="44" alt=""><h2>ToolBar</h2></div><p data-i="ToolBar">Incolla o trascina file per comprimere foto e video, unire PDF o estrarre testo.</p><a class="shot" href="panels/ToolBar-it.png" data-panel="ToolBar" aria-haspopup="dialog"><img loading="lazy" src="panels/ToolBar-it.png" alt="ToolBar, due immagini selezionate e azioni disponibili" width="770"></a></article>
- </div>
- <section class="stats" id="leggera" aria-labelledby="resources">
-  <h2 id="resources" data-i="resources">Spazio e consumi</h2>
-  <dl><div><dt data-i="size">Download</dt><dd><span data-n="4.8">4,8</span> MB</dd></div><div><dt data-i="disk">App installata</dt><dd><span data-n="13">13</span> MB</dd></div><div><dt data-i="ram">RAM media</dt><dd><span data-n="53">53</span> MB</dd></div><div><dt data-i="cpu">CPU media sul totale</dt><dd><span data-n="0.28">0,28</span> %</dd></div></dl>
-  <p data-i="test">Alto Suite 2.0.1 su MacBook Pro M1 a 8 core. Medie del processo principale su 2 minuti con le cinque barre attive in background. I consumi variano in base al Mac e all’attività.</p>
- </section>
- <div class="info">
+<p class="note">Anteprime con dati di esempio. Puoi scegliere un formato diverso per ogni barra e riordinare le icone con ⌘ + trascinamento.</p>
+<section id="leggera" class="footprint" aria-labelledby="light-title">
+ <svg class="moon" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+  <path d="M37 5A26 26 0 1 0 58 43 23 23 0 0 1 37 5Z"/>
+  <path d="M49 10q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8M61 3q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4"/>
+ </svg>
+ <h2 id="light-title" data-copy="light">Leggera, anche con tutte e cinque.</h2>
+ <dl>
+  <div><dt data-copy="download">Da scaricare</dt><dd><span data-size="4.8">4,8</span> <span class="unit">MB</span></dd></div>
+  <div><dt data-copy="disk">App installata</dt><dd><span data-size="13">13</span> <span class="unit">MB</span></dd></div>
+  <div><dt data-copy="ram">RAM media</dt><dd><span data-size="53">53</span> <span class="unit">MB</span></dd></div>
+  <div><dt data-copy="cpu">CPU media sul totale</dt><dd><span data-size="0.28">0,28</span><span class="unit">%</span></dd></div>
+ </dl>
+ <p data-copy="test">Alto Suite 2.0.1 su MacBook Pro M1 a 8 core. Abbiamo misurato il processo principale per 2 minuti con le cinque barre attive in background. I consumi variano in base al Mac e alle operazioni in corso.</p>
+</section>
 <details><summary>Installazione e aggiornamenti</summary>
 <p>Se usi le vecchie app, salva i file temporanei e chiudile. Apri il DMG, trascina Alto Suite in Applicazioni ed espelli il disco. Apri Alto Suite e attiva le barre che preferisci.</p>
 <p>Un solo DMG per Apple Silicon e Intel, firmato con Developer ID e autenticato da Apple. Il rilevamento del chip avviene nel browser. La prova su un Mac Intel fisico è ancora da effettuare.</p>
 <p>Avvio al login e aggiornamenti automatici sono attivi di default. Puoi cambiarli in Alto Suite. Per riaprire il pannello usa l’icona a griglia in una barra o riapri Alto Suite da Applicazioni.</p></details>
-<details id="privacy"><summary>Funzioni, requisiti e privacy</summary>
+<details><summary>Funzioni, requisiti e privacy</summary>
 <p><b>StatBar</b> mostra i sensori disponibili sul tuo modello. La CPU per app è una percentuale della capacità totale del Mac. Le classifiche CPU e RAM si aggiornano solo quando le guardi. Il controllo manuale della ventola è sperimentale e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola.</p>
 <p><b>TokenBar</b> legge i registri locali. Per aggiornare le quote accedi a Codex o Claude Code nel rispettivo programma da terminale. Ne basta uno.</p>
 <p><b>ClipBar</b> inizia in pausa. Attiva la cronologia per salvare le copie in locale e sospendila prima di copiare dati sensibili. Il deposito si svuota all’uscita.</p>
 <p><b>NetBar</b> conserva sul Mac nomi, identificativi e consumi giornalieri delle app per 30 giorni. Lo storico parte dal primo avvio della nuova versione. Le stime per app includono tutte le interfacce. Solo su richiesta, le funzioni di ping, IP pubblico e test di velocità contattano rispettivamente Cloudflare, ipify e Apple.</p>
 <p><b>ToolBar</b> elabora i file in locale e salva nuove copie. Le stime per i video lunghi si basano su un campione.</p></details>
+<section class="support" id="support" aria-labelledby="free-title">
+ <svg class="heart" viewBox="0 0 40 36" aria-hidden="true">
+  <defs><linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffab70"/><stop offset="1" stop-color="#ed526e"/></linearGradient></defs>
+  <path fill="url(#warm)" d="M20 34C17 32 1 21 1 11.7A10.7 10.7 0 0 1 20 5a10.7 10.7 0 0 1 19 6.7C39 21 23 32 20 34"/>
+  <path d="M11 16v2m4.5-5v8m4.5-11v14m4.5-11v8m4.5-5v2" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+ </svg>
+ <h2 id="free-title" data-copy="free">Alto Suite è gratuita.</h2>
+ <p data-copy="claim">Se rende il tuo Mac un posto migliore, puoi sostenere il suo sviluppo.</p>
+ <div class="support-actions">
+  <a class="get" id="give" href="https://www.paypal.me/FilippoAndreoni" target="_blank" rel="noopener noreferrer">
+   <span data-copy="give">Sostieni il progetto</span><span aria-hidden="true">↗</span>
+  </a>
+  <span class="terms" data-copy="terms">PayPal · Contributo singolo · Importo libero</span>
+  <button type="button" id="share" aria-live="polite" data-copy="share">Condividi Alto Suite</button>
  </div>
- <div class="closing">
-  <a class="download" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.2-beta.1/AltoSuite-2.0.2.dmg"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg><span data-i="download">Scarica Alto Suite</span></a>
-  <p data-i="why">Ho riunito le cinque barre per poterle gestire e aggiornare da un’unica app.</p>
- </div>
- <div id="support">
-  <a href="https://www.paypal.me/FilippoAndreoni" target="_blank" rel="noopener noreferrer"><span data-i="support">Sostieni Alto Suite su PayPal</span> ↗</a>
-  <span data-i="terms">Contributo facoltativo, importo libero.</span>
-  <button id="share" type="button" aria-live="polite" data-i="share">Condividi Alto Suite</button>
- </div>
-</div>
+</section>
 </main>
-<footer class="wrap">
- <span>Alto Suite · Filippo Andreoni</span>
- <a href="AltoSuite-License.txt" data-i="license">Licenza d’uso</a>
- <a href="https://github.com/FilippoAndreoni/AltoSuite/releases/tag/v2.0.2-beta.1" data-i="notes">Beta 2.0.2 · Note di versione ↗</a>
-</footer>
-<dialog aria-labelledby="caption">
- <div><h2 id="caption"></h2><button autofocus type="button" data-i="close">Chiudi</button></div>
- <img alt="">
-</dialog>
-</body>
-</html>
+<footer><span>Alto Suite · Filippo Andreoni</span><a href="AltoSuite-License.txt" data-copy="license">Licenza d’uso</a><a class="notes" href="https://github.com/FilippoAndreoni/AltoSuite/releases/tag/v2.0.2-beta.1">Beta 2.0.2 · Note di versione ↗</a></footer>
+<script src="suite.js?v=206" defer></script></body></html>
