@@ -130,3 +130,11 @@ dialog .preview img,dialog .preview span{opacity:1;transform:none}
  .support p{font-size:16px}
 }
 .footprint{scroll-margin-top:94px}
+.support-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#support{scroll-margin-top:85px}
+#share{color:var(--button);background:#ffffffa8;box-shadow:inset 0 0 0 1px var(--line)}
+#paypal{width:min(92vw,400px);background:linear-gradient(#e3ecff,#fff6ed);color:var(--ink);padding:32px 24px 24px;box-shadow:0 24px 90px #09193255}
+#paypal button{position:absolute;top:10px;right:10px;background:#ffffffad;color:var(--ink);width:29px;height:29px}
+#paypal h2{font-size:24px;padding:0 14px;letter-spacing:-.03em}
+#paypal p{font-size:15px;margin:12px auto 16px}
+#paypal img{display:block;width:min(100%,290px);height:auto;margin:0 auto 20px;border-radius:20px;box-shadow:0 6px 24px #16264712}

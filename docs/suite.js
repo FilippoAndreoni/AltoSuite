@@ -115,20 +115,23 @@ const examples={
   de:['12 Kopien · 3 Dateien','4 Dateien · 2 markiert']
 };
 const messages={
- it:{share:'Condividi Alto Suite',copied:'Link copiato',copy:'Copia il link'},
+ it:{close:'Chiudi',share:'Condividi Alto Suite',copied:'Link copiato',copy:'Copia il link'},
  en:{
+  close:'Close',give:'Support the project',payTitle:'Support Alto Suite',payInfo:'Scan the QR code with the PayPal app and choose an amount. Check the recipient before confirming.',openPay:'Open with PayPal',
   light:'Lightweight, even with all five bars.',download:'Download',disk:'Installed app',ram:'Average RAM',cpu:'Average total CPU share',
   test:'Alto Suite 2.0.1 on an 8-core MacBook Pro M1. We measured the main process for 2 minutes with all five bars running in the background. Usage varies by Mac and activity.',
   free:'Alto Suite is free.',claim:'If it makes your Mac a better place, you can support its development.',
   share:'Share Alto Suite',copied:'Link copied',copy:'Copy the link'
  },
  fr:{
+  close:'Fermer',give:'Soutenir le projet',payTitle:'Soutenir Alto Suite',payInfo:'Scannez le code QR avec l’app PayPal et choisissez un montant. Vérifiez le destinataire avant de confirmer.',openPay:'Ouvrir avec PayPal',
   light:'Légère, même avec les cinq barres.',download:'À télécharger',disk:'App installée',ram:'RAM moyenne',cpu:'Part moyenne du CPU',
   test:'Alto Suite 2.0.1 sur MacBook Pro M1 à 8 cœurs. Mesure du processus principal pendant 2 minutes avec les cinq barres actives en arrière-plan. Les résultats varient selon le Mac et son utilisation.',
   free:'Alto Suite est gratuite.',claim:'Si elle rend votre Mac plus agréable au quotidien, vous pouvez soutenir son développement.',
   share:'Partager Alto Suite',copied:'Lien copié',copy:'Copier le lien'
  },
  de:{
+  close:'Schließen',give:'Projekt unterstützen',payTitle:'Alto Suite unterstützen',payInfo:'Scanne den QR-Code mit der PayPal-App und wähle einen Betrag. Prüfe vor dem Bestätigen den Empfänger.',openPay:'Mit PayPal öffnen',
   light:'Schlank, auch mit allen fünf Tools.',download:'Download',disk:'Installierte App',ram:'RAM im Schnitt',cpu:'Ø Anteil an der Gesamt-CPU',
   test:'Alto Suite 2.0.1 auf einem MacBook Pro M1 mit 8 Kernen. Wir haben den Hauptprozess 2 Minuten lang mit allen fünf Tools im Hintergrund gemessen. Die Werte variieren je nach Mac und Nutzung.',
   free:'Alto Suite ist kostenlos.',claim:'Wenn dir dein Mac damit mehr Freude macht, kannst du die Weiterentwicklung unterstützen.',
@@ -137,6 +140,13 @@ const messages={
 };
 const copyNodes=all('[data-copy]');
 for(const el of copyNodes) messages.it[el.dataset.copy]=el.textContent;
+const paypal=$('#paypal');
+$('#give').onclick=()=>paypal.showModal();
+paypal.onclick=e=>{
+ if(e.target!==paypal)return;
+ const r=paypal.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)paypal.close();
+};
 let resetShare;
 $('#share').onclick=async()=>{
  const url='https://filippoandreoni.github.io/AltoSuite/';
@@ -152,6 +162,7 @@ $('#share').onclick=async()=>{
  } catch {window.prompt(messages[choose.value].copy,url)}
 };
 function translate(lang){
+ $('#paypal button').setAttribute('aria-label',messages[lang].close);
  copyNodes.forEach(el=>el.textContent=messages[lang][el.dataset.copy]);
  all('[data-size]').forEach(el=>el.textContent=Number(el.dataset.size).toLocaleString(lang));
  const t=translations[lang], [download,language,format,detected]=ui[lang];

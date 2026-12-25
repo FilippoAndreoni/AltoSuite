@@ -6,7 +6,7 @@
 <title>Alto Suite · Il Mac, a colpo d’occhio.</title>
 <meta name="description" content="Scarica StatBar, TokenBar, ClipBar, NetBar e ToolBar. Una sola app gratuita per macOS, compatibili con Apple Silicon e Intel.">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="suite.css?v=202">
+<link rel="stylesheet" href="suite.css?v=203">
 <script src="chip.js?v=2" defer></script>
 </head>
 <body data-mode="mid">
@@ -84,7 +84,7 @@
 <p><b>ClipBar</b> inizia in pausa. Attiva la cronologia per salvare le copie in locale e sospendila prima di copiare dati sensibili. Il deposito si svuota all’uscita.</p>
 <p><b>NetBar</b> conserva sul Mac nomi, identificativi e consumi giornalieri delle app per 30 giorni. Lo storico parte dal primo avvio della nuova versione. Le stime per app includono tutte le interfacce. Solo su richiesta, le funzioni di ping, IP pubblico e test di velocità contattano rispettivamente Cloudflare, ipify e Apple.</p>
 <p><b>ToolBar</b> elabora i file in locale e salva nuove copie. Le stime per i video lunghi si basano su un campione.</p></details>
-<section class="support" aria-labelledby="free-title">
+<section class="support" id="support" aria-labelledby="free-title">
  <svg class="heart" viewBox="0 0 40 36" aria-hidden="true">
   <defs><linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffab70"/><stop offset="1" stop-color="#ed526e"/></linearGradient></defs>
   <path fill="url(#warm)" d="M20 34C17 32 1 21 1 11.7A10.7 10.7 0 0 1 20 5a10.7 10.7 0 0 1 19 6.7C39 21 23 32 20 34"/>
@@ -92,8 +92,21 @@
  </svg>
  <h2 id="free-title" data-copy="free">Alto Suite è gratuita.</h2>
  <p data-copy="claim">Se rende il tuo Mac un posto migliore, puoi sostenere il suo sviluppo.</p>
- <button class="get" type="button" id="share" aria-live="polite" data-copy="share">Condividi Alto Suite</button>
+ <div class="support-actions">
+  <button class="get" type="button" id="give" aria-haspopup="dialog" aria-controls="paypal">
+   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21C9 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 11-10 13Z"/></svg>
+   <span data-copy="give">Sostieni il progetto</span>
+  </button>
+  <button class="get" type="button" id="share" aria-live="polite" data-copy="share">Condividi Alto Suite</button>
+ </div>
+ <dialog id="paypal" aria-labelledby="pay-title" aria-describedby="pay-info">
+  <form method="dialog"><button aria-label="Chiudi" type="submit">×</button></form>
+  <h2 id="pay-title" data-copy="payTitle">Sostieni Alto Suite</h2>
+  <p id="pay-info" data-copy="payInfo">Scansiona il QR con l’app PayPal e scegli quanto dare. Prima di confermare, verifica il destinatario.</p>
+  <img src="paypal.jpg" alt="QR PayPal" width="600" height="600" loading="lazy">
+  <a class="get" href="https://www.paypal.com/qrcodes/p2pqrc/9L7AZA3LV2CSJ" target="_blank" rel="noopener noreferrer"><span data-copy="openPay">Apri con PayPal</span> ↗</a>
+ </dialog>
 </section>
 </main>
 <footer><span>Alto Suite · Filippo Andreoni</span><a href="https://github.com/FilippoAndreoni/AltoSuite/releases/tag/v2.0.1-beta.1">Beta 2.0.1 · Note di versione ↗</a></footer>
-<script src="suite.js?v=202" defer></script></body></html>
+<script src="suite.js?v=203" defer></script></body></html>
