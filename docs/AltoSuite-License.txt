@@ -1,0 +1,78 @@
+Alto Suite • Copyright © 2026 Filippo Andreoni
+Italiano · English · Français · Deutsch
+
+ITALIANO — Licenza d’uso gratuita, versione 1
+
+Questi termini riguardano il software proprietario Alto Suite dalla versione 2.0.2.
+Filippo Andreoni concede a persone e organizzazioni una licenza gratuita, non
+esclusiva e senza scadenza per installare ed eseguire il software sui Mac che
+possiedono o gestiscono, per uso personale e professionale. È consentito creare
+copie di sicurezza. I contributi economici sono facoltativi.
+
+Puoi condividere il link ufficiale https://filippoandreoni.github.io/AltoSuite/
+Per modificare, redistribuire, vendere o concedere in sublicenza le parti
+proprietarie occorre l’autorizzazione scritta del titolare, salvo quanto
+consentito dalla legge. Restano salvi i diritti inderogabili, inclusi quelli
+dei consumatori e quelli relativi all’interoperabilità.
+
+Il codice storico distribuito con licenza MIT e i componenti di terzi mantengono
+le rispettive licenze. Queste prevalgono per i componenti a cui si riferiscono.
+Vedi Legacy-MIT.txt, Sparkle-LICENSE.txt, COPYING e PATENTS in Contents/Resources.
+I diritti sulle copie già distribuite restano invariati.
+
+ENGLISH — Free use licence, version 1
+
+These terms cover the proprietary Alto Suite software from version 2.0.2.
+Filippo Andreoni grants individuals and organisations a free, non-exclusive,
+perpetual licence to install and run the software on Macs they own or manage
+for personal and professional use. Backup copies are permitted. Financial
+contributions are optional.
+
+You may share the official link https://filippoandreoni.github.io/AltoSuite/
+Modifying, redistributing, selling or sublicensing proprietary portions requires
+the rights holder’s written permission, except as permitted by law. Mandatory
+rights, including consumer and interoperability rights, remain unaffected.
+
+Previously MIT-licensed code and third-party components retain their respective
+licences, which take precedence for those components. See Legacy-MIT.txt,
+Sparkle-LICENSE.txt, COPYING and PATENTS in Contents/Resources. Rights for
+previously distributed copies remain unchanged.
+
+FRANÇAIS — Licence d’utilisation gratuite, version 1
+
+Ces conditions concernent le logiciel propriétaire Alto Suite à partir de la
+version 2.0.2. Filippo Andreoni accorde aux particuliers et aux organisations
+une licence gratuite, non exclusive et perpétuelle pour installer et utiliser
+le logiciel sur les Mac qu’ils possèdent ou gèrent, à des fins personnelles
+et professionnelles. Les copies de sauvegarde sont autorisées. Les contributions
+financières sont facultatives.
+
+Vous pouvez partager le lien officiel https://filippoandreoni.github.io/AltoSuite/
+Toute modification, redistribution, vente ou sous-licence des parties propriétaires
+nécessite l’autorisation écrite du titulaire des droits, sauf dans les cas prévus
+par la loi. Les droits impératifs, notamment ceux des consommateurs et ceux liés
+à l’interopérabilité, restent applicables.
+
+Le code déjà distribué sous licence MIT et les composants tiers restent soumis
+à leurs licences respectives, qui prévalent pour ces composants. Voir Legacy-MIT.txt,
+Sparkle-LICENSE.txt, COPYING et PATENTS dans Contents/Resources. Les droits sur les
+copies déjà distribuées restent inchangés.
+
+DEUTSCH — Kostenlose Nutzungslizenz, Version 1
+
+Diese Bedingungen gelten für die proprietäre Software Alto Suite ab Version 2.0.2.
+Filippo Andreoni gewährt Personen und Organisationen eine kostenlose, nicht
+ausschließliche und zeitlich unbefristete Lizenz zur Installation und Nutzung
+auf eigenen oder verwalteten Macs für private und berufliche Zwecke.
+Sicherungskopien sind zulässig. Finanzielle Beiträge sind freiwillig.
+
+Der offizielle Link darf geteilt werden https://filippoandreoni.github.io/AltoSuite/
+Änderung, Weitergabe, Verkauf und Unterlizenzierung proprietärer Teile erfordern
+die schriftliche Zustimmung des Rechteinhabers, soweit nicht gesetzlich erlaubt.
+Zwingende Rechte, einschließlich Verbraucherrechten und Rechten zur Herstellung
+der Interoperabilität, bleiben unberührt.
+
+Bereits unter MIT-Lizenz veröffentlichter Code und Komponenten Dritter behalten
+ihre jeweiligen Lizenzen. Diese haben für die betreffenden Komponenten Vorrang.
+Siehe Legacy-MIT.txt, Sparkle-LICENSE.txt, COPYING und PATENTS in Contents/Resources.
+Rechte an bereits verbreiteten Kopien bleiben unverändert.

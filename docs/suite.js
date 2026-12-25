@@ -34,7 +34,7 @@ all('input').forEach(r=>{
   r.onchange=()=>{document.body.dataset.mode=r.value;save('mode',r.value)};
 });
 document.body.dataset.mode=$('input:checked').value;
-const nodes=all('h1,.intro p,label span,.compat a,.summary p,.note,summary,details p,footer a');
+const nodes=all('h1,.intro p,label span,.compat a,.summary p,.note,summary,details p,footer .notes');
 const translations={
   it:nodes.map(n=>n.innerHTML),
   en:[
@@ -117,21 +117,21 @@ const examples={
 const messages={
  it:{share:'Condividi Alto Suite',copied:'Link copiato',copy:'Copia il link'},
  en:{
-  give:'Support the project',terms:'PayPal · One-time contribution · Choose any amount',
+  license:'License',give:'Support the project',terms:'PayPal · One-time contribution · Choose any amount',
   light:'Lightweight, even with all five bars.',download:'Download',disk:'Installed app',ram:'Average RAM',cpu:'Average total CPU share',
   test:'Alto Suite 2.0.1 on an 8-core MacBook Pro M1. We measured the main process for 2 minutes with all five bars running in the background. Usage varies by Mac and activity.',
   free:'Alto Suite is free.',claim:'If it makes your Mac a better place, you can support its development.',
   share:'Share Alto Suite',copied:'Link copied',copy:'Copy the link'
  },
  fr:{
-  give:'Soutenir le projet',terms:'PayPal · Soutien ponctuel · Montant libre',
+  license:'Licence',give:'Soutenir le projet',terms:'PayPal · Soutien ponctuel · Montant libre',
   light:'Légère, même avec les cinq barres.',download:'À télécharger',disk:'App installée',ram:'RAM moyenne',cpu:'Part moyenne du CPU',
   test:'Alto Suite 2.0.1 sur MacBook Pro M1 à 8 cœurs. Mesure du processus principal pendant 2 minutes avec les cinq barres actives en arrière-plan. Les résultats varient selon le Mac et son utilisation.',
   free:'Alto Suite est gratuite.',claim:'Si elle rend votre Mac plus agréable au quotidien, vous pouvez soutenir son développement.',
   share:'Partager Alto Suite',copied:'Lien copié',copy:'Copier le lien'
  },
  de:{
-  give:'Projekt unterstützen',terms:'PayPal · Einmaliger Beitrag · Freier Betrag',
+  license:'Lizenz',give:'Projekt unterstützen',terms:'PayPal · Einmaliger Beitrag · Freier Betrag',
   light:'Schlank, auch mit allen fünf Tools.',download:'Download',disk:'Installierte App',ram:'RAM im Schnitt',cpu:'Ø Anteil an der Gesamt-CPU',
   test:'Alto Suite 2.0.1 auf einem MacBook Pro M1 mit 8 Kernen. Wir haben den Hauptprozess 2 Minuten lang mit allen fünf Tools im Hintergrund gemessen. Die Werte variieren je nach Mac und Nutzung.',
   free:'Alto Suite ist kostenlos.',claim:'Wenn dir dein Mac damit mehr Freude macht, kannst du die Weiterentwicklung unterstützen.',
