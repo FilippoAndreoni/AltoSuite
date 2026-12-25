@@ -6,7 +6,7 @@
 <title>Alto Suite · Il Mac, a colpo d’occhio.</title>
 <meta name="description" content="Scarica StatBar, TokenBar, ClipBar, NetBar e ToolBar. Una sola app gratuita per macOS, compatibili con Apple Silicon e Intel.">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="suite.css?v=201">
+<link rel="stylesheet" href="suite.css?v=202">
 <script src="chip.js?v=2" defer></script>
 </head>
 <body data-mode="mid">
@@ -60,6 +60,20 @@
 
 </section>
 <p class="note">Anteprime con dati di esempio. Puoi scegliere un formato diverso per ogni barra e riordinare le icone con ⌘ + trascinamento.</p>
+<section id="leggera" class="footprint" aria-labelledby="light-title">
+ <svg class="moon" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+  <path d="M37 5A26 26 0 1 0 58 43 23 23 0 0 1 37 5Z"/>
+  <path d="M49 10q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8M61 3q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4"/>
+ </svg>
+ <h2 id="light-title" data-copy="light">Leggera, anche con tutte e cinque.</h2>
+ <dl>
+  <div><dt data-copy="download">Da scaricare</dt><dd><span data-size="4.8">4,8</span> <span class="unit">MB</span></dd></div>
+  <div><dt data-copy="disk">App installata</dt><dd><span data-size="13">13</span> <span class="unit">MB</span></dd></div>
+  <div><dt data-copy="ram">RAM media</dt><dd><span data-size="53">53</span> <span class="unit">MB</span></dd></div>
+  <div><dt data-copy="cpu">CPU media sul totale</dt><dd><span data-size="0.28">0,28</span><span class="unit">%</span></dd></div>
+ </dl>
+ <p data-copy="test">Alto Suite 2.0.1 su MacBook Pro M1 a 8 core. Abbiamo misurato il processo principale per 2 minuti con le cinque barre attive in background. I consumi variano in base al Mac e alle operazioni in corso.</p>
+</section>
 <details><summary>Installazione e aggiornamenti</summary>
 <p>Se usi le vecchie app, salva i file temporanei e chiudile. Apri il DMG, trascina Alto Suite in Applicazioni ed espelli il disco. Apri Alto Suite e attiva le barre che preferisci.</p>
 <p>Un solo DMG per Apple Silicon e Intel, firmato con Developer ID e autenticato da Apple. Il rilevamento del chip avviene nel browser. La prova su un Mac Intel fisico è ancora da effettuare.</p>
@@ -70,6 +84,16 @@
 <p><b>ClipBar</b> inizia in pausa. Attiva la cronologia per salvare le copie in locale e sospendila prima di copiare dati sensibili. Il deposito si svuota all’uscita.</p>
 <p><b>NetBar</b> conserva sul Mac nomi, identificativi e consumi giornalieri delle app per 30 giorni. Lo storico parte dal primo avvio della nuova versione. Le stime per app includono tutte le interfacce. Solo su richiesta, le funzioni di ping, IP pubblico e test di velocità contattano rispettivamente Cloudflare, ipify e Apple.</p>
 <p><b>ToolBar</b> elabora i file in locale e salva nuove copie. Le stime per i video lunghi si basano su un campione.</p></details>
+<section class="support" aria-labelledby="free-title">
+ <svg class="heart" viewBox="0 0 40 36" aria-hidden="true">
+  <defs><linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffab70"/><stop offset="1" stop-color="#ed526e"/></linearGradient></defs>
+  <path fill="url(#warm)" d="M20 34C17 32 1 21 1 11.7A10.7 10.7 0 0 1 20 5a10.7 10.7 0 0 1 19 6.7C39 21 23 32 20 34"/>
+  <path d="M11 16v2m4.5-5v8m4.5-11v14m4.5-11v8m4.5-5v2" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+ </svg>
+ <h2 id="free-title" data-copy="free">Alto Suite è gratuita.</h2>
+ <p data-copy="claim">Se rende il tuo Mac un posto migliore, puoi sostenere il suo sviluppo.</p>
+ <button class="get" type="button" id="share" aria-live="polite" data-copy="share">Condividi Alto Suite</button>
+</section>
 </main>
 <footer><span>Alto Suite · Filippo Andreoni</span><a href="https://github.com/FilippoAndreoni/AltoSuite/releases/tag/v2.0.1-beta.1">Beta 2.0.1 · Note di versione ↗</a></footer>
-<script src="suite.js?v=201" defer></script></body></html>
+<script src="suite.js?v=202" defer></script></body></html>

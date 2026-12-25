@@ -114,7 +114,46 @@ const examples={
   fr:['12 copies · 3 fichiers','4 fichiers · 2 choisis'],
   de:['12 Kopien · 3 Dateien','4 Dateien · 2 markiert']
 };
+const messages={
+ it:{share:'Condividi Alto Suite',copied:'Link copiato',copy:'Copia il link'},
+ en:{
+  light:'Lightweight, even with all five bars.',download:'Download',disk:'Installed app',ram:'Average RAM',cpu:'Average total CPU share',
+  test:'Alto Suite 2.0.1 on an 8-core MacBook Pro M1. We measured the main process for 2 minutes with all five bars running in the background. Usage varies by Mac and activity.',
+  free:'Alto Suite is free.',claim:'If it makes your Mac a better place, you can support its development.',
+  share:'Share Alto Suite',copied:'Link copied',copy:'Copy the link'
+ },
+ fr:{
+  light:'Légère, même avec les cinq barres.',download:'À télécharger',disk:'App installée',ram:'RAM moyenne',cpu:'Part moyenne du CPU',
+  test:'Alto Suite 2.0.1 sur MacBook Pro M1 à 8 cœurs. Mesure du processus principal pendant 2 minutes avec les cinq barres actives en arrière-plan. Les résultats varient selon le Mac et son utilisation.',
+  free:'Alto Suite est gratuite.',claim:'Si elle rend votre Mac plus agréable au quotidien, vous pouvez soutenir son développement.',
+  share:'Partager Alto Suite',copied:'Lien copié',copy:'Copier le lien'
+ },
+ de:{
+  light:'Schlank, auch mit allen fünf Tools.',download:'Download',disk:'Installierte App',ram:'RAM im Schnitt',cpu:'Ø Anteil an der Gesamt-CPU',
+  test:'Alto Suite 2.0.1 auf einem MacBook Pro M1 mit 8 Kernen. Wir haben den Hauptprozess 2 Minuten lang mit allen fünf Tools im Hintergrund gemessen. Die Werte variieren je nach Mac und Nutzung.',
+  free:'Alto Suite ist kostenlos.',claim:'Wenn dir dein Mac damit mehr Freude macht, kannst du die Weiterentwicklung unterstützen.',
+  share:'Alto Suite teilen',copied:'Link kopiert',copy:'Link kopieren'
+ }
+};
+const copyNodes=all('[data-copy]');
+for(const el of copyNodes) messages.it[el.dataset.copy]=el.textContent;
+let resetShare;
+$('#share').onclick=async()=>{
+ const url='https://filippoandreoni.github.io/AltoSuite/';
+ if(navigator.share){
+   try {await navigator.share({title:'Alto Suite',url});return}
+   catch(e){if(e.name==='AbortError')return}
+ }
+ try {
+   await navigator.clipboard.writeText(url);
+   $('#share').textContent=messages[choose.value].copied;
+   clearTimeout(resetShare);
+   resetShare=setTimeout(()=>$('#share').textContent=messages[choose.value].share,2400);
+ } catch {window.prompt(messages[choose.value].copy,url)}
+};
 function translate(lang){
+ copyNodes.forEach(el=>el.textContent=messages[lang][el.dataset.copy]);
+ all('[data-size]').forEach(el=>el.textContent=Number(el.dataset.size).toLocaleString(lang));
  const t=translations[lang], [download,language,format,detected]=ui[lang];
  document.documentElement.lang=lang;
  for(const [i,name] of ['ClipBar','ToolBar'].entries()){

@@ -99,3 +99,34 @@ dialog .preview img,dialog .preview span{opacity:1;transform:none}
 .intro .primary{display:inline-flex;align-items:center;margin:20px auto 0;padding:13px 24px;gap:8px;font-size:16px;box-shadow:0 6px 16px #13254d26}
 .primary svg{width:18px;height:18px}
 @media(max-width:1000px){.intro p{margin-bottom:0}.intro .primary{margin-bottom:8px}}
+
+/* The evening landscape mirrors the opening panorama. */
+.footprint{position:relative;isolation:isolate;border-radius:30px;background:#152548 url(sera.svg) center/100% 100%;color:#fff;padding:42px 5% 98px;margin-bottom:32px}
+.footprint h2,.support h2{font-size:clamp(29px,3.8vw,46px);letter-spacing:-.045em;line-height:1.08;text-wrap:balance}
+.footprint h2{max-width:83%}
+.moon{position:absolute;right:6%;top:32px;width:62px;filter:drop-shadow(0 0 18px #ffdaa959);color:#fff1cc}
+.footprint dl{display:grid;grid-template-columns:repeat(4,1fr);margin:38px 0 24px}
+.footprint dl div{display:flex;flex-direction:column-reverse;align-items:flex-start}
+.footprint dl div+div{padding-left:clamp(16px,3vw,48px);border-left:1px solid #ffffff3d}
+.footprint dt{font-size:15px;line-height:1.3;color:#e0e9ff}
+.footprint dd{margin:0 0 6px;font-size:clamp(36px,4.7vw,58px);letter-spacing:-.05em;line-height:1.08;font-weight:650;font-variant-numeric:tabular-nums}
+.footprint .unit{font-size:.46em;letter-spacing:-.03em;color:#ffddbb}
+.footprint p{font-size:13px;line-height:1.5;color:#e4eaff;max-width:78%;text-wrap:pretty}
+.support{text-align:center;padding:56px 16px 52px;border-top:1px solid var(--line);background:radial-gradient(ellipse 52% 55% at 50% 100%,#ffdec282,transparent)}
+.support h2{font-size:clamp(28px,3.4vw,38px)}
+.support p{font-size:17px;max-width:540px;margin:12px auto 22px;color:var(--sub);text-wrap:balance}
+.support .heart{width:42px;display:block;margin:0 auto 15px}
+.support .get{display:inline-flex;padding:12px 23px}
+@media(max-width:760px){
+ .footprint{padding:30px 6% 85px;border-radius:20px}
+ .footprint h2{max-width:78%}
+ .moon{width:44px;top:24px}
+ .footprint dl{grid-template-columns:1fr 1fr;gap:24px 0;margin:28px 0 22px}
+ .footprint dl div:nth-child(odd){padding-left:0;border-left:0}
+ .footprint dd{font-size:clamp(29px,8.8vw,44px)}
+ .footprint dt{font-size:13px}
+ .footprint p{max-width:none;font-size:12px}
+ .support{padding:36px 0}
+ .support p{font-size:16px}
+}
+.footprint{scroll-margin-top:94px}
