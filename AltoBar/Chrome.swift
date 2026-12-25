@@ -73,7 +73,7 @@ struct Chrome<Body: View>: View {
             Image(systemName: "arrow.up.and.down.and.arrow.left.and.right").foregroundStyle(
               .secondary
             ).allowsHitTesting(false)
-          ).help("Trascina per spostare")
+          ).help(NSLocalizedString("Trascina per spostare", comment: ""))
         } else {
           Spacer()
         }
@@ -85,17 +85,24 @@ struct Chrome<Body: View>: View {
               Image(systemName: "arrow.clockwise")
             }
           }.frame(width: 19, height: 22)
-        }.buttonStyle(.plain).disabled(busy).help("Aggiorna").accessibilityLabel("Aggiorna")
+        }.buttonStyle(.plain).disabled(busy).help(NSLocalizedString("Aggiorna", comment: ""))
+          .accessibilityLabel(NSLocalizedString("Aggiorna", comment: ""))
         control(
           state.unlocked ? "lock.open" : "lock",
-          state.unlocked ? "Riancora" : "Sblocca lo spostamento", "lock")
+          state.unlocked
+            ? NSLocalizedString("Riancora", comment: "")
+            : NSLocalizedString("Sblocca lo spostamento", comment: ""), "lock")
         control(
           state.pinned ? "pin.fill" : "pin",
-          state.pinned ? "Chiudi al clic esterno" : "Tieni in primo piano", "pin")
+          state.pinned
+            ? NSLocalizedString("Chiudi al clic esterno", comment: "")
+            : NSLocalizedString("Tieni in primo piano", comment: ""), "pin")
         control(
           state.compact ? "rectangle.expand.vertical" : "rectangle.compress.vertical",
-          state.compact ? "Espandi" : "Riduci", "compact")
-        control("xmark", "Nascondi", "hide")
+          state.compact
+            ? NSLocalizedString("Espandi", comment: "") : NSLocalizedString("Riduci", comment: ""),
+          "compact")
+        control("xmark", NSLocalizedString("Nascondi", comment: ""), "hide")
       }
       content()
     }.padding(16).frame(width: 385).monospacedDigit().tint(brand)
@@ -254,7 +261,10 @@ let brand = Color(
 let selectionFill = Color(red: 0.7725, green: 0.1608, blue: 0.2157)
 struct BarTabs: View {
   @Binding var selection: Int
-  let labels = ["Sistema", "Energia", "Impostazioni"]
+  let labels = [
+    NSLocalizedString("Sistema", comment: ""), NSLocalizedString("Energia", comment: ""),
+    NSLocalizedString("Impostazioni", comment: ""),
+  ]
   let values = [0, 1, 2]
   var body: some View {
     HStack(spacing: 0) {
@@ -264,12 +274,12 @@ struct BarTabs: View {
           selection = values[i]
         } label: {
           Text(labels[i]).font(.system(size: 13, weight: active ? .semibold : .medium))
-            .frame(maxWidth: .infinity).frame(height: 25)
+            .lineLimit(1).minimumScaleFactor(0.78).frame(maxWidth: .infinity).frame(height: 25)
             .foregroundStyle(active ? Color.white : Color.primary)
             .background(active ? selectionFill : Color.clear, in: RoundedRectangle(cornerRadius: 6))
             .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected : [])
       }
-    }.frame(width: 294).background(.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
+    }.frame(maxWidth: 350).background(.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
   }
 }

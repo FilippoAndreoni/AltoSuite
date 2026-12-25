@@ -13,8 +13,12 @@ final class Shelf: ObservableObject {
   var chosen: [URL] { selection.isEmpty ? files : files.filter { selection.contains($0) } }
   var label: String {
     selection.isEmpty
-      ? (files.count == 1 ? "1 elemento" : "\(files.count) elementi")
-      : (selection.count == 1 ? "1 selezionato" : "\(selection.count) selezionati")
+      ? (files.count == 1
+        ? NSLocalizedString("1 elemento", comment: "")
+        : String(format: NSLocalizedString("%@ elementi", comment: ""), "\(files.count)"))
+      : (selection.count == 1
+        ? NSLocalizedString("1 selezionato", comment: "")
+        : String(format: NSLocalizedString("%@ selezionati", comment: ""), "\(selection.count)"))
   }
   func add(_ items: [URL]) {
     var added = [URL]()
@@ -33,7 +37,7 @@ final class Shelf: ObservableObject {
     #else
       tab = 0
     #endif
-    message = added.isEmpty ? "Già in elenco" : ""
+    message = added.isEmpty ? NSLocalizedString("Già in elenco", comment: "") : ""
     changed()
   }
   func remove(_ list: [URL]) {
@@ -53,17 +57,20 @@ final class Shelf: ObservableObject {
     p.canChooseFiles = true
     p.canChooseDirectories = true
     p.allowsMultipleSelection = true
-    p.prompt = "Aggiungi"
+    p.prompt = NSLocalizedString("Aggiungi", comment: "")
     if p.runModal() == .OK { add(p.urls) }
   }
   func copy() {
     guard chosen.allSatisfy({ FileManager.default.fileExists(atPath: $0.path) }) else {
-      message = "File spostato o eliminato"
+      message = NSLocalizedString("File spostato o eliminato", comment: "")
       return
     }
     let p = NSPasteboard.general
     p.clearContents()
-    message = p.writeObjects(chosen as [NSURL]) ? "Copiati · Incolla con ⌘V" : "Copia non riuscita"
+    message =
+      p.writeObjects(chosen as [NSURL])
+      ? NSLocalizedString("Copiati · Incolla con ⌘V", comment: "")
+      : NSLocalizedString("Copia non riuscita", comment: "")
   }
   #if TOOLBAR
     @Published var text = ""
@@ -98,7 +105,7 @@ final class Shelf: ObservableObject {
           return
         } catch {
           tab = 0
-          message = "Immagine non leggibile"
+          message = NSLocalizedString("Immagine non leggibile", comment: "")
           return
         }
       }
@@ -109,25 +116,29 @@ final class Shelf: ObservableObject {
         return
       }
       tab = 0
-      message = "Copia un file, un’immagine o del testo."
+      message = NSLocalizedString("Copia un file, un’immagine o del testo.", comment: "")
     }
     func finishExport(_ result: Result<[URL], Error>, inputs: [URL]) {
       busy = false
       switch result {
       case .success(let output):
         guard !output.isEmpty else {
-          message = "Nessun file esportato"
+          message = NSLocalizedString("Nessun file esportato", comment: "")
           return
         }
         remove(inputs)
         tab = 0
-        let confirmation = "Salvato in " + output[0].deletingLastPathComponent().lastPathComponent
+        let confirmation =
+          NSLocalizedString("Salvato in ", comment: "")
+          + output[0].deletingLastPathComponent().lastPathComponent
         message = confirmation
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
           if self?.message == confirmation { self?.message = "" }
         }
       case .failure(let error):
-        message = "Esportazione non riuscita · " + error.localizedDescription
+        message =
+          NSLocalizedString("Esportazione non riuscita · ", comment: "")
+          + error.localizedDescription
       }
     }
     func export(_ job: Job, _ options: Options = Options()) {
@@ -139,14 +150,15 @@ final class Shelf: ObservableObject {
       p.canChooseFiles = false
       p.canChooseDirectories = true
       p.canCreateDirectories = true
-      p.prompt = "Salva qui"
-      p.message = "Scegli dove salvare le nuove copie. Gli originali rimangono invariati."
+      p.prompt = NSLocalizedString("Salva qui", comment: "")
+      p.message = NSLocalizedString(
+        "Scegli dove salvare le nuove copie. Gli originali rimangono invariati.", comment: "")
       let ok = p.runModal() == .OK
       dialog = false
       show()
       guard ok, let dir = p.url else { return }
       busy = true
-      message = "Esportazione…"
+      message = NSLocalizedString("Esportazione…", comment: "")
       DispatchQueue.global(qos: .userInitiated).async {
         let result = Result { try Export.run(job, urls: urls, dir: dir, options: options) }
         DispatchQueue.main.async {

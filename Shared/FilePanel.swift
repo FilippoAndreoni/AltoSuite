@@ -13,14 +13,21 @@ struct FilePanel: View {
       }
       Text(
         m.hover
-          ? "Rilascia qui" : m.files.isEmpty ? "Trascina file o cartelle" : "Aggiungi altri file"
+          ? NSLocalizedString("Rilascia qui", comment: "")
+          : m.files.isEmpty
+            ? NSLocalizedString("Trascina file o cartelle", comment: "")
+            : NSLocalizedString("Aggiungi altri file", comment: "")
       ).font(.headline)
       if !state.compact && m.files.isEmpty {
         #if TOOLBAR
-          Text("Incolla con ⌘V oppure fai clic per scegliere").font(.callout).foregroundStyle(
+          Text(NSLocalizedString("Incolla con ⌘V oppure fai clic per scegliere", comment: "")).font(
+            .callout
+          ).foregroundStyle(
             .secondary)
         #else
-          Text("Oppure fai clic per sceglierli dal Finder").font(.callout).foregroundStyle(
+          Text(NSLocalizedString("Oppure fai clic per sceglierli dal Finder", comment: "")).font(
+            .callout
+          ).foregroundStyle(
             .secondary)
         #endif
       }
@@ -33,7 +40,7 @@ struct FilePanel: View {
         brand.opacity(m.hover ? 1 : 0.55), style: StrokeStyle(lineWidth: 1.3, dash: [5, 4]))
     )
     .overlay(DropTarget(shelf: m)).accessibilityElement(children: .ignore).accessibilityLabel(
-      "Aggiungi file"
+      NSLocalizedString("Aggiungi file", comment: "")
     ).accessibilityAddTraits(.isButton).accessibilityAction { m.pick() }
   }
   func toggle(_ url: URL) {
@@ -49,7 +56,7 @@ struct FilePanel: View {
       } label: {
         Image(systemName: active ? "checkmark.circle.fill" : "circle").foregroundStyle(
           active ? brand : Color.secondary)
-      }.help("Seleziona")
+      }.help(NSLocalizedString("Seleziona", comment: ""))
       HStack(spacing: 8) {
         Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(
           width: state.compact ? 22 : 30, height: state.compact ? 22 : 30)
@@ -59,31 +66,32 @@ struct FilePanel: View {
           if !state.compact {
             Text(
               verbatim: exists
-                ? url.deletingLastPathComponent().lastPathComponent : "Originale non disponibile"
+                ? url.deletingLastPathComponent().lastPathComponent
+                : NSLocalizedString("Originale non disponibile", comment: "")
             ).font(.caption).lineLimit(1).foregroundStyle(exists ? Color.secondary : .orange)
           }
         }.frame(maxWidth: .infinity, alignment: .leading)
       }.overlay(FileSource(urls: active ? m.chosen : [url], tap: { toggle(url) })).help(
-        "Trascina per copiare · Clic per selezionare")
+        NSLocalizedString("Trascina per copiare · Clic per selezionare", comment: ""))
       #if TOOLBAR
         if let i = m.files.firstIndex(of: url), i > 0 {
           Button {
             m.files.swapAt(i, i - 1)
           } label: {
             Image(systemName: "arrow.up")
-          }.help("Sposta in alto")
+          }.help(NSLocalizedString("Sposta in alto", comment: ""))
         }
       #endif
       Button {
         NSWorkspace.shared.activateFileViewerSelecting([url])
       } label: {
         Image(systemName: "magnifyingglass")
-      }.disabled(!exists).help("Mostra nel Finder")
+      }.disabled(!exists).help(NSLocalizedString("Mostra nel Finder", comment: ""))
       Button {
         m.remove([url])
       } label: {
         Image(systemName: "xmark").font(.caption)
-      }.help("Rimuovi dal deposito")
+      }.help(NSLocalizedString("Rimuovi dal deposito", comment: ""))
     }.buttonStyle(.plain).padding(.horizontal, 10).frame(height: state.compact ? 36 : 52)
       .background(
         active ? brand.opacity(0.13) : Color.primary.opacity(0.055),
@@ -91,11 +99,15 @@ struct FilePanel: View {
   }
   #if TOOLBAR
     var limit: Int { 2 }
-    let guide = "Aggiungi immagini, PDF, video o cartelle. Qui compariranno le azioni compatibili."
+    let guide = NSLocalizedString(
+      "Aggiungi immagini, PDF, video o cartelle. Qui compariranno le azioni compatibili.",
+      comment: "")
   #else
     var limit: Int { 4 }
     let guide =
-      "Trascina le voci dal deposito in un’altra app. Gli originali rimangono al loro posto."
+      NSLocalizedString(
+        "Trascina le voci dal deposito in un’altra app. Gli originali rimangono al loro posto.",
+        comment: "")
   #endif
   var shelf: some View {
     VStack(spacing: 10) {
@@ -121,23 +133,30 @@ struct FilePanel: View {
             Button {
               m.copy()
             } label: {
-              Label("Copia", systemImage: "doc.on.doc")
+              Label(NSLocalizedString("Copia", comment: ""), systemImage: "doc.on.doc")
             }
-            ShareLink(items: m.chosen) { Label("Condividi", systemImage: "square.and.arrow.up") }
+            ShareLink(items: m.chosen) {
+              Label(NSLocalizedString("Condividi", comment: ""), systemImage: "square.and.arrow.up")
+            }
           #else
-            Text("Ordine dall’alto in basso").font(.caption).foregroundStyle(.secondary)
+            Text(NSLocalizedString("Ordine dall’alto in basso", comment: "")).font(.caption)
+              .foregroundStyle(.secondary)
           #endif
           Spacer()
           if !m.selection.isEmpty {
-            Button("Deseleziona") { m.selection = [] }.buttonStyle(.plain)
+            Button(NSLocalizedString("Deseleziona", comment: "")) { m.selection = [] }.buttonStyle(
+              .plain)
           } else {
-            Button("Svuota") { confirm = true }.buttonStyle(.plain)
+            Button(NSLocalizedString("Svuota", comment: "")) { confirm = true }.buttonStyle(.plain)
           }
-        }.controlSize(.small).alert("Rimuovere tutti i file dall’elenco?", isPresented: $confirm) {
-          Button("Annulla", role: .cancel) {}
-          Button("Svuota") { m.remove(m.files) }
+        }.controlSize(.small).alert(
+          NSLocalizedString("Rimuovere tutti i file dall’elenco?", comment: ""),
+          isPresented: $confirm
+        ) {
+          Button(NSLocalizedString("Annulla", comment: ""), role: .cancel) {}
+          Button(NSLocalizedString("Svuota", comment: "")) { m.remove(m.files) }
         } message: {
-          Text("I file originali resteranno al loro posto.")
+          Text(NSLocalizedString("I file originali resteranno al loro posto.", comment: ""))
         }
       }
     }

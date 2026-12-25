@@ -14,13 +14,15 @@ struct Connections: View {
     let found = tools.map { (try? cliPath($0)) ?? "" }
     paths = found
     status = found.map {
-      $0.isEmpty ? "Strumento non trovato" : "Installato · accesso da verificare"
+      $0.isEmpty
+        ? NSLocalizedString("Strumento non trovato", comment: "")
+        : NSLocalizedString("Installato · accesso da verificare", comment: "")
     }
     guard auth else { return }
     checking = true
     DispatchQueue.global(qos: .utility).async {
       let result = found.enumerated().map { i, path in
-        path.isEmpty ? "Strumento non trovato" : loginState(path, i)
+        path.isEmpty ? NSLocalizedString("Strumento non trovato", comment: "") : loginState(path, i)
       }
       DispatchQueue.main.async {
         status = result
@@ -31,7 +33,9 @@ struct Connections: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 13) {
       Text(
-        "I consumi provengono dai registri locali. Per aggiornare le quote serve l’accesso al rispettivo strumento. Puoi usarne anche uno solo."
+        NSLocalizedString(
+          "I consumi provengono dai registri locali. Per aggiornare le quote serve l’accesso al rispettivo strumento. Puoi usarne anche uno solo.",
+          comment: "")
       ).fixedSize(horizontal: false, vertical: true)
       ForEach(0..<2, id: \.self) { i in
         HStack {
@@ -40,13 +44,15 @@ struct Connections: View {
             Text(status[i]).font(.caption).foregroundStyle(.secondary).help(paths[i])
           }
           Spacer()
-          Menu("Configura") {
-            Button("Guida ufficiale") { NSWorkspace.shared.open(URL(string: guides[i])!) }
-            Button("Scegli eseguibile…") {
+          Menu(NSLocalizedString("Configura", comment: "")) {
+            Button(NSLocalizedString("Guida ufficiale", comment: "")) {
+              NSWorkspace.shared.open(URL(string: guides[i])!)
+            }
+            Button(NSLocalizedString("Scegli eseguibile…", comment: "")) {
               let picker = NSOpenPanel()
               picker.message =
-                "Scegli soltanto il programma ufficiale " + tools[i]
-                + ". TokenBar potrà eseguirlo con il tuo account."
+                NSLocalizedString("Scegli soltanto il programma ufficiale ", comment: "") + tools[i]
+                + NSLocalizedString(". TokenBar potrà eseguirlo con il tuo account.", comment: "")
               picker.canChooseDirectories = false
               if picker.runModal() == .OK, let url = picker.url, url.lastPathComponent == tools[i],
                 FileManager.default.isExecutableFile(atPath: url.path)
@@ -55,7 +61,7 @@ struct Connections: View {
                 scan(false)
               }
             }
-            Button("Rileva automaticamente") {
+            Button(NSLocalizedString("Rileva automaticamente", comment: "")) {
               UserDefaults.standard.removeObject(forKey: "cli." + tools[i])
               scan(false)
             }
@@ -63,12 +69,19 @@ struct Connections: View {
         }.padding(12).background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
       }
       HStack {
-        Button(checking ? "Verifica…" : "Verifica accessi") { scan(true) }.disabled(checking)
+        Button(
+          checking
+            ? NSLocalizedString("Verifica…", comment: "")
+            : NSLocalizedString("Verifica accessi", comment: "")
+        ) { scan(true) }.disabled(checking)
         Spacer()
-        Toggle("Aggiorna quote in automatico", isOn: $auto).toggleStyle(.switch).controlSize(.small)
+        Toggle(NSLocalizedString("Aggiorna quote in automatico", comment: ""), isOn: $auto)
+          .toggleStyle(.switch).controlSize(.small)
       }
       Text(
-        "Accedi prima in Codex o Claude Code. La verifica esegue il comando di stato locale. Per Claude serve un progetto già autorizzato per /usage."
+        NSLocalizedString(
+          "Accedi prima in Codex o Claude Code. La verifica esegue il comando di stato locale. Per Claude serve un progetto già autorizzato per /usage.",
+          comment: "")
       ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }.onAppear { scan(false) }
   }

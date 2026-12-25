@@ -8,6 +8,12 @@ Cinque app per la barra dei menu di macOS 14 o successivo. Scegli quelle che ti 
 
 Ogni app ha tre formati, Estesa, Media e Solo icona. Per riordinare le icone nella barra dei menu tieni premuto ⌘ mentre le trascini.
 
+## Lingue e anteprime
+
+Le cinque app seguono la lingua di macOS e supportano italiano, inglese, francese e tedesco. Per impostare una lingua diversa per una singola app, apri Impostazioni di Sistema → Generali → Lingua e zona → Applicazioni. Riapri l’app dopo la modifica.
+
+Il sito permette di scegliere tra Alba, Studio, Notte, Indice e Pop. La lingua e il formato delle anteprime sono indipendenti dalle impostazioni delle app. La scelta resta nel browser e nel link.
+
 ## Installazione
 
 Queste istruzioni riguardano i nuovi DMG. Per le beta precedenti in formato ZIP usa il file LEGGIMI incluso nel download.
@@ -16,7 +22,7 @@ Queste istruzioni riguardano i nuovi DMG. Per le beta precedenti in formato ZIP 
 2. Apri l’app da Applicazioni. Segui la breve configurazione iniziale.
 3. In Impostazioni trovi Avvia al login e Aggiornamenti automatici, attivi per impostazione predefinita. Il pulsante ⓘ apre le informazioni sull’app e il comando per disinstallarla.
 
-I cinque DMG della versione 1.4.1-beta.1 sono firmati con Developer ID e autenticati da Apple. Le copie compilate in locale senza Developer ID possono essere bloccate da Gatekeeper. [Informazioni Apple](https://support.apple.com/it-it/102445).
+I cinque DMG della versione 1.4.2-beta.1 sono firmati con Developer ID e autenticati da Apple. Le copie compilate in locale senza Developer ID possono essere bloccate da Gatekeeper. [Informazioni Apple](https://support.apple.com/it-it/102445).
 
 **StatBar** mostra le app che usano più CPU e RAM. In Sistema scegli CPU o RAM e passa da Grafico ad App. Le letture disponibili dipendono dal modello. Il controllo manuale è sperimentale, integrato e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola. Richiede autorizzazione amministratore al momento dell’uso. Testato in simulazione. Consigliamo Automatico.
 

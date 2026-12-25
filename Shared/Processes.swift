@@ -8,7 +8,9 @@ struct AppIdentity: Codable, Hashable {
     var path = [CChar](repeating: 0, count: 4096)
     let size = Int32(path.count)
     guard proc_pidpath(pid, &path, UInt32(size)) > 0 else {
-      return Self(name: fallback.isEmpty ? "Processo di sistema" : fallback, bundle: nil)
+      return Self(
+        name: fallback.isEmpty ? NSLocalizedString("Processo di sistema", comment: "") : fallback,
+        bundle: nil)
     }
     let file = String(cString: path)
     // The outermost bundle owns nested helper applications.

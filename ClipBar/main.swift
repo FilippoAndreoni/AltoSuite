@@ -15,8 +15,8 @@ struct Panel: View {
   var filtered: [Clip] {
     h.clips.filter {
       (!favorites || $0.star)
-        && (query.isEmpty || $0.title.localizedCaseInsensitiveContains(query)
-          || $0.kind.localizedCaseInsensitiveContains(query))
+        && (query.isEmpty || $0.displayTitle.localizedCaseInsensitiveContains(query)
+          || $0.displayKind.localizedCaseInsensitiveContains(query))
     }
   }
   func use(_ c: Clip, plain: Bool = false) {
@@ -42,10 +42,10 @@ struct Panel: View {
           }.frame(width: 30, height: 30).background(
             brand.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
           VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: String(c.title.prefix(160))).lineLimit(1).fontWeight(.medium)
+            Text(verbatim: String(c.displayTitle.prefix(160))).lineLimit(1).fontWeight(.medium)
             if !state.compact {
               HStack {
-                Text(c.kind)
+                Text(c.displayKind)
                 Text("·")
                 TimelineView(.periodic(from: c.date, by: 60)) { context in
                   Text(clipAge(c.date, now: context.date))
@@ -54,7 +54,7 @@ struct Panel: View {
             }
           }.frame(maxWidth: .infinity, alignment: .leading)
         }.contentShape(Rectangle())
-      }.help("Copia · ⌥ clic per il solo testo")
+      }.help(NSLocalizedString("Copia · ⌥ clic per il solo testo", comment: ""))
       Button {
         if let i = h.clips.firstIndex(where: { $0.id == c.id }) {
           h.clips[i].star.toggle()
@@ -64,44 +64,48 @@ struct Panel: View {
       } label: {
         Image(systemName: c.star ? "star.fill" : "star").foregroundStyle(
           c.star ? brand : Color.secondary)
-      }.help("Preferiti")
+      }.help(NSLocalizedString("Preferiti", comment: ""))
       Button {
         h.clips.removeAll { $0.id == c.id }
         h.save()
       } label: {
         Image(systemName: "xmark").font(.caption).foregroundStyle(.secondary)
-      }.help("Elimina")
+      }.help(NSLocalizedString("Elimina", comment: ""))
     }.buttonStyle(.plain).padding(.horizontal, 10).frame(height: state.compact ? 40 : 56)
       .background(.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 12))
       .contextMenu {
-        Button("Copia") { use(c) }
+        Button(NSLocalizedString("Copia", comment: "")) { use(c) }
         if c.files.isEmpty && c.image == nil {
-          Button("Copia senza formattazione") { use(c, plain: true) }
+          Button(NSLocalizedString("Copia senza formattazione", comment: "")) {
+            use(c, plain: true)
+          }
         }
       }
   }
   var settings: some View {
     VStack(alignment: .leading, spacing: 12) {
       Toggle(
-        "Modalità privata · sospendi raccolta",
+        NSLocalizedString("Modalità privata · sospendi raccolta", comment: ""),
         isOn: Binding(get: { h.paused }, set: { _ in h.toggle() }))
-      Picker("Conserva per", selection: $h.days) {
-        Text("24 ore").tag(1)
-        Text("7 giorni").tag(7)
-        Text("30 giorni").tag(30)
+      Picker(NSLocalizedString("Conserva per", comment: ""), selection: $h.days) {
+        Text(NSLocalizedString("24 ore", comment: "")).tag(1)
+        Text(NSLocalizedString("7 giorni", comment: "")).tag(7)
+        Text(NSLocalizedString("30 giorni", comment: "")).tag(30)
       }.pickerStyle(.segmented)
       Text(
-        "Fino a 100 elementi e 32 MB in locale. I preferiti non scadono. I file restano nella posizione originale."
+        NSLocalizedString(
+          "Fino a 100 elementi e 32 MB in locale. I preferiti non scadono. I file restano nella posizione originale.",
+          comment: "")
       ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       Divider()
       MenuStylePicker()
-      Toggle("Scorciatoia globale  ⇧⌘V", isOn: $shortcut)
+      Toggle(NSLocalizedString("Scorciatoia globale  ⇧⌘V", comment: ""), isOn: $shortcut)
       AppPreferences()
       Divider()
       HStack {
-        Text("App escluse").fontWeight(.semibold)
+        Text(NSLocalizedString("App escluse", comment: "")).fontWeight(.semibold)
         Spacer()
-        Menu("Aggiungi") {
+        Menu(NSLocalizedString("Aggiungi", comment: "")) {
           ForEach(
             NSWorkspace.shared.runningApplications.filter {
               $0.activationPolicy == .regular && $0.bundleIdentifier != nil && !$0.isTerminated
@@ -116,7 +120,9 @@ struct Panel: View {
         }.fixedSize()
       }
       Text(
-        "Esclude le copie quando l’app è in primo piano e ignora gli appunti marcati come riservati. Altri dati sensibili possono essere salvati."
+        NSLocalizedString(
+          "Esclude le copie quando l’app è in primo piano e ignora gli appunti marcati come riservati. Altri dati sensibili possono essere salvati.",
+          comment: "")
       ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       if !h.blocked.isEmpty {
         ScrollView {
@@ -124,38 +130,46 @@ struct Panel: View {
             HStack {
               Text(id).lineLimit(1)
               Spacer()
-              Button("Rimuovi") { h.blocked.removeAll { $0 == id } }
+              Button(NSLocalizedString("Rimuovi", comment: "")) { h.blocked.removeAll { $0 == id } }
             }
           }
         }.frame(height: 54)
       }
       Divider()
-      Button("Elimina cronologia e preferiti", role: .destructive) { confirm = true }.disabled(
+      Button(NSLocalizedString("Elimina cronologia e preferiti", comment: ""), role: .destructive) {
+        confirm = true
+      }.disabled(
         h.clips.isEmpty
       )
-      .alert("Eliminare anche i preferiti?", isPresented: $confirm) {
-        Button("Annulla", role: .cancel) {}
-        Button("Elimina tutto", role: .destructive) {
+      .alert(NSLocalizedString("Eliminare anche i preferiti?", comment: ""), isPresented: $confirm)
+      {
+        Button(NSLocalizedString("Annulla", comment: ""), role: .cancel) {}
+        Button(NSLocalizedString("Elimina tutto", comment: ""), role: .destructive) {
           h.clips = []
           h.save()
           h.message = ""
         }
       }
-      Toggle("Apri Deposito trascinando sull’icona", isOn: $openOnDrag)
+      Toggle(
+        NSLocalizedString("Apri Deposito trascinando sull’icona", comment: ""), isOn: $openOnDrag)
     }.toggleStyle(.switch).controlSize(.small)
   }
   var list: some View {
     VStack(spacing: 10) {
       HStack {
         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-        TextField("Cerca negli appunti", text: $query).textFieldStyle(.plain).focused($focused)
+        TextField(NSLocalizedString("Cerca negli appunti", comment: ""), text: $query)
+          .textFieldStyle(.plain).focused($focused)
           .onSubmit { if let c = filtered.first { use(c) } }
         Button {
           favorites.toggle()
         } label: {
           Image(systemName: favorites ? "star.fill" : "star").foregroundStyle(
             favorites ? brand : Color.secondary)
-        }.buttonStyle(.plain).help(favorites ? "Tutti gli appunti" : "Solo preferiti")
+        }.buttonStyle(.plain).help(
+          favorites
+            ? NSLocalizedString("Tutti gli appunti", comment: "")
+            : NSLocalizedString("Solo preferiti", comment: ""))
         if !query.isEmpty {
           Button {
             query = ""
@@ -167,9 +181,10 @@ struct Panel: View {
       if h.paused {
         HStack {
           Image(systemName: "pause.circle.fill").foregroundStyle(.orange)
-          Text("Raccolta in pausa")
+          Text(NSLocalizedString("Raccolta in pausa", comment: ""))
           Spacer()
-          Button("Attiva") { h.toggle() }.buttonStyle(.borderedProminent)
+          Button(NSLocalizedString("Attiva", comment: "")) { h.toggle() }.buttonStyle(
+            .borderedProminent)
         }
       }
       if filtered.isEmpty {
@@ -179,16 +194,26 @@ struct Panel: View {
               brand)
             Text(
               !query.isEmpty
-                ? "Nessun risultato"
+                ? NSLocalizedString("Nessun risultato", comment: "")
                 : favorites
-                  ? "Nessun preferito"
-                  : h.paused ? "La tua cronologia locale" : "Copia qualcosa per iniziare"
+                  ? NSLocalizedString("Nessun preferito", comment: "")
+                  : h.paused
+                    ? NSLocalizedString("La tua cronologia locale", comment: "")
+                    : NSLocalizedString("Copia qualcosa per iniziare", comment: "")
             ).font(.headline)
             if query.isEmpty && !favorites {
               Text(
                 h.paused
-                  ? "Con Attiva salvi le nuove copie sul Mac per \(h.days == 1 ? "24 ore":"\(h.days) giorni"). I preferiti restano. Metti in pausa prima di copiare dati sensibili."
-                  : "Anche da iPhone con Handoff. Se la copia non compare, usa il pulsante Appunti in alto."
+                  ? String(
+                    format: NSLocalizedString(
+                      "Con Attiva salvi le nuove copie sul Mac per %@. I preferiti restano. Metti in pausa prima di copiare dati sensibili.",
+                      comment: ""),
+                    h.days == 1
+                      ? NSLocalizedString("24 ore", comment: "")
+                      : String(format: NSLocalizedString("%@ giorni", comment: ""), String(h.days)))
+                  : NSLocalizedString(
+                    "Anche da iPhone con Handoff. Se la copia non compare, usa il pulsante Appunti in alto.",
+                    comment: "")
               ).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -223,14 +248,20 @@ struct Panel: View {
         HStack {
           Text(
             m.tab == 1
-              ? m.label + " · Temporaneo"
+              ? m.label + NSLocalizedString(" · Temporaneo", comment: "")
               : h.message.isEmpty
-                ? (h.paused ? "Privata" : "\(h.clips.count) / 100  ·  Clic per copiare") : h.message
+                ? (h.paused
+                  ? NSLocalizedString("Privata", comment: "")
+                  : String(
+                    format: NSLocalizedString("%@ / 100  ·  Clic per copiare", comment: ""),
+                    "\(h.clips.count)")) : h.message
           ).foregroundStyle(.secondary).lineLimit(2)
           Spacer()
-          if m.tab != 1 && !h.paused { Button("Pausa") { h.toggle() } }
+          if m.tab != 1 && !h.paused {
+            Button(NSLocalizedString("Pausa", comment: "")) { h.toggle() }
+          }
           SuiteButton()
-          Button("Esci") { NSApp.terminate(nil) }
+          Button(NSLocalizedString("Esci", comment: "")) { NSApp.terminate(nil) }
         }.buttonStyle(.plain).font(.caption.weight(.medium))
       }
     }.onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
@@ -271,7 +302,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
           EventHotKeyID(signature: 0x434c_4950, id: 1), GetApplicationEventTarget(), 0, &key)
           != noErr
       {
-        h.message = "⇧⌘V già in uso"
+        h.message = NSLocalizedString("⇧⌘V già in uso", comment: "")
       }
     }
     drawMenu()
@@ -348,12 +379,14 @@ app.run()
 func clipAge(_ date: Date, now: Date) -> String {
   let minutes = max(0, Int(now.timeIntervalSince(date) / 60))
   switch minutes {
-  case 0: return "ora"
-  case 1: return "un minuto fa"
-  case 2..<60: return "\(minutes) minuti fa"
-  case 60..<120: return "un’ora fa"
-  case 120..<1440: return "\(minutes / 60) ore fa"
-  case 1440..<2880: return "un giorno fa"
-  default: return "\(minutes / 1440) giorni fa"
+  case 0: return NSLocalizedString("ora", comment: "")
+  case 1: return NSLocalizedString("un minuto fa", comment: "")
+  case 2..<60: return String(format: NSLocalizedString("%@ minuti fa", comment: ""), "\(minutes)")
+  case 60..<120: return NSLocalizedString("un’ora fa", comment: "")
+  case 120..<1440:
+    return String(format: NSLocalizedString("%@ ore fa", comment: ""), "\(minutes / 60)")
+  case 1440..<2880: return NSLocalizedString("un giorno fa", comment: "")
+  default:
+    return String(format: NSLocalizedString("%@ giorni fa", comment: ""), "\(minutes / 1440)")
   }
 }

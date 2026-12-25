@@ -2,7 +2,10 @@ import AppKit
 import ServiceManagement
 import SwiftUI
 
-let labels = ["CPU", "RAM", "Ventola", "CPU °C", "Carica", "Potenza"]
+let labels = [
+  "CPU", "RAM", NSLocalizedString("Ventola", comment: ""), "CPU °C",
+  NSLocalizedString("Carica", comment: ""), NSLocalizedString("Potenza", comment: ""),
+]
 let symbols = [
   "cpu", "memorychip", "fanblades", "thermometer.medium", "battery.75percent", "bolt.fill",
 ]
@@ -11,7 +14,8 @@ let totalRAM = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
 let defaults = UserDefaults.standard
 func number(_ d: Double, _ decimals: Int = 0) -> String {
   guard d.isFinite else { return "—" }
-  return String(format: "%.*f", decimals, d).replacingOccurrences(of: ".", with: ",")
+  return String(format: "%.*f", decimals, d).replacingOccurrences(
+    of: ".", with: Locale.current.decimalSeparator ?? ".")
 }
 func degrees(_ t: Double) -> String { t.isFinite ? number(t, 1) + " °C" : "—" }
 struct Reading {
@@ -26,8 +30,18 @@ struct Reading {
     let v = values[i]
     return v.isFinite ? number(v) + ["%", "%", "", "°"][i] : "—"
   }
-  var pressureText: String { [1: "Normale", 2: "Elevata", 4: "Critica"][Int(pressure)] ?? "—" }
-  var fanText: String { rpm.isFinite ? (rpm < 1 ? "Ferma" : "In rotazione") : "Non disponibile" }
+  var pressureText: String {
+    [
+      1: NSLocalizedString("Normale", comment: ""), 2: NSLocalizedString("Elevata", comment: ""),
+      4: NSLocalizedString("Critica", comment: ""),
+    ][Int(pressure)] ?? "—"
+  }
+  var fanText: String {
+    rpm.isFinite
+      ? (rpm < 1
+        ? NSLocalizedString("Ferma", comment: "") : NSLocalizedString("In rotazione", comment: ""))
+      : NSLocalizedString("Non disponibile", comment: "")
+  }
 }
 final class Sampler {
   var port: io_connect_t = 0
@@ -129,13 +143,13 @@ let modelID = machineString("hw.model")
     : (["i3", "i5", "i7", "i9"].first(where: { chipName.contains($0 + "-") }).map {
       "Intel Core " + $0
     } ?? "Intel")
-  let memoryTitle = "Memoria"
-  let sensorTitle = "Sensori SMC"
-  let hotTitle = "Picco sensori"
+  let memoryTitle = NSLocalizedString("Memoria", comment: "")
+  let sensorTitle = NSLocalizedString("Sensori SMC", comment: "")
+  let hotTitle = NSLocalizedString("Picco sensori", comment: "")
 #else
   let processorTitle = chipName.isEmpty ? "Apple Silicon" : chipName
   let processorBadge = processorTitle.replacingOccurrences(of: "Apple ", with: "")
-  let memoryTitle = "Memoria unificata"
-  let sensorTitle = "Media dei sensori"
-  let hotTitle = "Core più caldo"
+  let memoryTitle = NSLocalizedString("Memoria unificata", comment: "")
+  let sensorTitle = NSLocalizedString("Media dei sensori", comment: "")
+  let hotTitle = NSLocalizedString("Core più caldo", comment: "")
 #endif

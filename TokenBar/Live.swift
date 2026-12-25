@@ -28,8 +28,8 @@ struct History {
   }
   func save() { try? JSONEncoder().encode(series).write(to: file, options: .atomic) }
   func trend(_ i: Int, _ q: Quota) -> String {
-    if q.used >= 100 { return "Limite raggiunto" }
-    if q.stale { return "Stima sospesa · dati vecchi" }
+    if q.used >= 100 { return NSLocalizedString("Limite raggiunto", comment: "") }
+    if q.stale { return NSLocalizedString("Stima sospesa · dati vecchi", comment: "") }
     let period: Double = q.minutes > 1440 ? 86400 : 3600
     let points = series[i].filter {
       $0.minutes == q.minutes && abs($0.reset.timeIntervalSince(q.reset)) < 60
@@ -37,15 +37,18 @@ struct History {
     }
     guard let first = points.first, points.count >= 3, q.seen.timeIntervalSince(first.seen) >= 600,
       q.used >= first.used
-    else { return "Stima dopo almeno 10 min di rilevazioni" }
+    else { return NSLocalizedString("Stima dopo almeno 10 min di rilevazioni", comment: "") }
     let rate = (q.used - first.used) * 3600 / q.seen.timeIntervalSince(first.seen)
-    if rate == 0 { return "Consumo stabile nel periodo osservato" }
+    if rate == 0 { return NSLocalizedString("Consumo stabile nel periodo osservato", comment: "") }
     let end = q.seen.addingTimeInterval((100 - q.used) / rate * 3600)
-    let speed = String(format: "%.2f", rate).replacingOccurrences(of: ".", with: ",")
-    return speed + " punti %/h · "
+    let speed = String(format: "%.2f", rate).replacingOccurrences(
+      of: ".", with: Locale.current.decimalSeparator ?? ".")
+    return speed + NSLocalizedString(" punti %/h · ", comment: "")
       + (end >= q.reset
-        ? "Entro la quota al rinnovo"
-        : end <= Date() ? "Verifica la quota" : "Fine stimata " + clock(end))
+        ? NSLocalizedString("Entro la quota al rinnovo", comment: "")
+        : end <= Date()
+          ? NSLocalizedString("Verifica la quota", comment: "")
+          : NSLocalizedString("Fine stimata ", comment: "") + clock(end))
   }
 }
 func thresholds(_ previous: Int, _ value: Double) -> Int? {
@@ -59,8 +62,13 @@ func notify(_ i: Int, _ q: Quota) {
     d.double(forKey: key + "reset") == q.reset.timeIntervalSince1970 ? d.integer(forKey: key) : 0
   guard let level = thresholds(old, q.used) else { return }
   let content = UNMutableNotificationContent()
-  content.title = (i == 0 ? "Codex" : "Claude") + " · " + q.percent + " utilizzato"
-  content.body = "Soglia del \(level)% · \(q.label) · rinnovo " + clock(q.reset)
+  content.title =
+    (i == 0 ? "Codex" : "Claude") + " · " + q.percent
+    + NSLocalizedString(" utilizzato", comment: "")
+  content.body =
+    String(
+      format: NSLocalizedString("Soglia del %@%% · %@ · rinnovo ", comment: ""), "\(level)",
+      "\(q.label)") + clock(q.reset)
   let req = UNNotificationRequest(identifier: key + "-\(level)", content: content, trigger: nil)
   d.set(q.reset.timeIntervalSince1970, forKey: key + "reset")
   d.set(level, forKey: key)
@@ -112,19 +120,23 @@ func loginState(_ path: String, _ i: Int) -> String {
   p.standardInput = FileHandle.nullDevice
   let result = Pipe()
   p.standardOutput = i == 0 ? FileHandle.nullDevice : result
-  do { try p.run() } catch { return "Avvio non riuscito" }
+  do { try p.run() } catch { return NSLocalizedString("Avvio non riuscito", comment: "") }
   let deadline = Date().addingTimeInterval(8)
   while p.isRunning && Date() < deadline { Thread.sleep(forTimeInterval: 0.1) }
   if p.isRunning {
     p.terminate()
-    return "Verifica scaduta"
+    return NSLocalizedString("Verifica scaduta", comment: "")
   }
-  guard p.terminationStatus == 0 else { return "Accesso non confermato" }
+  guard p.terminationStatus == 0 else {
+    return NSLocalizedString("Accesso non confermato", comment: "")
+  }
   if i == 1 {
     let info = json(result.fileHandleForReading.readDataToEndOfFile())
-    guard info["loggedIn"] as? Bool == true else { return "Accesso non confermato" }
+    guard info["loggedIn"] as? Bool == true else {
+      return NSLocalizedString("Accesso non confermato", comment: "")
+    }
   }
-  return "Accesso verificato"
+  return NSLocalizedString("Accesso verificato", comment: "")
 }
 func makeProcess(_ path: String, _ args: [String], _ dir: URL) -> Process {
   let p = Process()

@@ -18,12 +18,12 @@ struct MenuStylePicker: View {
   @AppStorage("style") var style = 0
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Picker("Aspetto nella barra", selection: $style) {
-        Text("Estesa").tag(1)
-        Text("Media").tag(0)
-        Text("Solo icona").tag(2)
+      Picker(NSLocalizedString("Aspetto nella barra", comment: ""), selection: $style) {
+        Text(NSLocalizedString("Estesa", comment: "")).tag(1)
+        Text(NSLocalizedString("Media", comment: "")).tag(0)
+        Text(NSLocalizedString("Solo icona", comment: "")).tag(2)
       }.pickerStyle(.segmented).labelsHidden()
-      Text("Tieni premuto ⌘ e trascina l’icona per spostarla.")
+      Text(NSLocalizedString("Tieni premuto ⌘ e trascina l’icona per spostarla.", comment: ""))
         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }.onChange(of: style) { _, _ in
       NotificationCenter.default.post(name: .menuStyleChanged, object: nil)
@@ -113,24 +113,43 @@ struct MenuFace {
     return Self(symbol: "chart.bar.fill", full: labels.joined(separator: "   "), short: labels)
   }
   static func net(_ down: String, _ up: String, online: Bool = true) -> Self {
-    let rows = online ? ["↓ " + down, "↑ " + up] : ["Offline"]
+    let rows = online ? ["↓ " + down, "↑ " + up] : [NSLocalizedString("Offline", comment: "")]
     return Self(
       symbol: online ? "arrow.up.arrow.down" : "wifi.slash", full: rows.joined(separator: "   "),
       short: rows)
   }
   static func clip(_ count: Int, _ files: Int, paused: Bool) -> Self {
-    let status = paused ? "In pausa" : String(count) + (count == 1 ? " appunto" : " appunti")
+    let status =
+      paused
+      ? NSLocalizedString("In pausa", comment: "")
+      : String(count)
+        + (count == 1
+          ? NSLocalizedString(" appunto", comment: "") : NSLocalizedString(" appunti", comment: ""))
     return Self(
       symbol: paused ? "clipboard" : "doc.on.clipboard",
-      full: status + " · " + String(files) + " file", short: [paused ? "Pausa" : String(count)])
+      full: status + " · " + String(files)
+        + (files == 1
+          ? NSLocalizedString(" file singolo", comment: "")
+          : NSLocalizedString(" file", comment: "")),
+      short: [paused ? NSLocalizedString("Pausa", comment: "") : String(count)])
   }
   static func tool(_ files: Int, selection: Int, busy: Bool) -> Self {
     let suffix =
       selection > 0
-      ? " · " + String(selection) + (selection == 1 ? " selezionato" : " selezionati") : ""
+      ? " · " + String(selection)
+        + (selection == 1
+          ? NSLocalizedString(" selezionato", comment: "")
+          : NSLocalizedString(" selezionati", comment: "")) : ""
     return Self(
       symbol: "wrench.and.screwdriver.fill",
-      full: busy ? "Esporto…" : files == 0 ? "Pronta" : String(files) + " file" + suffix,
+      full: busy
+        ? NSLocalizedString("Esporto…", comment: "")
+        : files == 0
+          ? NSLocalizedString("Pronta", comment: "")
+          : String(files)
+            + (files == 1
+              ? NSLocalizedString(" file singolo", comment: "")
+              : NSLocalizedString(" file", comment: "")) + suffix,
       short: [busy ? "…" : String(files)])
   }
   func image(_ style: MenuStyle) -> NSImage {

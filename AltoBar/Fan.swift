@@ -14,7 +14,13 @@ extension Reading {
       && gpu.isFinite && gpu > 0 && gpu < 85
       && load != .critical && load != .serious && abs(time.timeIntervalSinceNow) < 9
   }
-  var fanMode: String { mode == 1 ? "Manuale" : mode == 0 ? "Automatica" : "Non disponibile" }
+  var fanMode: String {
+    mode == 1
+      ? NSLocalizedString("Manuale", comment: "")
+      : mode == 0
+        ? NSLocalizedString("Automatica", comment: "")
+        : NSLocalizedString("Non disponibile", comment: "")
+  }
 }
 
 enum FanCommand {
@@ -49,10 +55,11 @@ enum FanCommand {
       """
       on run argv
         with timeout of 720 seconds
-          do shell script (item 1 of argv) with prompt "StatBar — Autorizza il controllo temporaneo della ventola." with administrator privileges
+          do shell script (item 1 of argv) with prompt (item 2 of argv) with administrator privileges
         end timeout
       end run
       """, script,
+      NSLocalizedString("StatBar — Autorizza il controllo temporaneo della ventola.", comment: ""),
     ]
     p.standardOutput = pipe
     p.standardError = pipe
@@ -96,7 +103,7 @@ final class FanSession: ObservableObject {
     }
     guard r.healthy else {
       stop()
-      message = "Controlla temperature e sensori."
+      message = NSLocalizedString("Controlla temperature e sensori.", comment: "")
       return
     }
     if let file = pulse, confirmed {
@@ -111,7 +118,7 @@ final class FanSession: ObservableObject {
         try Data(count: next).write(to: file, options: .atomic)
         goal = next
         lastChange = Date()
-        message = "Regolazione in corso…"
+        message = NSLocalizedString("Regolazione in corso…", comment: "")
       } catch { stop() }
     } else if !busy {
       apply(r)
@@ -128,7 +135,7 @@ final class FanSession: ObservableObject {
   private var unconfirmed: Date?
   private var automaticCheck: Date?
   var available: Bool { FileManager.default.isExecutableFile(atPath: FanCommand.tool) }
-  func stop(_ text: String = "Ripristino automatico…") {
+  func stop(_ text: String = NSLocalizedString("Ripristino automatico…", comment: "")) {
     guard let file = pulse else { return }
     pulse = nil
     manual = false
@@ -143,23 +150,24 @@ final class FanSession: ObservableObject {
     }
     guard modelID == "MacBookPro17,1" else { return }
     guard available else {
-      message = "Componente StatFan non disponibile."
+      message = NSLocalizedString("Componente StatFan non disponibile.", comment: "")
       return
     }
     let token = UUID()
     let target = automatic ? 0 : Int(speed.rounded())
     if !automatic {
       guard r.rpm != 0 || r.target == 0 else {
-        message = "Ventola in transizione. Riprova tra qualche secondo."
+        message = NSLocalizedString(
+          "Ventola in transizione. Riprova tra qualche secondo.", comment: "")
         return
       }
       guard r.mode == 0, r.healthy, r.bounds?.contains(Double(target)) == true else {
-        message = "Controlla sensori, modalità e temperatura."
+        message = NSLocalizedString("Controlla sensori, modalità e temperatura.", comment: "")
         return
       }
       let file = URL(fileURLWithPath: "/private/tmp/altobar-" + token.uuidString)
       do { try Data(count: target).write(to: file, options: .withoutOverwriting) } catch {
-        message = "Sessione non disponibile."
+        message = NSLocalizedString("Sessione non disponibile.", comment: "")
         return
       }
       pulse = file
@@ -172,7 +180,7 @@ final class FanSession: ObservableObject {
     automaticCheck = nil
     busy = true
     remaining = 0
-    message = "Autorizza nella finestra di macOS…"
+    message = NSLocalizedString("Autorizza nella finestra di macOS…", comment: "")
     let command = FanCommand.script(speed: target, token: token)
     DispatchQueue.global(qos: .userInitiated).async {
       let result = FanCommand.run(command)
@@ -185,22 +193,29 @@ final class FanSession: ObservableObject {
         self.started = nil
         self.automaticCheck = Date()
         if result == "RESTORE_FAILED" {
-          self.message = "Ripristino non confermato. Seleziona Automatico."
+          self.message = NSLocalizedString(
+            "Ripristino non confermato. Seleziona Automatico.", comment: "")
           return
         }
         if result == "CANCEL" {
-          self.message = "Autorizzazione annullata."
+          self.message = NSLocalizedString("Autorizzazione annullata.", comment: "")
           return
         }
         switch result {
-        case "STATFAN_STOPPED": self.message = "Ventola ferma. Regolazione interrotta."
-        case "STATFAN_MODE": self.message = "Il Mac ha rifiutato la modalità manuale."
-        case "STATFAN_TARGET": self.message = "Il Mac non ha confermato i giri richiesti."
+        case "STATFAN_STOPPED":
+          self.message = NSLocalizedString("Ventola ferma. Regolazione interrotta.", comment: "")
+        case "STATFAN_MODE":
+          self.message = NSLocalizedString("Il Mac ha rifiutato la modalità manuale.", comment: "")
+        case "STATFAN_TARGET":
+          self.message = NSLocalizedString(
+            "Il Mac non ha confermato i giri richiesti.", comment: "")
         case "STATFAN_SENSOR":
-          self.message = "Regolazione interrotta. Controlla sensori e temperatura."
+          self.message = NSLocalizedString(
+            "Regolazione interrotta. Controlla sensori e temperatura.", comment: "")
         case "ERROR" where !self.cancelled:
-          self.message = "Regolazione non riuscita. Controlla la modalità."
-        default: self.message = "Verifica modalità automatica…"
+          self.message = NSLocalizedString(
+            "Regolazione non riuscita. Controlla la modalità.", comment: "")
+        default: self.message = NSLocalizedString("Verifica modalità automatica…", comment: "")
         }
       }
     }
@@ -208,18 +223,18 @@ final class FanSession: ObservableObject {
   func check(_ r: Reading) {
     if let t = automaticCheck, r.time > t {
       if r.mode == 0 {
-        if message == "Verifica modalità automatica…" {
-          message = "Gestione automatica confermata."
+        if message == NSLocalizedString("Verifica modalità automatica…", comment: "") {
+          message = NSLocalizedString("Gestione automatica confermata.", comment: "")
         }
         automaticCheck = nil
       } else if Date().timeIntervalSince(t) > 3 {
-        message = "Auto non confermato. Seleziona Automatico."
+        message = NSLocalizedString("Auto non confermato. Seleziona Automatico.", comment: "")
         automaticCheck = nil
       }
     }
     guard let file = pulse else { return }
     guard r.healthy else {
-      stop("Ritorno in automatico per sicurezza…")
+      stop(NSLocalizedString("Ritorno in automatico per sicurezza…", comment: ""))
       return
     }
     if r.mode == 1 && r.rpm > 0 && abs(r.target - Double(goal)) < 3 {
@@ -235,7 +250,9 @@ final class FanSession: ObservableObject {
         stop()
         return
       }
-      message = String(format: "Manuale · %d rpm · %02d:%02d", goal, remaining / 60, remaining % 60)
+      message = String(
+        format: NSLocalizedString("Manuale · %d rpm · %02d:%02d", comment: ""), goal,
+        remaining / 60, remaining % 60)
     } else if confirmed {
       if r.mode != 1 || Date().timeIntervalSince(lastChange) > 7 {
         stop()
@@ -276,8 +293,9 @@ struct RPMTrack: View {
             fan.release(r)
           })
     }.frame(height: 28)
-      .accessibilityElement().accessibilityLabel("Velocità ventola").accessibilityValue(
-        number(fan.speed) + " giri al minuto"
+      .accessibilityElement().accessibilityLabel(NSLocalizedString("Velocità ventola", comment: ""))
+      .accessibilityValue(
+        number(fan.speed) + NSLocalizedString(" giri al minuto", comment: "")
       )
       .accessibilityAdjustableAction { direction in
         fan.speed =
@@ -295,7 +313,9 @@ struct FanControls: View {
     if modelID == "MacBookPro17,1" && r.bounds != nil {
       ManualFanControls(fan: fan, r: r)
     } else {
-      Text("Solo monitoraggio · regolazione gestita da macOS").font(.caption).foregroundStyle(
+      Text(NSLocalizedString("Solo monitoraggio · regolazione gestita da macOS", comment: "")).font(
+        .caption
+      ).foregroundStyle(
         .secondary)
     }
   }
@@ -308,14 +328,16 @@ struct ManualFanControls: View {
     let range = r.bounds ?? 1...2
     VStack(alignment: .leading, spacing: 9) {
       Picker(
-        "Modalità", selection: Binding(get: { fan.manual || external }, set: { fan.select($0, r) })
+        NSLocalizedString("Modalità", comment: ""),
+        selection: Binding(get: { fan.manual || external }, set: { fan.select($0, r) })
       ) {
-        Text("Automatico").tag(false)
-        Text("Manuale").tag(true).disabled(!fan.available || r.bounds == nil)
+        Text(NSLocalizedString("Automatico", comment: "")).tag(false)
+        Text(NSLocalizedString("Manuale", comment: "")).tag(true).disabled(
+          !fan.available || r.bounds == nil)
       }.pickerStyle(.segmented).labelsHidden()
       if fan.manual {
         HStack {
-          Text("Velocità").foregroundStyle(.secondary)
+          Text(NSLocalizedString("Velocità", comment: "")).foregroundStyle(.secondary)
           Spacer()
           Text(number(fan.speed) + " rpm").foregroundStyle(hues[2]).bold()
         }
@@ -328,17 +350,20 @@ struct ManualFanControls: View {
       }
       Text(
         !fan.available
-          ? "Reinstalla StatBar per ripristinare StatFan."
+          ? NSLocalizedString("Reinstalla StatBar per ripristinare StatFan.", comment: "")
           : external
-            ? "Controllo esterno · scegli Automatico per ripristinare macOS."
+            ? NSLocalizedString(
+              "Controllo esterno · scegli Automatico per ripristinare macOS.", comment: "")
             : fan.manual && !r.healthy
-              ? "Regolazione sospesa · controlla temperature e sensori."
+              ? NSLocalizedString(
+                "Regolazione sospesa · controlla temperature e sensori.", comment: "")
               : !fan.message.isEmpty
                 ? fan.message
                 : fan.manual
-                  ? "Sperimentale · 0 = auto · Minimo " + number(range.lowerBound)
-                    + " rpm · Durata 10 min"
-                  : "Gestita da macOS"
+                  ? NSLocalizedString("Sperimentale · 0 = auto · Minimo ", comment: "")
+                    + number(range.lowerBound)
+                    + NSLocalizedString(" rpm · Durata 10 min", comment: "")
+                  : NSLocalizedString("Gestita da macOS", comment: "")
       )
       .font(.caption).foregroundStyle(.secondary).lineLimit(2).fixedSize(
         horizontal: false, vertical: true)

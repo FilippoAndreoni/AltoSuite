@@ -73,7 +73,7 @@ struct Chrome<Body: View>: View {
             Image(systemName: "arrow.up.and.down.and.arrow.left.and.right").foregroundStyle(
               .secondary
             ).allowsHitTesting(false)
-          ).help("Trascina per spostare")
+          ).help(NSLocalizedString("Trascina per spostare", comment: ""))
         } else {
           Spacer()
         }
@@ -87,19 +87,30 @@ struct Chrome<Body: View>: View {
             }
           }.frame(width: 19, height: 22)
         }.buttonStyle(.plain).disabled(busy).help(
-          title == "ToolBar" || title == "DropBar" ? "Aggiungi file" : "Aggiorna"
+          title == "ToolBar" || title == "DropBar"
+            ? NSLocalizedString("Aggiungi file", comment: "")
+            : NSLocalizedString("Aggiorna", comment: "")
         )
-        .accessibilityLabel(title == "ToolBar" || title == "DropBar" ? "Aggiungi file" : "Aggiorna")
+        .accessibilityLabel(
+          title == "ToolBar" || title == "DropBar"
+            ? NSLocalizedString("Aggiungi file", comment: "")
+            : NSLocalizedString("Aggiorna", comment: ""))
         control(
           state.unlocked ? "lock.open" : "lock",
-          state.unlocked ? "Riancora" : "Sblocca lo spostamento", "lock")
+          state.unlocked
+            ? NSLocalizedString("Riancora", comment: "")
+            : NSLocalizedString("Sblocca lo spostamento", comment: ""), "lock")
         control(
           state.pinned ? "pin.fill" : "pin",
-          state.pinned ? "Chiudi al clic esterno" : "Tieni in primo piano", "pin")
+          state.pinned
+            ? NSLocalizedString("Chiudi al clic esterno", comment: "")
+            : NSLocalizedString("Tieni in primo piano", comment: ""), "pin")
         control(
           state.compact ? "rectangle.expand.vertical" : "rectangle.compress.vertical",
-          state.compact ? "Espandi" : "Riduci", "compact")
-        control("xmark", "Nascondi", "hide")
+          state.compact
+            ? NSLocalizedString("Espandi", comment: "") : NSLocalizedString("Riduci", comment: ""),
+          "compact")
+        control("xmark", NSLocalizedString("Nascondi", comment: ""), "hide")
       }
       content()
     }.padding(16).frame(width: 385).monospacedDigit().tint(brand)
@@ -260,16 +271,25 @@ final class PanelHost: NSObject {
 
 #if POWERBAR
   let symbol = "bolt.fill"
-  let tabs = ["Energia", "Batteria", "Impostazioni"]
+  let tabs = [
+    NSLocalizedString("Energia", comment: ""), NSLocalizedString("Batteria", comment: ""),
+    NSLocalizedString("Impostazioni", comment: ""),
+  ]
   let selectionFill = Color(red: 0.06, green: 0.39, blue: 0.87)
   let darkInk = NSColor(red: 0.36, green: 0.70, blue: 1, alpha: 1)
 #else
   #if TOOLBAR
     let symbol = "wrench.and.screwdriver.fill"
-    let tabs = ["File", "Utilità", "Impostazioni"]
+    let tabs = [
+      NSLocalizedString("File", comment: ""), NSLocalizedString("Utilità", comment: ""),
+      NSLocalizedString("Impostazioni", comment: ""),
+    ]
   #else
     let symbol = "tray.and.arrow.down.fill"
-    let tabs = ["Deposito", "Strumenti", "Impostazioni"]
+    let tabs = [
+      NSLocalizedString("Deposito", comment: ""), NSLocalizedString("Strumenti", comment: ""),
+      NSLocalizedString("Impostazioni", comment: ""),
+    ]
   #endif
   let selectionFill = Color(red: 0.45, green: 0.24, blue: 0.84)
   let darkInk = NSColor(red: 0.76, green: 0.61, blue: 1, alpha: 1)
@@ -290,13 +310,13 @@ struct BarTabs: View {
           selection = values[i]
         } label: {
           Text(labels[i]).font(.system(size: 13, weight: active ? .semibold : .medium))
-            .frame(maxWidth: .infinity).frame(height: 25)
+            .lineLimit(1).minimumScaleFactor(0.78).frame(maxWidth: .infinity).frame(height: 25)
             .foregroundStyle(active ? Color.white : Color.primary)
             .background(active ? selectionFill : Color.clear, in: RoundedRectangle(cornerRadius: 6))
             .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected : [])
       }
-    }.frame(width: 294).background(.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
+    }.frame(maxWidth: 350).background(.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
   }
 }
 
@@ -312,7 +332,7 @@ struct LoginToggle: View {
   @State var warning = false
   var body: some View {
     Toggle(
-      "Avvia al login",
+      NSLocalizedString("Avvia al login", comment: ""),
       isOn: Binding(
         get: { on },
         set: { v in
@@ -328,8 +348,9 @@ struct LoginToggle: View {
         })
     ).toggleStyle(.switch).controlSize(.small)
     if warning {
-      Text("Controlla Elementi login in Impostazioni di Sistema.").font(.caption).foregroundStyle(
-        .secondary)
+      Text(NSLocalizedString("Controlla Elementi login in Impostazioni di Sistema.", comment: ""))
+        .font(.caption).foregroundStyle(
+          .secondary)
     }
   }
 }
@@ -341,7 +362,7 @@ struct Footer: View {
       Text(label).lineLimit(1).foregroundStyle(.secondary)
       Spacer()
       SuiteButton()
-      Button("Esci") { NSApp.terminate(nil) }.buttonStyle(.plain)
+      Button(NSLocalizedString("Esci", comment: "")) { NSApp.terminate(nil) }.buttonStyle(.plain)
     }.font(.caption)
   }
 }

@@ -22,7 +22,8 @@ struct Meter {
   }
 }
 func value(_ n: Double, _ decimals: Int = 1) -> String {
-  String(format: "%.*f", decimals, n).replacingOccurrences(of: ".", with: ",")
+  String(format: "%.*f", decimals, n).replacingOccurrences(
+    of: ".", with: Locale.current.decimalSeparator ?? ".")
 }
 func amount(_ n: Double, rate: Bool = false, bits: Bool = false) -> String {
   let units = bits ? ["b", "kb", "Mb", "Gb", "Tb"] : ["B", "kB", "MB", "GB", "TB"]
@@ -62,7 +63,7 @@ struct WiFi {
     let signal = wifi.rssiValue()
     let c = wifi.wlanChannel()
     let rate = wifi.transmitRate()
-    let bands = [1: "2,4 GHz", 2: "5 GHz", 3: "6 GHz"]
+    let bands = [1: value(2.4) + " GHz", 2: "5 GHz", 3: "6 GHz"]
     return Self(
       db: signal < 0 ? signal : nil, band: bands[Int(c?.channelBand.rawValue ?? 0)],
       channel: c?.channelNumber, link: rate > 0 ? rate : nil)
@@ -212,7 +213,7 @@ func speedResult(_ text: String) -> Flow? {
 }
 final class NetModel: ObservableObject {
   @Published var id = ""
-  @Published var link = "Offline"
+  @Published var link = NSLocalizedString("Offline", comment: "")
   @Published var local: String?
   @Published var wifi = WiFi()
   var rate = Flow()
@@ -274,7 +275,7 @@ final class NetModel: ObservableObject {
     local = address
     link =
       device == nil
-      ? "Offline"
+      ? NSLocalizedString("Offline", comment: "")
       : device?.type == .wifi ? "Wi-Fi" : device?.type == .wiredEthernet ? "Ethernet" : next
     wifi = WiFi()
     rate = Flow()
@@ -349,7 +350,7 @@ final class NetModel: ObservableObject {
         try JSONEncoder().encode(history).write(to: historyFile, options: .atomic)
         historyDirty = false
       }
-    } catch { note = "Salvataggio dei consumi non riuscito" }
+    } catch { note = NSLocalizedString("Salvataggio dei consumi non riuscito", comment: "") }
   }
   func resetScan() {
     snapshot = nil
@@ -423,7 +424,7 @@ final class NetModel: ObservableObject {
           self.busy = ""
           if self.epoch == version {
             self.external = valid ? ip : nil
-            if !valid { self.note = "IP pubblico non disponibile" }
+            if !valid { self.note = NSLocalizedString("IP pubblico non disponibile", comment: "") }
           }
         }
       }.resume()
@@ -439,10 +440,14 @@ final class NetModel: ObservableObject {
         guard self.epoch == version else { return }
         if kind == "ping" {
           self.ping = pingResult(result ?? "")
-          if self.ping == nil { self.note = "Nessuna risposta al ping" }
+          if self.ping == nil {
+            self.note = NSLocalizedString("Nessuna risposta al ping", comment: "")
+          }
         } else {
           self.speed = speedResult(result ?? "")
-          if self.speed == nil { self.note = "Test non riuscito. Riprova." }
+          if self.speed == nil {
+            self.note = NSLocalizedString("Test non riuscito. Riprova.", comment: "")
+          }
         }
       }
     }

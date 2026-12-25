@@ -58,7 +58,9 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
           self.defaults.set(ok, forKey: "alerts")
           if !ok {
             self.model.notice =
-              "Consenti gli avvisi in Impostazioni di Sistema → Notifiche → TokenBar."
+              NSLocalizedString(
+                "Consenti gli avvisi in Impostazioni di Sistema → Notifiche → TokenBar.",
+                comment: "")
           }
           self.publish()
         }
@@ -117,8 +119,8 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
             self.failures[i] += 1
             self.model.messages[i] =
               i == 0
-              ? "Codex RPC non disponibile · lettura locale"
-              : "Nessuna nuova quota da /usage · lettura locale"
+              ? NSLocalizedString("Codex RPC non disponibile · lettura locale", comment: "")
+              : NSLocalizedString("Nessuna nuova quota da /usage · lettura locale", comment: "")
           }
           self.publish()
         }
@@ -179,7 +181,7 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
         let m = s.meters[i]
         let text =
           m.active.isEmpty
-          ? compact(m.today.total) + " token oggi"
+          ? compact(m.today.total) + NSLocalizedString(" token oggi", comment: "")
           : m.active.map { $0.label + " " + $0.percent + " (" + clock($0.seen) + ")" }.joined(
             separator: ", ")
         return brands[i] + " · " + text

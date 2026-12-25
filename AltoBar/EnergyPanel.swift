@@ -42,7 +42,10 @@ struct EnergyPanel: View {
         Text(v.loadLabel).font(.headline)
         Spacer()
         if !m.points.isEmpty {
-          Text("Picco  " + decimal(m.points.map { $0.1 }.max() ?? 0) + " W").font(.caption)
+          Text(
+            NSLocalizedString("Picco  ", comment: "") + decimal(m.points.map { $0.1 }.max() ?? 0)
+              + " W"
+          ).font(.caption)
             .foregroundStyle(.secondary)
         }
       }
@@ -77,9 +80,9 @@ struct EnergyPanel: View {
         }
       }.frame(height: 60)
       HStack {
-        Text("5 min fa")
+        Text(NSLocalizedString("5 min fa", comment: ""))
         Spacer()
-        Text("Ora")
+        Text(NSLocalizedString("Ora", comment: ""))
       }.foregroundStyle(.secondary).font(.caption2)
     }.frame(maxWidth: .infinity, alignment: .leading).card()
   }
@@ -87,26 +90,42 @@ struct EnergyPanel: View {
     VStack(alignment: .leading, spacing: 11) {
       if v.watts != nil { chart }
       VStack(spacing: 9) {
-        stat("Alimentazione", v.external ? "Alimentatore" : "Batteria")
-        if let w = v.adapter { stat("Potenza nominale", "\(w) W") }
-        if let b = v.battery { stat("Flusso batteria", (b > 0 ? "+" : "") + decimal(b) + " W") }
-        if let t = v.temperature { stat("Temperatura batteria", decimal(t) + " °C") }
+        stat(
+          NSLocalizedString("Alimentazione", comment: ""),
+          v.external
+            ? NSLocalizedString("Alimentatore", comment: "")
+            : NSLocalizedString("Batteria", comment: ""))
+        if let w = v.adapter { stat(NSLocalizedString("Potenza nominale", comment: ""), "\(w) W") }
+        if let b = v.battery {
+          stat(
+            NSLocalizedString("Flusso batteria", comment: ""),
+            (b > 0 ? "+" : "") + decimal(b) + " W")
+        }
+        if let t = v.temperature {
+          stat(NSLocalizedString("Temperatura batteria", comment: ""), decimal(t) + " °C")
+        }
       }.frame(maxWidth: .infinity, alignment: .leading).card()
     }
   }
   var health: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("SALUTE DELLA BATTERIA").font(.caption2.bold()).tracking(1).foregroundStyle(.secondary)
+      Text(NSLocalizedString("SALUTE DELLA BATTERIA", comment: "")).font(.caption2.bold()).tracking(
+        1
+      ).foregroundStyle(.secondary)
       VStack(spacing: 10) {
-        stat("Capacità massima", m.health.maximum ?? "—")
-        stat("Condizione", m.health.condition ?? "—")
-        stat("Cicli di carica", v.cycles.map(String.init) ?? "—")
-        if let voltage = v.voltage { stat("Tensione", decimal(voltage, 2) + " V") }
+        stat(NSLocalizedString("Capacità massima", comment: ""), m.health.maximum ?? "—")
+        stat(NSLocalizedString("Condizione", comment: ""), m.health.condition ?? "—")
+        stat(NSLocalizedString("Cicli di carica", comment: ""), v.cycles.map(String.init) ?? "—")
+        if let voltage = v.voltage {
+          stat(NSLocalizedString("Tensione", comment: ""), decimal(voltage, 2) + " V")
+        }
         stat(
-          "Risparmio energetico",
-          ProcessInfo.processInfo.isLowPowerModeEnabled ? "Attivo" : "Disattivato")
+          NSLocalizedString("Risparmio energetico", comment: ""),
+          ProcessInfo.processInfo.isLowPowerModeEnabled
+            ? NSLocalizedString("Attivo", comment: "")
+            : NSLocalizedString("Disattivato", comment: ""))
       }.frame(maxWidth: .infinity, alignment: .leading).card()
-      Button("Apri impostazioni Batteria") {
+      Button(NSLocalizedString("Apri impostazioni Batteria", comment: "")) {
         NSWorkspace.shared.open(
           URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension")!)
       }
@@ -116,15 +135,16 @@ struct EnergyPanel: View {
     VStack(alignment: .leading, spacing: 12) {
       headline
       if v.level != nil {
-        Picker("Dettaglio", selection: $m.tab) {
-          Text("Consumi").tag(0)
-          Text("Salute batteria").tag(1)
+        Picker(NSLocalizedString("Dettaglio", comment: ""), selection: $m.tab) {
+          Text(NSLocalizedString("Consumi", comment: "")).tag(0)
+          Text(NSLocalizedString("Salute batteria", comment: "")).tag(1)
         }.labelsHidden().pickerStyle(.segmented)
         if m.tab == 0 { energy } else { health }
       } else if v.watts != nil {
         chart
       } else {
-        Text("Questo Mac non segnala una batteria interna.").foregroundStyle(.secondary)
+        Text(NSLocalizedString("Questo Mac non segnala una batteria interna.", comment: ""))
+          .foregroundStyle(.secondary)
       }
     }
   }

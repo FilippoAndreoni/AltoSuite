@@ -22,14 +22,19 @@ struct Panel: View {
         Utilities(m: m, section: $m.utility, text: $m.text, color: $color)
       } else {
         MenuStylePicker()
-        Toggle("Apri trascinando sull’icona", isOn: $openOnDrag)
+        Toggle(NSLocalizedString("Apri trascinando sull’icona", comment: ""), isOn: $openOnDrag)
         AppPreferences()
         Text(
-          "I file e il testo restano in memoria fino all’uscita. Le copie esportate rimangono nella cartella scelta."
+          NSLocalizedString(
+            "I file e il testo restano in memoria fino all’uscita. Le copie esportate rimangono nella cartella scelta.",
+            comment: "")
         ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       }
       if !state.compact {
-        Footer(label: m.tab == 0 ? m.label + " · Solo copie" : "Elaborazione locale")
+        Footer(
+          label: m.tab == 0
+            ? m.label + NSLocalizedString(" · Solo copie", comment: "")
+            : NSLocalizedString("Elaborazione locale", comment: ""))
       }
     }.onChange(of: m.busy) { _, _ in m.changed() }
       .onChange(of: m.files) { _, _ in job = nil }
@@ -41,10 +46,15 @@ struct Panel: View {
   var actions: some View {
     VStack(alignment: .leading, spacing: 9) {
       HStack {
-        Text(m.selection.isEmpty ? "AZIONI · TUTTI I FILE" : "AZIONI · SELEZIONE").section()
+        Text(
+          m.selection.isEmpty
+            ? NSLocalizedString("AZIONI · TUTTI I FILE", comment: "")
+            : NSLocalizedString("AZIONI · SELEZIONE", comment: "")
+        ).section()
         Spacer()
         if jobs.count > 6 {
-          Label("Scorri", systemImage: "arrow.down").font(.caption).foregroundStyle(.secondary)
+          Label(NSLocalizedString("Scorri", comment: ""), systemImage: "arrow.down").font(.caption)
+            .foregroundStyle(.secondary)
         }
       }
       ScrollView {
@@ -61,17 +71,19 @@ struct Panel: View {
             } label: {
               HStack(spacing: 6) {
                 Image(systemName: item.icon).foregroundStyle(brand).frame(width: 17)
-                Text(item.rawValue).font(.callout.weight(.medium)).lineLimit(1).minimumScaleFactor(
-                  0.82)
+                Text(NSLocalizedString(item.rawValue, comment: "")).font(.callout.weight(.medium))
+                  .lineLimit(1).minimumScaleFactor(
+                    0.82)
               }.frame(height: 16).card(10).contentShape(Rectangle())
             }.buttonStyle(.plain)
               .help(
                 item == .gif
-                  ? "Primi 5 secondi · 480 px"
+                  ? NSLocalizedString("Primi 5 secondi · 480 px", comment: "")
                   : item == .frame
-                    ? "PNG a metà video"
+                    ? NSLocalizedString("PNG a metà video", comment: "")
                     : item == .merge || item == .album
-                      ? "Ordine dall’alto in basso" : "Scegli una cartella per le copie")
+                      ? NSLocalizedString("Ordine dall’alto in basso", comment: "")
+                      : NSLocalizedString("Scegli una cartella per le copie", comment: ""))
           }
         }
       }.frame(height: CGFloat(min(3, (jobs.count + 1) / 2)) * 43 - 7)
@@ -79,31 +91,31 @@ struct Panel: View {
   }
   func detail(_ job: Job) -> some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text(job.rawValue).font(.headline)
+      Text(NSLocalizedString(job.rawValue, comment: "")).font(.headline)
       if job == .shrink || job == .small {
         Compression(job: job, urls: m.chosen, options: $options)
       } else if job == .mask {
         if let u = m.chosen.first, let img = NSImage(contentsOf: u) {
           MaskView(image: img, boxes: $options.masks)
         } else {
-          Text("Immagine non leggibile")
+          Text(NSLocalizedString("Immagine non leggibile", comment: ""))
         }
       } else if job == .resize {
-        Picker("Lato lungo massimo", selection: $options.edge) {
+        Picker(NSLocalizedString("Lato lungo massimo", comment: ""), selection: $options.edge) {
           ForEach([640, 1024, 1600, 2048, 3840], id: \.self) { Text("\($0) px").tag($0) }
         }
-        Text("Copia PNG in proporzione, senza ingrandire.")
+        Text(NSLocalizedString("Copia PNG in proporzione, senza ingrandire.", comment: ""))
       } else if job == .rename {
-        TextField("Prefisso", text: $options.prefix)
+        TextField(NSLocalizedString("Prefisso", comment: ""), text: $options.prefix)
         Text(options.prefix + "-001, " + options.prefix + "-002…")
       } else {
-        TextField("Pagine", text: $options.pages)
-        Text("Usa virgole e intervalli, per esempio 1,3-5.")
+        TextField(NSLocalizedString("Pagine", comment: ""), text: $options.pages)
+        Text(NSLocalizedString("Usa virgole e intervalli, per esempio 1,3-5.", comment: ""))
       }
       HStack {
-        Button("Indietro") { self.job = nil }
+        Button(NSLocalizedString("Indietro", comment: "")) { self.job = nil }
         Spacer()
-        Button("Esporta…") {
+        Button(NSLocalizedString("Esporta…", comment: "")) {
           m.export(job, options)
           self.job = nil
         }.disabled(m.busy || (job == .mask && options.masks.isEmpty))
@@ -116,7 +128,9 @@ struct MaskView: View {
   @Binding var boxes: [CGRect]
   @State private var pending: CGRect?
   var body: some View {
-    Text("Trascina per coprire le aree da oscurare nella copia PNG.").fixedSize(
+    Text(
+      NSLocalizedString("Trascina per coprire le aree da oscurare nella copia PNG.", comment: "")
+    ).fixedSize(
       horizontal: false, vertical: true)
     Image(nsImage: image).resizable().aspectRatio(contentMode: .fit)
       .overlay {
@@ -144,7 +158,8 @@ struct MaskView: View {
         }
       }
       .frame(maxHeight: 290)
-    Button("Annulla ultimo rettangolo") { boxes.removeLast() }.disabled(boxes.isEmpty)
+    Button(NSLocalizedString("Annulla ultimo rettangolo", comment: "")) { boxes.removeLast() }
+      .disabled(boxes.isEmpty)
   }
 }
 
@@ -162,33 +177,50 @@ struct Compression: View {
   var body: some View {
     VStack(spacing: 10) {
       HStack {
-        Text(photo ? "Qualità JPEG" : "Qualità MP4")
+        Text(
+          photo
+            ? NSLocalizedString("Qualità JPEG", comment: "")
+            : NSLocalizedString("Qualità MP4", comment: ""))
         Spacer()
         Text(
           photo
-            ? "\(Int((level*100).rounded()))%" : ["Bassa", "Media", "Alta"][Int(level.rounded())]
+            ? "\(Int((level*100).rounded()))%"
+            : [
+              NSLocalizedString("Bassa", comment: ""), NSLocalizedString("Media", comment: ""),
+              NSLocalizedString("Alta", comment: ""),
+            ][Int(level.rounded())]
         ).bold().foregroundStyle(brand)
       }
       if photo {
-        Slider(value: $options.quality, in: 0.05...1, step: 0.01).accessibilityLabel("Qualità JPEG")
+        Slider(value: $options.quality, in: 0.05...1, step: 0.01).accessibilityLabel(
+          NSLocalizedString("Qualità JPEG", comment: ""))
       } else {
-        Slider(value: $options.videoLevel, in: 0...2, step: 1).accessibilityLabel("Qualità MP4")
+        Slider(value: $options.videoLevel, in: 0...2, step: 1).accessibilityLabel(
+          NSLocalizedString("Qualità MP4", comment: ""))
       }
       HStack {
-        Text("File più piccolo")
+        Text(NSLocalizedString("File più piccolo", comment: ""))
         Spacer()
-        Text("Qualità più alta")
+        Text(NSLocalizedString("Qualità più alta", comment: ""))
       }.font(.caption).foregroundStyle(.secondary)
       Divider()
       HStack {
-        Text(urls.count > 1 ? "Stima · \(urls.count) file" : "Dimensione stimata").font(.callout)
+        Text(
+          urls.count > 1
+            ? String(format: NSLocalizedString("Stima · %@ file", comment: ""), "\(urls.count)")
+            : NSLocalizedString("Dimensione stimata", comment: "")
+        ).font(.callout)
         Spacer()
         if let sizes {
           Text(bytes(sizes.original)).foregroundStyle(.secondary)
           Image(systemName: "arrow.right").font(.caption)
           Text(bytes(sizes.output)).bold()
         } else {
-          Text(failed ? "Non disponibile" : "Calcolo…").foregroundStyle(.secondary)
+          Text(
+            failed
+              ? NSLocalizedString("Non disponibile", comment: "")
+              : NSLocalizedString("Calcolo…", comment: "")
+          ).foregroundStyle(.secondary)
         }
       }.lineLimit(1).minimumScaleFactor(0.75)
       Group {
@@ -196,8 +228,10 @@ struct Compression: View {
           let delta = (1 - Double(sizes.output) / Double(sizes.original)) * 100
           Text(
             delta > 0
-              ? "Risparmio stimato · \(delta.formatted(.number.precision(.fractionLength(0...1))))%"
-              : "La copia potrebbe essere più grande"
+              ? String(
+                format: NSLocalizedString("Risparmio stimato · %@%%", comment: ""),
+                "\(delta.formatted(.number.precision(.fractionLength(0...1))))")
+              : NSLocalizedString("La copia potrebbe essere più grande", comment: "")
           ).foregroundStyle(delta > 0 ? brand : Color.orange)
         } else {
           Text(" ").hidden()

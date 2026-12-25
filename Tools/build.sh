@@ -31,6 +31,10 @@ out="$tmp/$display.app"
 c="$out/Contents"
 mkdir -p "$c"/{MacOS,Resources,Frameworks}
 cp Info.plist "$c/"
+for lang in en it fr de; do
+ mkdir -p "$c/Resources/$lang.lproj"
+ plutil -convert binary1 -o "$c/Resources/$lang.lproj/Localizable.strings" "../Shared/Locales/$lang.lproj/Localizable.strings"
+done
 if [[ "$app" == ToolBar ]];then
  cp "$webp/libwebp-1.6.0"/{COPYING,PATENTS} "$c/Resources/"
 fi

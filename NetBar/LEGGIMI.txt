@@ -1,4 +1,4 @@
-NetBar 1.3.0 · Beta universale · macOS 14 o successivo
+NetBar 1.3.1 · Beta universale · macOS 14 o successivo
 Compila con bash NetBar/build.sh dalla radice del progetto. Copia .build/apps/NetBar.app in Applicazioni.
 
 La barra misura ogni secondo i byte ricevuti e inviati sull’interfaccia attiva. In Impostazioni puoi selezionare byte o bit al secondo. I grafici usano scale indipendenti. La velocità del collegamento Wi-Fi è distinta dalla velocità di Internet.

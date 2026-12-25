@@ -15,7 +15,9 @@ for day in (-39)...0 {
   t.add(Flow(down: 1, up: 2), at: Calendar.current.date(byAdding: .day, value: day, to: today)!)
 }
 precondition(t.sum(1).total == 3 && t.sum(7).total == 21 && t.sum(30).total == 90)
-precondition(pingResult("time=1.500 ms\ntime=2.500 ms") == "2,0 ms")
+precondition(
+  pingResult("time=1.500 ms\ntime=2.500 ms") == "2" + (Locale.current.decimalSeparator ?? ".")
+    + "0 ms")
 precondition(
   speedResult(#"{"dl_throughput":45000000,"ul_throughput":15000000}"#) == Flow(down: 45, up: 15))
 let header = ",bytes_in,bytes_out,\n"

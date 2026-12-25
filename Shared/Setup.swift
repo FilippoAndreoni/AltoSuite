@@ -80,7 +80,7 @@ final class Suite: ObservableObject {
     if infoWindow == nil {
       let w = NSWindow(contentViewController: NSHostingController(rootView: About(s: self)))
       w.styleMask = [.titled, .closable, .fullSizeContentView]
-      w.title = "Info su " + app
+      w.title = NSLocalizedString("Info su ", comment: "") + app
       w.titleVisibility = .hidden
       w.titlebarAppearsTransparent = true
       w.isReleasedWhenClosed = false
@@ -119,19 +119,24 @@ final class Suite: ObservableObject {
   }
   func uninstall() {
     if blocked() {
-      note = "Attendi la fine dell’operazione in corso."
+      note = NSLocalizedString("Attendi la fine dell’operazione in corso.", comment: "")
       return
     }
     let alert = NSAlert()
-    alert.messageText = "Disinstallare \(app)?"
+    alert.messageText = String(
+      format: NSLocalizedString("Disinstallare %@?", comment: ""), "\(app)")
     alert.informativeText =
-      "L’app e i suoi dati locali, inclusi cronologia e preferiti, verranno spostati nel Cestino. Le preferenze saranno azzerate e l’avvio al login disattivato. I file originali e gli account resteranno intatti."
+      NSLocalizedString(
+        "L’app e i suoi dati locali, inclusi cronologia e preferiti, verranno spostati nel Cestino. Le preferenze saranno azzerate e l’avvio al login disattivato. I file originali e gli account resteranno intatti.",
+        comment: "")
     if Bundle.main.bundleIdentifier == "local.filippo.TokenBar" {
       alert.informativeText +=
-        " La riga di stato di Claude Code installata da TokenBar sarà ripristinata."
+        NSLocalizedString(
+          " La riga di stato di Claude Code installata da TokenBar sarà ripristinata.", comment: "")
     }
-    alert.addButton(withTitle: "Annulla")
-    alert.addButton(withTitle: "Disinstalla").hasDestructiveAction = true
+    alert.addButton(withTitle: NSLocalizedString("Annulla", comment: ""))
+    alert.addButton(withTitle: NSLocalizedString("Disinstalla", comment: "")).hasDestructiveAction =
+      true
     guard alert.runModal() == .alertSecondButtonReturn, !blocked(),
       let id = Bundle.main.bundleIdentifier
     else { return }
@@ -140,7 +145,7 @@ final class Suite: ObservableObject {
     guard !bundle.path.hasPrefix("/Volumes/"), !bundle.path.contains("/AppTranslocation/"),
       bundle.pathExtension == "app"
     else {
-      note = "Sposta l’app in Applicazioni prima di gestirla."
+      note = NSLocalizedString("Sposta l’app in Applicazioni prima di gestirla.", comment: "")
       return
     }
     do {
@@ -171,7 +176,8 @@ final class Suite: ObservableObject {
               let before = try JSONSerialization.jsonObject(with: Data(contentsOf: backup))
                 as? [String: Any]
             else {
-              note = "Verifica prima la riga di stato personalizzata di Claude Code."
+              note = NSLocalizedString(
+                "Verifica prima la riga di stato personalizzata di Claude Code.", comment: "")
               return
             }
             config["statusLine"] = before["statusLine"]
@@ -196,7 +202,9 @@ final class Suite: ObservableObject {
       defaults.removePersistentDomain(forName: id)
       defaults.synchronize()
       NSApp.terminate(nil)
-    } catch { note = "Rimozione incompleta. " + error.localizedDescription }
+    } catch {
+      note = NSLocalizedString("Rimozione incompleta. ", comment: "") + error.localizedDescription
+    }
   }
 }
 struct SuiteButton: View {
@@ -206,7 +214,8 @@ struct SuiteButton: View {
     } label: {
       Image(systemName: "info.circle").font(.system(size: 14, weight: .medium)).frame(
         width: 20, height: 16)
-    }.buttonStyle(.plain).help("Informazioni sull’app").accessibilityLabel("Informazioni")
+    }.buttonStyle(.plain).help(NSLocalizedString("Informazioni sull’app", comment: ""))
+      .accessibilityLabel(NSLocalizedString("Informazioni", comment: ""))
   }
 }
 struct About: View {
@@ -216,20 +225,24 @@ struct About: View {
       Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
       Text(s.app).font(.title2.bold())
       Text(
-        "Versione "
+        NSLocalizedString("Versione ", comment: "")
           + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
       ).font(.caption).foregroundStyle(.secondary)
-      Text("Creata da Filippo Andreoni").font(.callout.weight(.medium)).padding(.top, 3)
+      Text(NSLocalizedString("Creata da Filippo Andreoni", comment: "")).font(
+        .callout.weight(.medium)
+      ).padding(.top, 3)
       if !s.note.isEmpty {
         Text(s.note).font(.caption).foregroundStyle(.orange).lineLimit(2).help(s.note)
       }
       Spacer(minLength: 0)
       Divider()
       HStack {
-        Button("Disinstalla…") { s.uninstall() }.buttonStyle(.plain).foregroundStyle(.secondary)
+        Button(NSLocalizedString("Disinstalla…", comment: "")) { s.uninstall() }.buttonStyle(.plain)
+          .foregroundStyle(.secondary)
           .font(.caption)
         Spacer()
-        Button("Chiudi") { s.infoWindow?.close() }.keyboardShortcut(.defaultAction)
+        Button(NSLocalizedString("Chiudi", comment: "")) { s.infoWindow?.close() }.keyboardShortcut(
+          .defaultAction)
       }.padding(.top, 3)
     }.padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 14).frame(width: 286, height: 222)
       .tint(brand)
@@ -239,16 +252,33 @@ struct AppPreferences: View {
   @ObservedObject var s = Suite.shared
   var body: some View {
     VStack(alignment: .leading, spacing: 9) {
-      Toggle("Avvia al login", isOn: Binding(get: { s.login }, set: s.setLogin))
+      Toggle(
+        NSLocalizedString("Avvia al login", comment: ""),
+        isOn: Binding(get: { s.login }, set: s.setLogin))
       if s.loginWarning {
-        Button("Verifica in Elementi login…") { SMAppService.openSystemSettingsLoginItems() }.font(
+        Button(NSLocalizedString("Verifica in Elementi login…", comment: "")) {
+          SMAppService.openSystemSettingsLoginItems()
+        }.font(
           .caption)
       }
-      HStack {
-        Toggle("Aggiornamenti automatici", isOn: Binding(get: { s.automatic }, set: s.setAutomatic))
-          .help("Cerca e scarica le nuove versioni dell’app ogni giorno")
-        Spacer()
-          Button("Verifica ora") { s.updater.checkForUpdates(nil) }
+      ViewThatFits(in: .horizontal) {
+        HStack {
+          Toggle(
+            NSLocalizedString("Aggiornamenti automatici", comment: ""),
+            isOn: Binding(get: { s.automatic }, set: s.setAutomatic)
+          )
+          .help(
+            NSLocalizedString("Cerca e scarica le nuove versioni dell’app ogni giorno", comment: "")
+          )
+          Spacer()
+          Button(NSLocalizedString("Verifica ora", comment: "")) { s.updater.checkForUpdates(nil) }
+        }.fixedSize(horizontal: true, vertical: false)
+        VStack(alignment: .leading, spacing: 6) {
+          Toggle(
+            NSLocalizedString("Aggiornamenti automatici", comment: ""),
+            isOn: Binding(get: { s.automatic }, set: s.setAutomatic))
+          Button(NSLocalizedString("Verifica ora", comment: "")) { s.updater.checkForUpdates(nil) }
+        }
       }
     }.toggleStyle(.switch).controlSize(.small)
       .onAppear { s.refreshLogin() }
@@ -281,7 +311,7 @@ struct Setup: View {
         VStack(alignment: .leading, spacing: 3) {
           Text(s.app).font(.title.bold())
           Text(
-            "Configurazione  ·  "
+            NSLocalizedString("Configurazione  ·  ", comment: "")
               + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
                 ?? "")
           ).foregroundStyle(.secondary)
@@ -298,10 +328,14 @@ struct Setup: View {
         ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       #elseif TOOLBAR
         Text(
-          "Trascina file sull’icona degli strumenti. ToolBar propone le azioni compatibili e salva nuove copie nella cartella scelta."
+          NSLocalizedString(
+            "Trascina file sull’icona degli strumenti. ToolBar propone le azioni compatibili e salva nuove copie nella cartella scelta.",
+            comment: "")
         ).fixedSize(horizontal: false, vertical: true)
         Text(
-          "In Utilità trovi testo, codici QR, colori e conversioni. Le elaborazioni avvengono sul Mac."
+          NSLocalizedString(
+            "In Utilità trovi testo, codici QR, colori e conversioni. Le elaborazioni avvengono sul Mac.",
+            comment: "")
         ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       #elseif DROPBAR
         Text(
@@ -312,30 +346,43 @@ struct Setup: View {
         ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       #elseif NETBAR
         Text(
-          "Le frecce indicano il traffico in tempo reale. I consumi partono dalla prima apertura e restano su questo Mac."
+          NSLocalizedString(
+            "Le frecce indicano il traffico in tempo reale. I consumi partono dalla prima apertura e restano su questo Mac.",
+            comment: "")
         ).fixedSize(horizontal: false, vertical: true)
         Text(
-          "Solo su richiesta, il ping contatta Cloudflare, l’IP pubblico usa ipify e il test di velocità usa i server di Apple. Il test può consumare molti dati."
+          NSLocalizedString(
+            "Solo su richiesta, il ping contatta Cloudflare, l’IP pubblico usa ipify e il test di velocità usa i server di Apple. Il test può consumare molti dati.",
+            comment: "")
         ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       #elseif CLIPBAR
         Text(
-          "Apri la barra con ⇧⌘V. Premi Attiva per salvare le nuove copie sul Mac per 24 ore. I preferiti restano finché li elimini."
+          NSLocalizedString(
+            "Apri la barra con ⇧⌘V. Premi Attiva per salvare le nuove copie sul Mac per 24 ore. I preferiti restano finché li elimini.",
+            comment: "")
         ).fixedSize(horizontal: false, vertical: true)
         Text(
-          "Trascina file sull’icona per tenerli nel Deposito fino all’uscita. Clicca un appunto, poi usa ⌘V. Con ⌥ clic copi solo il testo. Metti in pausa prima di copiare informazioni riservate."
+          NSLocalizedString(
+            "Trascina file sull’icona per tenerli nel Deposito fino all’uscita. Clicca un appunto, poi usa ⌘V. Con ⌥ clic copi solo il testo. Metti in pausa prima di copiare informazioni riservate.",
+            comment: "")
         ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       #else
         Text(
-          "Seleziona CPU, memoria, temperatura o ventola per esplorare i grafici. In Energia trovi consumi e salute della batteria."
+          NSLocalizedString(
+            "Seleziona CPU, memoria, temperatura o ventola per esplorare i grafici. In Energia trovi consumi e salute della batteria.",
+            comment: "")
         ).fixedSize(horizontal: false, vertical: true)
         Text(
-          "Il monitoraggio è pronto. Sui modelli compatibili il controllo manuale sperimentale richiede l’autorizzazione di macOS. Per l’uso quotidiano lascia Automatico."
+          NSLocalizedString(
+            "Il monitoraggio è pronto. Sui modelli compatibili il controllo manuale sperimentale richiede l’autorizzazione di macOS. Per l’uso quotidiano lascia Automatico.",
+            comment: "")
         ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       #endif
       Divider()
       HStack {
         Spacer()
-        Button("Apri " + s.app) { s.close() }.keyboardShortcut(.defaultAction)
+        Button(NSLocalizedString("Apri ", comment: "") + s.app) { s.close() }.keyboardShortcut(
+          .defaultAction)
       }
     }.padding(24).frame(width: 455).fixedSize(horizontal: false, vertical: true).tint(brand)
   }

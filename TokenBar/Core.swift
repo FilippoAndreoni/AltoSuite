@@ -9,12 +9,15 @@ let support = home.appendingPathComponent(
     ? "Library/Application Support/TokenBar" : "Library/Application Support/TokenBar Beta")
 func json(_ d: Data) -> J { (try? JSONSerialization.jsonObject(with: d) as? J) ?? [:] }
 struct Quota: Codable {
-  var source = "Registro"
+  var source = NSLocalizedString("Registro", comment: "")
   var stale: Bool { Date().timeIntervalSince(seen) > 960 }
   var minutes: Int, used: Double, reset: Date, seen: Date
   var label: String {
     minutes % 1440 == 0
-      ? "\(minutes/1440) giorni" : minutes % 60 == 0 ? "\(minutes/60) ore" : "\(minutes) min"
+      ? String(format: NSLocalizedString("%@ giorni", comment: ""), "\(minutes/1440)")
+      : minutes % 60 == 0
+        ? String(format: NSLocalizedString("%@ ore", comment: ""), "\(minutes/60)")
+        : "\(minutes) min"
   }
   var percent: String { used > 0 && used < 1 ? "<1%" : "\(Int(used))%" }
 }
@@ -57,8 +60,9 @@ struct Snapshot {
   }
   var emptyText: String {
     checked == nil
-      ? "Lettura dei registri in corso…"
-      : "Nessun consumo recente. Avvia una sessione o aggiorna le quote."
+      ? NSLocalizedString("Lettura dei registri in corso…", comment: "")
+      : NSLocalizedString(
+        "Nessun consumo recente. Avvia una sessione o aggiorna le quote.", comment: "")
   }
 
   var meters = [Meter(), Meter()], checked: Date?, errors = false
@@ -327,16 +331,21 @@ final class Reader {
   }
 }
 func compact(_ n: Int) -> String {
-  for (size, suffix) in [(1_000_000_000, " mld"), (1_000_000, " mln"), (1000, " mila")]
+  for (size, suffix) in [
+    (1_000_000_000, NSLocalizedString(" mld", comment: "")),
+    (1_000_000, NSLocalizedString(" mln", comment: "")),
+    (1000, NSLocalizedString(" mila", comment: "")),
+  ]
   where n >= size {
-    return String(format: "%.2f", Double(n) / Double(size)).replacingOccurrences(of: ".", with: ",")
+    return String(format: "%.2f", Double(n) / Double(size)).replacingOccurrences(
+      of: ".", with: Locale.current.decimalSeparator ?? ".")
       + suffix
   }
   return String(n)
 }
 func clock(_ t: Date) -> String {
   let df = DateFormatter()
-  df.locale = Locale(identifier: "it_IT")
+  df.locale = Locale.autoupdatingCurrent
   df.dateFormat = Calendar.current.isDateInToday(t) ? "HH:mm" : "d MMM HH:mm"
   return df.string(from: t)
 }
@@ -347,13 +356,13 @@ final class Model: ObservableObject {
   @Published var history = History()
   @Published var notice = ""
   var action: ((String) -> Void)?
-  @Published var costs = "Da collegare"
+  @Published var costs = NSLocalizedString("Da collegare", comment: "")
   var secret = "", generation = 0, fetching = false
   func connect(_ key: String) {
     generation += 1
     secret = key
     fetching = false
-    costs = "Da collegare"
+    costs = NSLocalizedString("Da collegare", comment: "")
     fetch()
   }
   func fetch() {
@@ -361,7 +370,9 @@ final class Model: ObservableObject {
     fetching = true
     let token = generation
     let key = secret
-    if costs == "Da collegare" { costs = "Aggiornamento…" }
+    if costs == NSLocalizedString("Da collegare", comment: "") {
+      costs = NSLocalizedString("Aggiornamento…", comment: "")
+    }
     Task { @MainActor in
       var cal = Calendar(identifier: .gregorian)
       cal.timeZone = TimeZone(secondsFromGMT: 0)!
@@ -392,7 +403,7 @@ final class Model: ObservableObject {
           guard generation == token else { return }
           let code = (response as? HTTPURLResponse)?.statusCode ?? 0
           guard code == 200 else {
-            costs = "Errore HTTP \(code)"
+            costs = String(format: NSLocalizedString("Errore HTTP %@", comment: ""), "\(code)")
             return
           }
           let body = json(data)
@@ -411,8 +422,11 @@ final class Model: ObservableObject {
             throw URLError(.cannotParseResponse)
           }
         } while page != nil
-        costs = String(format: "%.2f USD", sum / 100).replacingOccurrences(of: ".", with: ",")
-      } catch { if generation == token { costs = "Report non disponibile" } }
+        costs = String(format: "%.2f USD", sum / 100).replacingOccurrences(
+          of: ".", with: Locale.current.decimalSeparator ?? ".")
+      } catch {
+        if generation == token { costs = NSLocalizedString("Report non disponibile", comment: "") }
+      }
     }
   }
 }

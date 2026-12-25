@@ -91,7 +91,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       previousImage = imageKey
     }
     item.button?.toolTip =
-      "StatBar   ·   CPU " + v.value(0) + "   RAM " + v.value(1) + "   Ventola " + v.value(2)
+      "StatBar   ·   CPU " + v.value(0) + "   RAM " + v.value(1)
+      + NSLocalizedString("   Ventola ", comment: "") + v.value(2)
       + " rpm   CPU " + degrees(v.temp)
   }
   @objc func updateAppearance() {

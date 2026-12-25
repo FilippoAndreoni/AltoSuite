@@ -87,9 +87,16 @@ struct ResourceList: View {
               }.font(.callout).frame(height: 18)
             }
           }.padding(.trailing, 6)
-        }.help(memory ? "Memoria occupata per app" : "Percentuale della capacità totale del Mac")
+        }.help(
+          memory
+            ? NSLocalizedString("Memoria occupata per app", comment: "")
+            : NSLocalizedString("Percentuale della capacità totale del Mac", comment: ""))
       } else {
-        Text(rows == nil ? "Misurazione…" : "Nessun dato disponibile").foregroundStyle(.secondary)
+        Text(
+          rows == nil
+            ? NSLocalizedString("Misurazione…", comment: "")
+            : NSLocalizedString("Nessun dato disponibile", comment: "")
+        ).foregroundStyle(.secondary)
       }
     }.frame(height: 106).task(id: memory) {
       rows = nil

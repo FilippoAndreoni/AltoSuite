@@ -4,7 +4,8 @@ import SwiftUI
 
 typealias Fields = [String: Any]
 func decimal(_ n: Double, _ digits: Int = 1) -> String {
-  String(format: "%.*f", digits, n).replacingOccurrences(of: ".", with: ",")
+  String(format: "%.*f", digits, n).replacingOccurrences(
+    of: ".", with: Locale.current.decimalSeparator ?? ".")
 }
 func timeLabel(_ minutes: Int?) -> String? {
   guard let m = minutes, m > 0, m < 1440 else { return nil }
@@ -16,21 +17,36 @@ struct Charge {
     system: Double?, voltage: Double?, minutes: Int?
   var external = false, full = false, charging = false
   var state: String {
-    if level == nil { return "Batteria non disponibile" }
-    if charging { return "In carica" }
-    if external { return full || level == 100 ? "Carica completa" : "Alimentazione esterna" }
-    return "A batteria"
+    if level == nil { return NSLocalizedString("Batteria non disponibile", comment: "") }
+    if charging { return NSLocalizedString("In carica", comment: "") }
+    if external {
+      return full || level == 100
+        ? NSLocalizedString("Carica completa", comment: "")
+        : NSLocalizedString("Alimentazione esterna", comment: "")
+    }
+    return NSLocalizedString("A batteria", comment: "")
   }
   var estimate: String {
-    if level == nil { return "Nessuna lettura" }
+    if level == nil { return NSLocalizedString("Nessuna lettura", comment: "") }
     if external && !charging {
-      return full || level == 100 ? "Alimentatore collegato" : "Ricarica in pausa"
+      return full || level == 100
+        ? NSLocalizedString("Alimentatore collegato", comment: "")
+        : NSLocalizedString("Ricarica in pausa", comment: "")
     }
-    guard let text = timeLabel(minutes) else { return "Stima non disponibile" }
-    return text + (charging ? " alla carica" : " rimanenti")
+    guard let text = timeLabel(minutes) else {
+      return NSLocalizedString("Stima non disponibile", comment: "")
+    }
+    return text
+      + (charging
+        ? NSLocalizedString(" alla carica", comment: "")
+        : NSLocalizedString(" rimanenti", comment: ""))
   }
   var watts: Double? { system ?? battery.map { abs($0) } }
-  var loadLabel: String { system != nil ? "Consumo Mac" : "Potenza batteria" }
+  var loadLabel: String {
+    system != nil
+      ? NSLocalizedString("Consumo Mac", comment: "")
+      : NSLocalizedString("Potenza batteria", comment: "")
+  }
   init(_ x: Fields = [:]) {
     func n(_ k: String) -> Int? { (x[k] as? NSNumber)?.intValue }
     if let c = n("CurrentCapacity"), let max = n("MaxCapacity"), max > 0, c >= 0, c <= max {
@@ -89,7 +105,7 @@ struct Health {
     let raw = info["sppower_battery_health"] as? String
     return Self(
       maximum: info["sppower_battery_health_maximum_capacity"] as? String,
-      condition: raw == "Good" || raw == "Normal" ? "Normale" : raw)
+      condition: raw == "Good" || raw == "Normal" ? NSLocalizedString("Normale", comment: "") : raw)
   }
 }
 final class Power: ObservableObject {

@@ -17,7 +17,10 @@ struct Utilities: View {
   func copy(_ string: String) {
     let pb = NSPasteboard.general
     pb.clearContents()
-    note = pb.setString(string, forType: .string) ? "Copiato" : "Copia non riuscita"
+    note =
+      pb.setString(string, forType: .string)
+      ? NSLocalizedString("Copiato", comment: "")
+      : NSLocalizedString("Copia non riuscita", comment: "")
   }
   func json() {
     do {
@@ -28,7 +31,7 @@ struct Utilities: View {
           options: [.fragmentsAllowed, .prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
         as: UTF8.self)
       note = ""
-    } catch { note = "JSON non valido" }
+    } catch { note = NSLocalizedString("JSON non valido", comment: "") }
   }
   var qr: NSImage? {
     guard !text.isEmpty, text.utf8.count <= 2000 else { return nil }
@@ -41,19 +44,21 @@ struct Utilities: View {
     return NSImage(cgImage: cg, size: .zero)
   }
   var body: some View {
-    Picker("Utilità", selection: $section) {
-      Text("Testo").tag(0)
+    Picker(NSLocalizedString("Utilità", comment: ""), selection: $section) {
+      Text(NSLocalizedString("Testo", comment: "")).tag(0)
       Text("QR").tag(1)
-      Text("Colori").tag(2)
-      Text("Unità").tag(3)
+      Text(NSLocalizedString("Colori", comment: "")).tag(2)
+      Text(NSLocalizedString("Unità", comment: "")).tag(3)
     }.pickerStyle(.segmented).labelsHidden().onChange(of: section) { _, _ in note = "" }
     if section < 2 {
       HStack {
         Text(
-          "\(text.split(whereSeparator:{$0.isWhitespace}).count) parole · \(text.count) caratteri"
+          String(
+            format: NSLocalizedString("%@ parole · %@ caratteri", comment: ""),
+            "\(text.split(whereSeparator:{$0.isWhitespace}).count)", "\(text.count)")
         ).font(.caption).foregroundStyle(.secondary)
         Spacer()
-        Button("Svuota") {
+        Button(NSLocalizedString("Svuota", comment: "")) {
           text = ""
           note = ""
         }
@@ -65,28 +70,33 @@ struct Utilities: View {
         HStack {
           Button("ABC") { text = text.uppercased() }
           Button("abc") { text = text.lowercased() }
-          Button("Formatta JSON") { json() }
+          Button(NSLocalizedString("Formatta JSON", comment: "")) { json() }
           Spacer()
-          Button("Copia") { copy(text) }
+          Button(NSLocalizedString("Copia", comment: "")) { copy(text) }
         }.disabled(text.isEmpty)
       } else if let code = qr {
         HStack {
           Image(nsImage: code).resizable().interpolation(.none).frame(width: 164, height: 164)
           Spacer()
-          Button("Copia QR") {
+          Button(NSLocalizedString("Copia QR", comment: "")) {
             let pb = NSPasteboard.general
             pb.clearContents()
-            note = pb.writeObjects([code]) ? "QR copiato" : "Copia non riuscita"
+            note =
+              pb.writeObjects([code])
+              ? NSLocalizedString("QR copiato", comment: "")
+              : NSLocalizedString("Copia non riuscita", comment: "")
           }
         }
       } else {
         Text(
-          text.isEmpty ? "Scrivi o incolla il contenuto del codice QR." : "Limite di 2.000 byte."
+          text.isEmpty
+            ? NSLocalizedString("Scrivi o incolla il contenuto del codice QR.", comment: "")
+            : NSLocalizedString("Limite di 2.000 byte.", comment: "")
         ).foregroundStyle(.secondary)
       }
     } else if section == 2 {
       HStack {
-        Button("Campiona colore") {
+        Button(NSLocalizedString("Campiona colore", comment: "")) {
           m.dialog = true
           NSColorSampler().show { c in
             m.dialog = false
@@ -100,7 +110,7 @@ struct Utilities: View {
         }
         Spacer()
         Text(color).monospaced()
-        Button("Copia") { copy(color) }
+        Button(NSLocalizedString("Copia", comment: "")) { copy(color) }
       }.card()
     } else {
       converter
@@ -110,23 +120,23 @@ struct Utilities: View {
   var converter: some View {
     let u = units[unit]
     return VStack(spacing: 14) {
-      Picker("Conversione", selection: $unit) {
+      Picker(NSLocalizedString("Conversione", comment: ""), selection: $unit) {
         ForEach(units.indices, id: \.self) { i in Text(units[i].0 + " ↔ " + units[i].1).tag(i) }
       }
       HStack {
-        TextField("Valore", text: $value).frame(width: 82)
+        TextField(NSLocalizedString("Valore", comment: ""), text: $value).frame(width: 82)
         Text(reverse ? u.1 : u.0)
         Button {
           reverse.toggle()
         } label: {
           Image(systemName: "arrow.left.arrow.right")
-        }.help("Inverti")
+        }.help(NSLocalizedString("Inverti", comment: ""))
         Spacer()
         if let x = Double(value.replacingOccurrences(of: ",", with: ".")), x.isFinite {
           let result = reverse ? (x - u.3) / u.2 : x * u.2 + u.3
           let formatted = result.formatted(.number.precision(.fractionLength(0...6)))
           Text(formatted + " " + (reverse ? u.0 : u.1)).lineLimit(1).minimumScaleFactor(0.7)
-          Button("Copia") { copy(formatted) }
+          Button(NSLocalizedString("Copia", comment: "")) { copy(formatted) }
         } else {
           Text("—")
         }

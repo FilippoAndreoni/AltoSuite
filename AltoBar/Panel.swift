@@ -61,7 +61,7 @@ struct Options: View {
   @ObservedObject var model: StateModel
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
-      Text("Nella barra dei menu").font(.headline)
+      Text(NSLocalizedString("Nella barra dei menu", comment: "")).font(.headline)
       LazyVGrid(
         columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 3), spacing: 10
       ) {
@@ -72,7 +72,9 @@ struct Options: View {
       }
       MenuStylePicker()
       HStack {
-        Toggle("Colori", isOn: $model.colors).onChange(of: model.colors) { _, v in
+        Toggle(NSLocalizedString("Colori", comment: ""), isOn: $model.colors).onChange(
+          of: model.colors
+        ) { _, v in
           defaults.set(v, forKey: "color")
           model.action("draw")
         }
@@ -86,7 +88,8 @@ struct Heading: View {
   var body: some View {
     HStack(spacing: 7) {
       Image(systemName: symbols[i]).foregroundStyle(hues[i])
-      Text(["CPU", "RAM", "Ventola", "Temperature"][i]).font(.headline)
+      Text(["CPU", "RAM", NSLocalizedString("Ventola", comment: ""), "Temperature"][i]).font(
+        .headline)
     }
   }
 }
@@ -113,8 +116,11 @@ struct MetricCard: View {
             .caption
           ).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
           Spacer(minLength: 0)
-          Picker("Dettaglio", selection: i == 0 ? $cpuRanking : $ramRanking) {
-            Text("Grafico").tag(false)
+          Picker(
+            NSLocalizedString("Dettaglio", comment: ""),
+            selection: i == 0 ? $cpuRanking : $ramRanking
+          ) {
+            Text(NSLocalizedString("Grafico", comment: "")).tag(false)
             Text("App").tag(true)
           }.labelsHidden().pickerStyle(.segmented).controlSize(.small).frame(width: 128)
         } else {
@@ -126,7 +132,11 @@ struct MetricCard: View {
       } else {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
           Text(r.value(i)).font(.system(size: 20, weight: .semibold, design: .rounded))
-          Text(i == 0 ? "in uso" : i == 1 ? "in uso" : "rpm").foregroundStyle(.secondary)
+          Text(
+            i == 0
+              ? NSLocalizedString("in uso", comment: "")
+              : i == 1 ? NSLocalizedString("in uso", comment: "") : "rpm"
+          ).foregroundStyle(.secondary)
           Spacer()
           Text(
             i == 0 ? degrees(r.temp) : i == 1 ? r.pressureText : "Max " + number(r.limit) + " rpm"
@@ -146,25 +156,28 @@ struct MetricCard: View {
         Spark(samples: model.history, i: i, large: true).frame(height: i == 2 ? 42 : 62)
         if i == 0 {
           HStack(spacing: 4) {
-            Text("\(r.cores.count) core").font(.caption2).foregroundStyle(.secondary)
+            Text(String(format: NSLocalizedString("%@ core", comment: ""), "\(r.cores.count)"))
+              .font(.caption2).foregroundStyle(.secondary)
             ForEach(r.cores.indices, id: \.self) { k in
               GeometryReader { g in
                 ZStack(alignment: .leading) {
                   Capsule().fill(hues[0].opacity(0.14))
                   Capsule().fill(hues[0]).frame(width: g.size.width * r.cores[k] / 100)
                 }
-              }.frame(height: 4).help("Core \(k+1) · " + number(r.cores[k]) + "%")
+              }.frame(height: 4).help(
+                String(format: NSLocalizedString("Core %@ · ", comment: ""), "\(k+1)")
+                  + number(r.cores[k]) + "%")
             }
           }
         } else if i == 1 {
           HStack {
-            Text("Cablata " + number(r.wired, 1) + " GB")
+            Text(NSLocalizedString("Cablata ", comment: "") + number(r.wired, 1) + " GB")
             Spacer()
-            Text("Compressa " + number(r.compressed, 1) + " GB")
+            Text(NSLocalizedString("Compressa ", comment: "") + number(r.compressed, 1) + " GB")
             Spacer()
-            Text("Swap " + number(r.swap, 1) + " GB")
+            Text(NSLocalizedString("Swap ", comment: "") + number(r.swap, 1) + " GB")
           }.font(.caption2).foregroundStyle(.secondary).help(
-            "Cablata " + number(r.wired, 1) + " GB")
+            NSLocalizedString("Cablata ", comment: "") + number(r.wired, 1) + " GB")
         } else {
           FanControls(fan: model.fan, r: r)
         }
@@ -223,10 +236,14 @@ struct Panel: View {
       } else if !state.compact && model.screen == 2 {
         Options(model: model)
         Divider()
-        Button("Apri Monitoraggio Attività") { model.action("monitor") }
+        Button(NSLocalizedString("Apri Monitoraggio Attività", comment: "")) {
+          model.action("monitor")
+        }
       } else {
         if !state.compact {
-          Text("ULTIMI 60 SECONDI").font(.caption2.bold()).tracking(1).foregroundStyle(.secondary)
+          Text(NSLocalizedString("ULTIMI 60 SECONDI", comment: "")).font(.caption2.bold()).tracking(
+            1
+          ).foregroundStyle(.secondary)
         }
         HStack(spacing: 8) {
           ForEach(0..<4, id: \.self) { i in DashboardTile(model: model, state: state, i: i) }
@@ -251,7 +268,7 @@ struct Panel: View {
               HStack {
                 Text("GPU  " + degrees(r.gpu))
                 Spacer()
-                Text("Batteria  " + degrees(r.batt))
+                Text(NSLocalizedString("Batteria  ", comment: "") + degrees(r.batt))
                 Spacer()
                 Text("Wi-Fi  " + degrees(r.wifi))
               }.font(.caption2).foregroundStyle(.secondary)
@@ -262,11 +279,15 @@ struct Panel: View {
       if !state.compact {
         Divider()
         HStack {
-          Text("Lettura locale · " + r.time.formatted(date: .omitted, time: .shortened))
-            .foregroundStyle(.secondary)
+          Text(
+            NSLocalizedString("Lettura locale · ", comment: "")
+              + r.time.formatted(date: .omitted, time: .shortened)
+          )
+          .foregroundStyle(.secondary)
           Spacer()
           SuiteButton()
-          Button("Esci") { NSApp.terminate(nil) }.buttonStyle(.plain)
+          Button(NSLocalizedString("Esci", comment: "")) { NSApp.terminate(nil) }.buttonStyle(
+            .plain)
         }.font(.caption)
       }
     }

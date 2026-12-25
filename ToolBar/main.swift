@@ -57,7 +57,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
   func applicationWillTerminate(_ note: Notification) { m.clearPastedImages() }
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
     if m.busy {
-      m.message = "Attendi la fine dell’esportazione"
+      m.message = NSLocalizedString("Attendi la fine dell’esportazione", comment: "")
       return .terminateCancel
     }
     return .terminateNow

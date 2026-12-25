@@ -60,7 +60,7 @@ final class History: ObservableObject {
         save()
       }
     } catch {
-      message = "Archivio locale non leggibile"
+      message = NSLocalizedString("Archivio locale non leggibile", comment: "")
       skip = true
     }
   }
@@ -76,7 +76,7 @@ final class History: ObservableObject {
         try data.write(to: file, options: .atomic)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
       }
-    } catch { message = "Errore di salvataggio locale" }
+    } catch { message = NSLocalizedString("Errore di salvataggio locale", comment: "") }
   }
   func prune() {
     let cutoff = Date().addingTimeInterval(-Double(days) * 86400)
@@ -103,7 +103,7 @@ final class History: ObservableObject {
   ) {
     count = board.changeCount
     guard !paused else {
-      if manual { message = "Attiva la cronologia per importare" }
+      if manual { message = NSLocalizedString("Attiva la cronologia per importare", comment: "") }
       return
     }
     message = ""
@@ -113,7 +113,7 @@ final class History: ObservableObject {
       "com.apple.passwords", "keychainaccess", "strongbox", "enpass", "com.apple.passbook",
     ]
     guard !blocked.contains(app), !exclusions.contains(where: app.contains) else {
-      if manual { message = "App esclusa" }
+      if manual { message = NSLocalizedString("App esclusa", comment: "") }
       return
     }
     let flags = [
@@ -122,7 +122,7 @@ final class History: ObservableObject {
       "com.apple.is-remote-clipboard-sensitive",
     ]
     guard Set(board.types?.map { $0.rawValue } ?? []).isDisjoint(with: flags) else {
-      if manual { message = "Appunto protetto o temporaneo" }
+      if manual { message = NSLocalizedString("Appunto protetto o temporaneo", comment: "") }
       return
     }
     var value: Clip?
@@ -154,11 +154,13 @@ final class History: ObservableObject {
         kind: "Immagine", symbol: "photo", image: data)
     }
     guard var c = value, board.changeCount == count else {
-      if manual { message = "Appunto non disponibile o non supportato" }
+      if manual {
+        message = NSLocalizedString("Appunto non disponibile o non supportato", comment: "")
+      }
       return
     }
     guard c.bytes <= 8 * 1024 * 1024 else {
-      message = "Appunto oltre 8 MB"
+      message = NSLocalizedString("Appunto oltre 8 MB", comment: "")
       return
     }
     var next = clips
@@ -169,19 +171,19 @@ final class History: ObservableObject {
     }
     while next.count >= 100 || next.reduce(c.bytes, { $0 + $1.bytes }) > 32 * 1024 * 1024 {
       guard let i = next.lastIndex(where: { !$0.star }) else {
-        message = "Archivio pieno di preferiti"
+        message = NSLocalizedString("Archivio pieno di preferiti", comment: "")
         return
       }
       next.remove(at: i)
     }
     clips = [c] + next
     save()
-    if manual { message = "Appunto importato" }
+    if manual { message = NSLocalizedString("Appunto importato", comment: "") }
   }
   func copy(_ c: Clip, plain: Bool = false) -> Bool {
     if !c.files.isEmpty && !c.files.allSatisfy({ FileManager.default.fileExists(atPath: $0.path) })
     {
-      message = "File spostato o eliminato"
+      message = NSLocalizedString("File spostato o eliminato", comment: "")
       return false
     }
     board.clearContents()
@@ -195,7 +197,23 @@ final class History: ObservableObject {
       if !plain, let rich = c.rich { board.setData(rich, forType: .rtf) }
     }
     count = board.changeCount
-    message = ok ? "Copiato · Incolla con ⌘V" : "Copia non riuscita"
+    message =
+      ok
+      ? NSLocalizedString("Copiato · Incolla con ⌘V", comment: "")
+      : NSLocalizedString("Copia non riuscita", comment: "")
     return ok
+  }
+}
+
+extension Clip {
+  var displayKind: String {
+    if files.count > 1 {
+      return String(format: NSLocalizedString("File · %@", comment: ""), String(files.count))
+    }
+    return NSLocalizedString(kind, comment: "")
+  }
+  var displayTitle: String {
+    guard image != nil, title.hasPrefix("Immagine · ") else { return title }
+    return NSLocalizedString("Immagine", comment: "") + title.dropFirst("Immagine".count)
   }
 }

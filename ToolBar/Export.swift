@@ -14,7 +14,7 @@ struct Options {
       AVAssetExportPresetHighestQuality,
     ][min(2, max(0, Int(videoLevel.rounded())))]
   }
-  var prefix = "File"
+  var prefix = NSLocalizedString("File", comment: "")
   var pages = "1"
   var edge = 1600
   var masks = [CGRect]()
@@ -149,7 +149,10 @@ enum Export {
                 domain: "ToolBar", code: 1,
                 userInfo: [
                   NSLocalizedDescriptionKey:
-                    "Indica pagine da 1 a \(doc.pageCount), ad esempio 1,3-5."
+                    String(
+                      format: NSLocalizedString(
+                        "Indica pagine da 1 a %@, ad esempio 1,3-5.", comment: ""),
+                      "\(doc.pageCount)")
                 ])
             }
             indices.append(contentsOf: a...b)
@@ -169,7 +172,12 @@ enum Export {
           }
         }
       }
-      if job != .split { try save(result, job == .extract ? "Pagine" : "Raccolta") }
+      if job != .split {
+        try save(
+          result,
+          job == .extract
+            ? NSLocalizedString("Pagine", comment: "") : NSLocalizedString("Raccolta", comment: ""))
+      }
     } else if job == .rename {
       let prefix = options.prefix.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !prefix.isEmpty, !prefix.contains("/"), !prefix.contains(":"), !prefix.hasPrefix(".")
@@ -213,7 +221,7 @@ enum Export {
             let filter = QuartzFilter(
               url: URL(fileURLWithPath: "/System/Library/Filters/Reduce File Size.qfilter"))
           else { throw CocoaError(.fileReadCorruptFile) }
-          let out = free(tmp, name + " ridotto.pdf")
+          let out = free(tmp, name + NSLocalizedString(" ridotto.pdf", comment: ""))
           guard
             pdf.write(
               to: out,
@@ -226,8 +234,10 @@ enum Export {
           staged.append(out)
         } else {
           let suffix: [Job: String] = [
-            .jpg: ".jpg", .heic: ".heic", .clean: " pulito.png", .shrink: " compresso.jpg",
-            .resize: " ridotto.png", .ocr: ".txt", .webp: ".webp", .mask: " oscurato.png",
+            .jpg: ".jpg", .heic: ".heic", .clean: NSLocalizedString(" pulito.png", comment: ""),
+            .shrink: NSLocalizedString(" compresso.jpg", comment: ""),
+            .resize: NSLocalizedString(" ridotto.png", comment: ""), .ocr: ".txt", .webp: ".webp",
+            .mask: NSLocalizedString(" oscurato.png", comment: ""),
           ]
           let out = free(tmp, name + (suffix[job] ?? ".png"))
           try autoreleasepool {
@@ -251,7 +261,10 @@ enum Export {
               guard !text.isEmpty else {
                 throw NSError(
                   domain: "ToolBar", code: 2,
-                  userInfo: [NSLocalizedDescriptionKey: "Nessun testo riconosciuto"])
+                  userInfo: [
+                    NSLocalizedDescriptionKey: NSLocalizedString(
+                      "Nessun testo riconosciuto", comment: "")
+                  ])
               }
               try text.write(to: out, atomically: true, encoding: .utf8)
               return

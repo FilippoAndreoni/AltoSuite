@@ -22,7 +22,8 @@ struct SpeedTile: View {
   var body: some View {
     VStack(alignment: .leading, spacing: small ? 5 : 9) {
       Label(
-        download ? "DOWNLOAD" : "UPLOAD",
+        download
+          ? NSLocalizedString("DOWNLOAD", comment: "") : NSLocalizedString("UPLOAD", comment: ""),
         systemImage: download ? "arrow.down.left" : "arrow.up.right"
       ).font(.caption.bold()).tracking(0.65).foregroundStyle(tint)
       Text(amount(download ? flow.down : flow.up, rate: true, bits: bits)).font(
@@ -102,11 +103,14 @@ struct Panel: View {
             Text(ip).lineLimit(1).truncationMode(.middle)
             Image(systemName: copied == title ? "checkmark" : "doc.on.doc").foregroundStyle(brand)
           }
-        }.help("Copia indirizzo").buttonStyle(.plain)
-      } else if title == "IP pubblico" {
-        Button(m.busy == "ip" ? "Ricerca…" : "Mostra") { m.test("ip") }.buttonStyle(.plain)
+        }.help(NSLocalizedString("Copia indirizzo", comment: "")).buttonStyle(.plain)
+      } else if title == NSLocalizedString("IP pubblico", comment: "") {
+        Button(
+          m.busy == "ip"
+            ? NSLocalizedString("Ricerca…", comment: "") : NSLocalizedString("Mostra", comment: "")
+        ) { m.test("ip") }.buttonStyle(.plain)
           .foregroundStyle(brand).disabled(!m.busy.isEmpty || m.id.isEmpty).help(
-            "Chiede l’indirizzo a ipify")
+            NSLocalizedString("Chiede l’indirizzo a ipify", comment: ""))
       } else {
         Text("—")
       }
@@ -127,37 +131,53 @@ struct Panel: View {
       if let channel = m.wifi.channel {
         HStack {
           if let band = m.wifi.band { Text(band) }
-          Text("Canale \(channel)")
+          Text(String(format: NSLocalizedString("Canale %@", comment: ""), "\(channel)"))
           Spacer()
-          if let link = m.wifi.link { Text("Link  \(value(link,0)) Mb/s") }
+          if let link = m.wifi.link {
+            Text(
+              String(format: NSLocalizedString("Link  %@ Mb/s", comment: ""), "\(value(link,0))"))
+          }
         }.font(.caption).foregroundStyle(.secondary)
       }
       Divider()
-      address("IP locale", m.local)
-      address("IP pubblico", m.external)
+      address(NSLocalizedString("IP locale", comment: ""), m.local)
+      address(NSLocalizedString("IP pubblico", comment: ""), m.external)
     }.card()
   }
   var diagnostics: some View {
     VStack(alignment: .leading, spacing: 9) {
       HStack {
-        Label(m.ping ?? "Latenza", systemImage: "waveform.path.ecg").fontWeight(.medium)
+        Label(m.ping ?? NSLocalizedString("Latenza", comment: ""), systemImage: "waveform.path.ecg")
+          .fontWeight(.medium)
         Spacer()
-        Button(m.busy == "ping" ? "Misuro…" : "Ping") { m.test("ping") }.help(
-          "Tre richieste a 1.1.1.1")
-        Button(m.busy == "speed" ? "In corso…" : "Speed test") { speedConfirm = true }
+        Button(m.busy == "ping" ? NSLocalizedString("Misuro…", comment: "") : "Ping") {
+          m.test("ping")
+        }.help(
+          NSLocalizedString("Tre richieste a 1.1.1.1", comment: ""))
+        Button(
+          m.busy == "speed"
+            ? NSLocalizedString("In corso…", comment: "")
+            : NSLocalizedString("Speed test", comment: "")
+        ) { speedConfirm = true }
       }.disabled(!m.busy.isEmpty || m.id.isEmpty)
       if let s = m.speed {
         Text("↓ \(value(s.down)) Mb/s     ↑ \(value(s.up)) Mb/s").font(.callout.weight(.medium))
           .foregroundStyle(brand)
       }
-      Text("Ping via Cloudflare · Test di velocità via Apple").font(.caption).foregroundStyle(
+      Text(NSLocalizedString("Ping via Cloudflare · Test di velocità via Apple", comment: "")).font(
+        .caption
+      ).foregroundStyle(
         .secondary)
-    }.card().alert("Avviare il test di velocità?", isPresented: $speedConfirm) {
-      Button("Annulla", role: .cancel) {}
-      Button("Avvia test") { m.test("speed") }
+    }.card().alert(
+      NSLocalizedString("Avviare il test di velocità?", comment: ""), isPresented: $speedConfirm
+    ) {
+      Button(NSLocalizedString("Annulla", comment: ""), role: .cancel) {}
+      Button(NSLocalizedString("Avvia test", comment: "")) { m.test("speed") }
     } message: {
       Text(
-        "Il test usa networkQuality di Apple e può consumare molti dati. Il traffico verrà incluso nei consumi."
+        NSLocalizedString(
+          "Il test usa networkQuality di Apple e può consumare molti dati. Il traffico verrà incluso nei consumi.",
+          comment: "")
       )
     }
   }
@@ -167,16 +187,20 @@ struct Panel: View {
     let rows = !state.presented ? [] : (live ? m.apps : m.history.sum(m.period, now: m.now))
     let format: (Double) -> String = { amount($0, rate: live, bits: live && bits) }
     return VStack(alignment: .leading, spacing: 12) {
-      Picker("Periodo", selection: $m.period) {
-        Text("Ora").tag(0)
-        Text("Oggi").tag(1)
-        Text("7 giorni").tag(7)
-        Text("30 giorni").tag(30)
+      Picker(NSLocalizedString("Periodo", comment: ""), selection: $m.period) {
+        Text(NSLocalizedString("Ora", comment: "")).tag(0)
+        Text(NSLocalizedString("Oggi", comment: "")).tag(1)
+        Text(NSLocalizedString("7 giorni", comment: "")).tag(7)
+        Text(NSLocalizedString("30 giorni", comment: "")).tag(30)
       }.pickerStyle(.segmented).labelsHidden()
       VStack(alignment: .leading, spacing: 9) {
         HStack(alignment: .firstTextBaseline) {
           Text(format(f.total)).font(.system(size: 24, weight: .semibold, design: .rounded))
-          Text(live ? "in totale" : "totali").foregroundStyle(.secondary)
+          Text(
+            live
+              ? NSLocalizedString("in totale", comment: "")
+              : NSLocalizedString("totali", comment: "")
+          ).foregroundStyle(.secondary)
         }
         GeometryReader { g in
           Capsule().fill(brand.opacity(0.24)).overlay(alignment: .leading) {
@@ -189,15 +213,20 @@ struct Panel: View {
           Text("↑ " + format(f.up))
         }.font(.callout.weight(.medium))
       }.card()
-      section(live ? "APP ATTIVE" : "CONSUMI PER APP")
+      section(
+        live
+          ? NSLocalizedString("APP ATTIVE", comment: "")
+          : NSLocalizedString("CONSUMI PER APP", comment: ""))
       ZStack {
         if rows.isEmpty {
           Text(
             m.unavailable
-              ? "Traffico per app non disponibile"
+              ? NSLocalizedString("Traffico per app non disponibile", comment: "")
               : live
-                ? (m.scanning ? "Misurazione…" : "Nessun traffico rilevato")
-                : "In attesa dei primi consumi"
+                ? (m.scanning
+                  ? NSLocalizedString("Misurazione…", comment: "")
+                  : NSLocalizedString("Nessun traffico rilevato", comment: ""))
+                : NSLocalizedString("In attesa dei primi consumi", comment: "")
           ).foregroundStyle(.secondary)
         } else {
           ScrollView {
@@ -215,7 +244,9 @@ struct Panel: View {
         }
       }.frame(height: 120).card()
       Text(
-        "Totale sulla rete attiva. Le stime per app includono tutte le interfacce e possono differire dal totale."
+        NSLocalizedString(
+          "Totale sulla rete attiva. Le stime per app includono tutte le interfacce e possono differire dal totale.",
+          comment: "")
       ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }.onAppear { m.scanApps() }.onChange(of: m.period) { _, _ in
       m.apps = []
@@ -224,19 +255,23 @@ struct Panel: View {
   }
   var settings: some View {
     VStack(alignment: .leading, spacing: 12) {
-      section("BARRA DEI MENU")
+      section(NSLocalizedString("BARRA DEI MENU", comment: ""))
       MenuStylePicker()
-      Picker("Velocità", selection: $bits) {
-        Text("Byte/s").tag(false)
-        Text("Bit/s").tag(true)
+      Picker(NSLocalizedString("Velocità", comment: ""), selection: $bits) {
+        Text(NSLocalizedString("Byte/s", comment: "")).tag(false)
+        Text(NSLocalizedString("Bit/s", comment: "")).tag(true)
       }.pickerStyle(.segmented)
       AppPreferences()
       Divider()
       Text(
-        "NetBar conserva sul Mac nomi e consumi giornalieri delle app per 30 giorni. Nessun sito o indirizzo IP viene salvato."
+        NSLocalizedString(
+          "NetBar conserva sul Mac nomi e consumi giornalieri delle app per 30 giorni. Nessun sito o indirizzo IP viene salvato.",
+          comment: "")
       ).fixedSize(horizontal: false, vertical: true)
       Text(
-        "Mostra IP pubblico usa ipify. Ping contatta 1.1.1.1. Il test di Apple può consumare molti dati."
+        NSLocalizedString(
+          "Mostra IP pubblico usa ipify. Ping contatta 1.1.1.1. Il test di Apple può consumare molti dati.",
+          comment: "")
       ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
   }
@@ -256,9 +291,11 @@ struct Panel: View {
         BarTabs(selection: $m.tab)
         if m.tab == 0 {
           HStack {
-            section("ULTIMI 60 SECONDI")
+            section(NSLocalizedString("ULTIMI 60 SECONDI", comment: ""))
             Spacer()
-            Text("Oggi  " + amount(m.ledger.sum(1, now: m.now).total)).font(.caption)
+            Text(
+              NSLocalizedString("Oggi  ", comment: "") + amount(m.ledger.sum(1, now: m.now).total)
+            ).font(.caption)
               .foregroundStyle(.secondary)
           }
           tiles
@@ -275,11 +312,14 @@ struct Panel: View {
           Circle().fill(m.id.isEmpty ? Color.secondary : brand).frame(width: 6, height: 6)
           Text(
             m.id.isEmpty
-              ? "Offline" : "Lettura locale · " + m.now.formatted(date: .omitted, time: .shortened)
+              ? NSLocalizedString("Offline", comment: "")
+              : NSLocalizedString("Lettura locale · ", comment: "")
+                + m.now.formatted(date: .omitted, time: .shortened)
           ).foregroundStyle(.secondary)
           Spacer()
           SuiteButton()
-          Button("Esci") { NSApp.terminate(nil) }.buttonStyle(.plain)
+          Button(NSLocalizedString("Esci", comment: "")) { NSApp.terminate(nil) }.buttonStyle(
+            .plain)
         }.font(.caption)
       }
     }.onChange(of: m.tab) { _, v in if v != 1 { m.apps = [] } }
