@@ -22,7 +22,13 @@
   border-radius: 50%;
   vertical-align: middle;
 }
+/* Reserve a stable desktop for both the menu and the floating panel.
+   Wrapped menu rows take space from the panel, never from the landscape. */
 #desktop {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 630px;
   font-variant-numeric: tabular-nums;
   color: #f5f5f6;
 }
@@ -31,7 +37,7 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  margin: auto;
+  width: 100%;
   background: linear-gradient(#2b2e3eed, #191a25f5);
   padding: 4px 10px;
   border: 1px solid #fff5;
@@ -116,10 +122,11 @@
 #stage {
   position: relative;
   padding-top: 11px;
-  min-height: 523px;
+  min-height: 0;
 }
 #panel {
   position: relative;
+  max-height: 100%;
   width: min(385px, 100%);
   text-align: left;
   background: #201f24f7;
@@ -138,6 +145,21 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+#panel > :not(.panel-body) {
+  flex-shrink: 0;
+}
+#panel .panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  overflow: auto;
+  scrollbar-width: thin;
+  margin: -4px;
+  padding: 4px;
+}
+#panel .panel-body > :not(.list, .files) {
+  flex-shrink: 0;
 }
 #panel:before {
   content: '';
@@ -500,6 +522,9 @@ article .preview,
 article .logo {
   pointer-events: none;
 }
+@media (min-width: 721px) and (max-width: 1050px) {
+  #desktop { height: 666px; }
+}
 @media (max-width: 930px) {
   [data-mode='mid'] #statusbar :is(.finder, .clock) {
     display: none;
@@ -543,8 +568,8 @@ article .logo {
   #panel {
     padding: 14px 12px;
   }
-  #stage {
-    min-height: 514px;
+  #desktop {
+    height: 686px;
   }
 }
 @media (max-width: 510px) {
@@ -588,6 +613,7 @@ article .logo {
   }
 }
 @media (max-width: 370px) {
+  #desktop { height: 782px; }
   #panel .heading button {
     min-width: 20px;
     padding: 2px;

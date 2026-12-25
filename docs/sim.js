@@ -606,8 +606,9 @@
     panel.innerHTML =
       title +
       (compact ? '' : seg('tab', [...tabs[i], 'Impostazioni'], tab)) +
+      '<div class="panel-body">' +
       body +
-      '<div class="bottom"><span role="status">' +
+      '</div><div class="bottom"><span role="status">' +
       (state.notice[i] || status) +
       '</span>' +
       (i === 2 ? btn('privacy', T(state.private ? 'Riprendi' : 'Pausa')) : '') +
