@@ -1,7 +1,6 @@
 const $ = s => document.querySelector(s);
 const all = s => Array.from(document.querySelectorAll(s));
 const choose = $('select');
-const themes = all('[data-theme]');
 const params = new URLSearchParams(location.search);
 function saved(key) {
   try {return params.get(key) || localStorage.getItem('alto.'+key)} catch {return params.get(key)}
@@ -12,17 +11,11 @@ function save(key, val) {
   url.searchParams.set(key,val);
   history.replaceState(null,'',url);
 }
-function style(name) {
-  document.body.dataset.style=name;
-  themes.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.theme===name)));
+if (params.has('style')) {
+  const clean = new URL(location.href);
+  clean.searchParams.delete('style');
+  history.replaceState(null, '', clean);
 }
-themes.forEach(t=>t.onclick=()=>{
-  style(t.dataset.theme);
-  save('style',t.dataset.theme);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    $('main').animate([{opacity:.55,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
-});
-style(themes.find(t=>t.dataset.theme===saved('style'))?.dataset.theme || 'alba');
 all('article .preview').forEach(p=>{
   const copy=p.cloneNode(true);
   $('.bar').append(copy);
@@ -109,10 +102,10 @@ const translations={
   ]
 };
 const ui={
- it:['Scarica','Lingua','Stile del sito','Formato anteprime','Mac rilevato'],
- en:['Download','Language','Site style','Preview size','Detected Mac'],
- fr:['Télécharger','Langue','Style du site','Format des aperçus','Mac détecté'],
- de:['Laden','Sprache','Website-Stil','Vorschauformat','Erkannter Mac']
+ it:['Scarica','Lingua','Formato anteprime','Mac rilevato'],
+ en:['Download','Language','Preview size','Detected Mac'],
+ fr:['Télécharger','Langue','Format des aperçus','Mac détecté'],
+ de:['Laden','Sprache','Vorschauformat','Erkannter Mac']
 };
 let chip='';
 const examples={
@@ -122,7 +115,7 @@ const examples={
   de:['12 Kopien · 3 Dateien','4 Dateien · 2 markiert']
 };
 function translate(lang){
- const t=translations[lang], [download,language,theme,format,detected]=ui[lang];
+ const t=translations[lang], [download,language,format,detected]=ui[lang];
  document.documentElement.lang=lang;
  for(const [i,name] of ['ClipBar','ToolBar'].entries()){
    all('img.wide[src*="'+name+'"]').forEach(img=>{
@@ -148,7 +141,6 @@ function translate(lang){
  document.title='AltoSuite · '+t[0];
  $('meta[name=description]').content=t[1];
  choose.setAttribute('aria-label',language);
- $('nav').setAttribute('aria-label',theme);
  $('legend').textContent=format;
  $('#chip').textContent=chip ? detected+' · '+chip : 'Apple Silicon + Intel';
  all('article').forEach(a=>{
