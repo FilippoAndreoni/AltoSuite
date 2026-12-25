@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
 <channel><title>NetBar</title><item>
-<title>NetBar 0.2.1</title>
-<sparkle:version>5</sparkle:version>
-<sparkle:shortVersionString>0.2.1</sparkle:shortVersionString>
+<title>NetBar 1.3.0</title>
+<sparkle:version>8</sparkle:version>
+<sparkle:shortVersionString>1.3.0</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v0.4.1-beta.1/NetBar-0.2.1.dmg" length="2136358" type="application/octet-stream" sparkle:edSignature="amU/acH6q8meFtwO82RwhBh2MtjwRNVjr5UmD5vElFzImV/TjVN8jdVqhU5bzTD9O5nIxq2ta5Jc0HKlWwC/BQ=="/>
+<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v1.4.1-beta.1/NetBar-1.3.0.dmg" length="2214044" type="application/octet-stream" sparkle:edSignature="qoDOIg+wuVdrMXJ16FVtsdx3WJmEJQHdeyre7HraTeyWkHrHcLqQrN9znCngS0gREuMISqXPfdqojNIQ4M9sAA=="/>
 </item></channel></rss>
