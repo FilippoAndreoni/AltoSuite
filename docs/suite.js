@@ -48,12 +48,12 @@ const translations={
     'One Developer ID signed, Apple-notarized DMG for Apple Silicon and Intel. Chip detection runs in your browser. Testing on a physical Intel Mac is pending.',
     'Launch at login and automatic updates are on by default. Change them in Alto Suite. Reopen the dashboard with the grid button in any bar or launch Alto Suite again from Applications.',
     'Features, requirements and privacy',
-    '<b>StatBar</b> shows the sensors available on your Mac. CPU percentages use total Mac capacity. CPU and memory rankings update only while visible. Experimental manual fan control is limited to the 13-inch 2020 MacBook Pro M1 with one fan.',
+    '<b>StatBar</b> shows the sensors available on your Mac. CPU percentages use total Mac capacity. CPU and memory rankings update only while visible. Experimental manual fan control is limited to the 13-inch 2020 MacBook Pro M1 with one fan. Allow StatFan to run in the background once in System Settings. The fan returns to automatic mode after 10 minutes.',
     '<b>TokenBar</b> reads local logs. Sign in to Codex or Claude Code in the corresponding command-line tool to update quotas. Either one works.',
     '<b>ClipBar</b> starts paused. Enable history to save copies locally. Pause before copying sensitive data. The shelf clears when you quit.',
     '<b>NetBar</b> keeps app names, identifiers and daily usage on your Mac for 30 days, starting at first launch. App estimates include all interfaces. Ping, public IP and speed tests contact Cloudflare, ipify and Apple respectively, only on request.',
     '<b>ToolBar</b> processes files locally and saves new copies. Estimates for long videos use a sample.',
-    'Beta 2.0.3 · Release notes ↗'
+    'Beta 2.0.8 · Release notes ↗'
   ],
   fr:[
     'Votre Mac en un clin d’œil.','Cinq barres dans une app gratuite. Activez celles dont vous avez besoin.',
@@ -69,12 +69,12 @@ const translations={
     'Un seul DMG signé avec Developer ID et notarié par Apple pour les Mac Apple Silicon et Intel. La détection se fait dans le navigateur. Les tests sur un Mac Intel physique restent à réaliser.',
     'Le lancement à la connexion et les mises à jour automatiques sont activés par défaut. Modifiez ces options dans Alto Suite. Utilisez le bouton en forme de grille dans une barre ou rouvrez Alto Suite depuis Applications.',
     'Fonctions, configuration et confidentialité',
-    '<b>StatBar</b> affiche les capteurs disponibles. Les pourcentages CPU sont rapportés à la capacité totale du Mac. Les classements CPU et RAM sont actualisés uniquement à l’écran. Le contrôle manuel expérimental du ventilateur est réservé au MacBook Pro M1 13 pouces de 2020 à un ventilateur.',
+    '<b>StatBar</b> affiche les capteurs disponibles. Les pourcentages CPU sont rapportés à la capacité totale du Mac. Les classements CPU et RAM sont actualisés uniquement à l’écran. Le contrôle manuel expérimental du ventilateur est réservé au MacBook Pro M1 13 pouces de 2020 à un ventilateur. Autorisez une fois StatFan à fonctionner en arrière-plan dans Réglages Système. Le ventilateur repasse en mode automatique au bout de 10 minutes.',
     '<b>TokenBar</b> lit les journaux locaux. Connectez-vous à Codex ou Claude Code dans le terminal pour actualiser les quotas. Un seul outil suffit.',
     '<b>ClipBar</b> démarre en pause. Activez l’historique pour enregistrer les copies sur le Mac. Suspendez-le avant de copier des données sensibles. Le dépôt se vide à la fermeture.',
     '<b>NetBar</b> conserve sur le Mac les noms, identifiants et volumes quotidiens par app pendant 30 jours à partir du premier lancement. Les estimations incluent toutes les interfaces. Ping, IP publique et test de débit contactent respectivement Cloudflare, ipify et Apple à votre demande.',
     '<b>ToolBar</b> traite les fichiers localement et crée des copies. Les estimations des vidéos longues utilisent un échantillon.',
-    'Bêta 2.0.3 · Notes de version ↗'
+    'Bêta 2.0.8 · Notes de version ↗'
   ],
   de:[
     'Dein Mac auf einen Blick.','Fünf Menüleisten-Tools in einer kostenlosen App. Aktiviere nur die, die du brauchst.',
@@ -90,12 +90,12 @@ const translations={
     'Ein mit Developer ID signiertes und von Apple notarisiertes DMG für Apple Silicon und Intel. Dein Browser erkennt den Chip lokal. Der Test auf einem Intel-Mac steht noch aus.',
     'Automatische Updates und der Start bei der Anmeldung sind voreingestellt. Ändere sie in Alto Suite. Öffne die Übersicht über das Rastersymbol in einem Tool oder starte Alto Suite erneut aus Programme.',
     'Funktionen, Voraussetzungen und Datenschutz',
-    '<b>StatBar</b> zeigt die verfügbaren Sensoren. CPU-Prozente beziehen sich auf die Gesamtkapazität des Mac. Die CPU- und RAM-Listen werden nur aktualisiert, wenn sie sichtbar sind. Die experimentelle Lüftersteuerung ist auf das MacBook Pro M1 von 2020 mit 13 Zoll und einem Lüfter beschränkt.',
+    '<b>StatBar</b> zeigt die verfügbaren Sensoren. CPU-Prozente beziehen sich auf die Gesamtkapazität des Mac. Die CPU- und RAM-Listen werden nur aktualisiert, wenn sie sichtbar sind. Die experimentelle Lüftersteuerung ist auf das MacBook Pro M1 von 2020 mit 13 Zoll und einem Lüfter beschränkt. Erlaube StatFan einmalig in den Systemeinstellungen, im Hintergrund zu laufen. Nach 10 Minuten wechselt der Lüfter zurück in den Automatikmodus.',
     '<b>TokenBar</b> liest lokale Protokolle. Melde dich für die Kontingente im Terminal bei Codex oder Claude Code an. Ein Tool reicht aus.',
     '<b>ClipBar</b> startet pausiert. Aktiviere den Verlauf für lokale Kopien und pausiere ihn vor dem Kopieren sensibler Daten. Die Ablage wird beim Beenden geleert.',
     '<b>NetBar</b> speichert ab dem ersten Start App-Namen, Kennungen und Tageswerte 30 Tage auf dem Mac. Die Schätzungen umfassen alle Schnittstellen. Ping, öffentliche IP und Geschwindigkeitstest kontaktieren nur auf Anfrage Cloudflare, ipify bzw. Apple.',
     '<b>ToolBar</b> verarbeitet Dateien lokal und erstellt Kopien. Schätzungen für lange Videos beruhen auf einer Stichprobe.',
-    'Beta 2.0.3 · Versionshinweise ↗'
+    'Beta 2.0.8 · Versionshinweise ↗'
   ]
 };
 const ui={
@@ -114,6 +114,7 @@ const examples={
 const messages={
  it:{share:'Condividi Alto Suite',copied:'Link copiato',copy:'Copia il link'},
  en:{
+  "phase": "In development", "remote": "Control your Mac from your iPhone. See your desktop live, move the pointer and type with your phone’s keyboard. Open Spotlight or switch apps with a tap.", "remoteNote": "Requires separate Mac and iPhone apps and a local Wi-Fi connection. Not included in Alto Suite.",
   license:'License',give:'Support the project',terms:'PayPal · One-time contribution · Choose any amount',
   light:'Lightweight, even with all five bars.',download:'Download',disk:'Installed app',ram:'Average RAM',cpu:'Average total CPU share',
   test:'Alto Suite 2.0.1 on an 8-core MacBook Pro M1. We measured the main process for 2 minutes with all five bars running in the background. Usage varies by Mac and activity.',
@@ -121,6 +122,7 @@ const messages={
   share:'Share Alto Suite',copied:'Link copied',copy:'Copy the link'
  },
  fr:{
+  "phase": "En développement", "remote": "Pilotez votre Mac depuis votre iPhone. Affichez le bureau en direct, déplacez le pointeur et saisissez du texte avec le clavier du téléphone. Touchez un bouton pour ouvrir Spotlight ou changer d’app.", "remoteNote": "Nécessite deux apps distinctes pour Mac et iPhone et une connexion Wi-Fi locale. RemoteBar est séparée d’Alto Suite.",
   license:'Licence',give:'Soutenir le projet',terms:'PayPal · Soutien ponctuel · Montant libre',
   light:'Légère, même avec les cinq barres.',download:'À télécharger',disk:'App installée',ram:'RAM moyenne',cpu:'Part moyenne du CPU',
   test:'Alto Suite 2.0.1 sur MacBook Pro M1 à 8 cœurs. Mesure du processus principal pendant 2 minutes avec les cinq barres actives en arrière-plan. Les résultats varient selon le Mac et son utilisation.',
@@ -128,6 +130,7 @@ const messages={
   share:'Partager Alto Suite',copied:'Lien copié',copy:'Copier le lien'
  },
  de:{
+  "phase": "In Entwicklung", "remote": "Steuere deinen Mac vom iPhone aus. Sieh deinen Schreibtisch live, bewege den Zeiger und tippe auf der iPhone-Tastatur. Mit einem Fingertipp öffnest du Spotlight oder wechselst die App.", "remoteNote": "Erfordert separate Apps für Mac und iPhone und eine lokale WLAN-Verbindung. Nicht in Alto Suite enthalten.",
   license:'Lizenz',give:'Projekt unterstützen',terms:'PayPal · Einmaliger Beitrag · Freier Betrag',
   light:'Schlank, auch mit allen fünf Tools.',download:'Download',disk:'Installierte App',ram:'RAM im Schnitt',cpu:'Ø Anteil an der Gesamt-CPU',
   test:'Alto Suite 2.0.1 auf einem MacBook Pro M1 mit 8 Kernen. Wir haben den Hauptprozess 2 Minuten lang mit allen fünf Tools im Hintergrund gemessen. Die Werte variieren je nach Mac und Nutzung.',

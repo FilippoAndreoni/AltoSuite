@@ -6,7 +6,7 @@
 <title>Alto Suite · Il Mac, a colpo d’occhio.</title>
 <meta name="description" content="Scarica StatBar, TokenBar, ClipBar, NetBar e ToolBar. Una sola app gratuita per macOS, compatibile con Apple Silicon e Intel.">
 <link rel="icon" href="mark.svg?v=203">
-<link rel="stylesheet" href="suite.css?v=208">
+<link rel="stylesheet" href="suite.css?v=211">
 <link rel="stylesheet" href="sim.css?v=209">
 <script src="chip.js?v=2" defer></script>
 </head>
@@ -19,7 +19,7 @@
 <section class="hero">
 <div class="intro"><h1>Il Mac, a colpo d’occhio.</h1>
 <p>Cinque barre in un’unica app gratuita. Attiva solo quelle che ti servono.</p>
-<a class="get primary" aria-label="Scarica Alto Suite per Mac" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.3-beta.1/AltoSuite-2.0.3.dmg"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg> Scarica Alto Suite</a></div>
+<a class="get primary" aria-label="Scarica Alto Suite per Mac" href="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v2.0.8-beta.1/AltoSuite-2.0.8.dmg"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg> Scarica Alto Suite</a></div>
 <div id="sim">
 <fieldset><legend>Formato anteprime</legend><i class="thumb" aria-hidden="true"></i>
 <label><input name="format" value="wide" type="radio"><span>Estesa</span></label>
@@ -67,6 +67,15 @@
 
 </section>
 <p class="note">Anteprime con dati di esempio. Puoi scegliere un formato diverso per ogni barra e riordinare le icone con ⌘ + trascinamento.</p>
+<section class="remote-preview" id="remotebar" aria-labelledby="remote-title">
+ <img src="remote.png" width="192" height="192" loading="lazy" alt="">
+ <div>
+  <span class="phase" data-copy="phase">In sviluppo</span>
+  <h2 id="remote-title">RemoteBar</h2>
+  <p data-copy="remote">Controlla il Mac dall’iPhone. Guarda la scrivania in diretta, muovi il puntatore e scrivi con la tastiera del telefono. Puoi anche aprire Spotlight o cambiare app con un tocco.</p>
+  <small data-copy="remoteNote">Richiede due app separate per Mac e iPhone e una connessione Wi-Fi locale. Non è inclusa in Alto Suite.</small>
+ </div>
+</section>
 <section id="leggera" class="footprint" aria-labelledby="light-title">
  <svg class="moon" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
   <path d="M37 5A26 26 0 1 0 58 43 23 23 0 0 1 37 5Z"/>
@@ -74,7 +83,7 @@
  </svg>
  <h2 id="light-title" data-copy="light">Leggera, anche con tutte e cinque.</h2>
  <dl>
-  <div><dt data-copy="download">Da scaricare</dt><dd><span data-size="4.8">4,8</span> <span class="unit">MB</span></dd></div>
+  <div><dt data-copy="download">Da scaricare</dt><dd><span data-size="4.6">4,6</span> <span class="unit">MB</span></dd></div>
   <div><dt data-copy="disk">App installata</dt><dd><span data-size="13">13</span> <span class="unit">MB</span></dd></div>
   <div><dt data-copy="ram">RAM media</dt><dd><span data-size="53">53</span> <span class="unit">MB</span></dd></div>
   <div><dt data-copy="cpu">CPU media sul totale</dt><dd><span data-size="0.28">0,28</span><span class="unit">%</span></dd></div>
@@ -86,7 +95,7 @@
 <p>Un solo DMG per Apple Silicon e Intel, firmato con Developer ID e autenticato da Apple. Il rilevamento del chip avviene nel browser. La prova su un Mac Intel fisico è ancora da effettuare.</p>
 <p>Avvio al login e aggiornamenti automatici sono attivi di default. Puoi cambiarli in Alto Suite. Per riaprire il pannello usa l’icona a griglia in una barra o riapri Alto Suite da Applicazioni.</p></details>
 <details><summary>Funzioni, requisiti e privacy</summary>
-<p><b>StatBar</b> mostra i sensori disponibili sul tuo modello. La CPU per app è una percentuale della capacità totale del Mac. Le classifiche CPU e RAM si aggiornano solo quando le guardi. Il controllo manuale della ventola è sperimentale e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola.</p>
+<p><b>StatBar</b> mostra i sensori disponibili sul tuo modello. La CPU per app è una percentuale della capacità totale del Mac. Le classifiche CPU e RAM si aggiornano solo quando le guardi. Il controllo manuale della ventola è sperimentale e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola. Per usarlo, autorizza StatFan una volta nelle Impostazioni di Sistema tra le attività in background. Dopo 10 minuti la ventola torna in automatico.</p>
 <p><b>TokenBar</b> legge i registri locali. Per aggiornare le quote accedi a Codex o Claude Code nel rispettivo programma da terminale. Ne basta uno.</p>
 <p><b>ClipBar</b> inizia in pausa. Attiva la cronologia per salvare le copie in locale e sospendila prima di copiare dati sensibili. Il deposito si svuota all’uscita.</p>
 <p><b>NetBar</b> conserva sul Mac nomi, identificativi e consumi giornalieri delle app per 30 giorni. Lo storico parte dal primo avvio della nuova versione. Le stime per app includono tutte le interfacce. Solo su richiesta, le funzioni di ping, IP pubblico e test di velocità contattano rispettivamente Cloudflare, ipify e Apple.</p>
@@ -108,5 +117,5 @@
  </div>
 </section>
 </main>
-<footer><span>Alto Suite · Filippo Andreoni</span><a href="AltoSuite-License.txt" data-copy="license">Licenza d’uso</a><a class="notes" href="https://github.com/FilippoAndreoni/AltoSuite/releases/tag/v2.0.3-beta.1">Beta 2.0.3 · Note di versione ↗</a></footer>
-<script src="suite.js?v=210" defer></script><script src="words.js?v=208" defer></script><script src="sim.js?v=209" defer></script></body></html>
+<footer><span>Alto Suite · Filippo Andreoni</span><a href="AltoSuite-License.txt" data-copy="license">Licenza d’uso</a><a class="notes" href="https://github.com/FilippoAndreoni/AltoSuite/releases/tag/v2.0.8-beta.1">Beta 2.0.8 · Note di versione ↗</a></footer>
+<script src="suite.js?v=211" defer></script><script src="words.js?v=208" defer></script><script src="sim.js?v=209" defer></script></body></html>
