@@ -28,7 +28,10 @@ all('article .preview').forEach(p=>{
   $('.bar').append(copy);
   for(const img of p.children){
     function measure(){
-      for(const node of [p,copy]) node.style.setProperty('--'+img.className,img.naturalWidth/2+'px');
+      for(const node of [p,copy]) {
+        if (img.className === 'wide' && node.querySelector('.example')) continue;
+        node.style.setProperty('--'+img.className,img.naturalWidth/2+'px');
+      }
     }
     if(img.complete) measure(); else img.onload=measure;
   }
@@ -60,7 +63,7 @@ const translations={
     '<b>ClipBar</b> starts paused. Enable history to save copies locally. Pause before copying sensitive data. The shelf clears when you quit.',
     '<b>NetBar</b> keeps app names, identifiers and daily usage on your Mac for 30 days, starting at first launch. App estimates include all interfaces. Ping, public IP and speed tests contact Cloudflare, ipify and Apple respectively, only on request.',
     '<b>ToolBar</b> processes files locally and saves new copies. Estimates for long videos use a sample.',
-    'Beta 1.4.1 · Release notes ↗'
+    'Beta 1.4.2 · Release notes ↗'
   ],
   fr:[
     'Votre Mac en un clin d’œil.','Cinq apps gratuites et open source pour la barre des menus. Choisissez celles qui vous servent.',
@@ -81,7 +84,7 @@ const translations={
     '<b>ClipBar</b> démarre en pause. Activez l’historique pour enregistrer les copies sur le Mac. Suspendez-le avant de copier des données sensibles. Le dépôt se vide à la fermeture.',
     '<b>NetBar</b> conserve sur le Mac les noms, identifiants et volumes quotidiens par app pendant 30 jours à partir du premier lancement. Les estimations incluent toutes les interfaces. Ping, IP publique et test de débit contactent respectivement Cloudflare, ipify et Apple à votre demande.',
     '<b>ToolBar</b> traite les fichiers localement et crée des copies. Les estimations des vidéos longues utilisent un échantillon.',
-    'Bêta 1.4.1 · Notes de version ↗'
+    'Bêta 1.4.2 · Notes de version ↗'
   ],
   de:[
     'Dein Mac auf einen Blick.','Fünf kostenlose Open-Source-Apps für die Menüleiste. Wähle die Apps, die du brauchst.',
@@ -102,7 +105,7 @@ const translations={
     '<b>ClipBar</b> startet pausiert. Aktiviere den Verlauf für lokale Kopien und pausiere ihn vor dem Kopieren sensibler Daten. Die Ablage wird beim Beenden geleert.',
     '<b>NetBar</b> speichert ab dem ersten Start App-Namen, Kennungen und Tageswerte 30 Tage auf dem Mac. Die Schätzungen umfassen alle Schnittstellen. Ping, öffentliche IP und Geschwindigkeitstest kontaktieren nur auf Anfrage Cloudflare, ipify bzw. Apple.',
     '<b>ToolBar</b> verarbeitet Dateien lokal und erstellt Kopien. Schätzungen für lange Videos beruhen auf einer Stichprobe.',
-    'Beta 1.4.1 · Versionshinweise ↗'
+    'Beta 1.4.2 · Versionshinweise ↗'
   ]
 };
 const ui={
@@ -137,6 +140,7 @@ function translate(lang){
        img.hidden=true;
      }
      label.lastChild.textContent=examples[lang][i];
+     root.style.setProperty('--wide','176px');
    });
  }
  choose.value=lang;

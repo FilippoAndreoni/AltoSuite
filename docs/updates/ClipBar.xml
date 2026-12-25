@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
 <channel><title>ClipBar</title><item>
-<title>ClipBar 1.4.0</title>
-<sparkle:version>12</sparkle:version>
-<sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
+<title>ClipBar 1.4.1</title>
+<sparkle:version>13</sparkle:version>
+<sparkle:shortVersionString>1.4.1</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v1.4.1-beta.1/ClipBar-1.4.0.dmg" length="2225601" type="application/octet-stream" sparkle:edSignature="JSdmbO+UA7/gBHFIgcqQGjNbzHMTOlJFaVqBGoN/V1CaHxR6xy0CMaAmlNPSdixkuhoA4+nyeQHJSFpWQihFDA=="/>
+<enclosure url="https://github.com/FilippoAndreoni/AltoSuite/releases/download/v1.4.2-beta.1/ClipBar-1.4.1.dmg" length="2307727" type="application/octet-stream" sparkle:edSignature="5BkDpVAbJfOfkJwc8Tob08oG/TskbdJVow3HWg/hIpBQwCi4W9WGoLU2owuDvfnRblNqVMgG92CpQ1DK1jl9BA=="/>
 </item></channel></rss>
