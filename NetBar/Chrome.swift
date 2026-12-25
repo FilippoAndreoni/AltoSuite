@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 final class PanelState: ObservableObject {
+  @Published var presented = false
   @Published var pinned = false
   @Published var unlocked = false
   @Published var compact = false
@@ -123,6 +124,8 @@ final class PanelHost: NSObject {
   private var monitor: Any?
   private var compare = false
   var keepOpen: () -> Bool = { false }
+  private var makeContent: (() -> NSView)?
+  var willShow: () -> Void = {}
   var visible: Bool { panel.isVisible }
   func configure<V: View>(_ button: NSStatusBarButton, _ root: V) {
     self.button = button
@@ -137,7 +140,13 @@ final class PanelHost: NSObject {
     panel.isReleasedWhenClosed = false
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     panel.dismiss = { [weak self] in self?.hide() }
-    panel.contentView = NSHostingView(rootView: root)
+    makeContent = { NSHostingView(rootView: root) }
+    pressure.setEventHandler { [weak self] in
+      guard let self else { return }
+      self.constrained = !self.pressure.data.intersection([.warning, .critical]).isEmpty
+      if self.constrained { self.shedHiddenContent() }
+    }
+    pressure.resume()
     state.action = { [weak self] op in self?.handle(op) }
     NotificationCenter.default.addObserver(
       self, selector: #selector(reanchor),
@@ -177,7 +186,23 @@ final class PanelHost: NSObject {
     if panel.frame != frame { panel.setFrame(frame, display: true) }
     panel.invalidateShadow()
   }
+  private let pressure = DispatchSource.makeMemoryPressureSource(
+    eventMask: [.normal, .warning, .critical], queue: .main)
+  private var constrained = false
+  private func shedHiddenContent() {
+    guard !visible, mounted, !keepOpen() else { return }
+    panel.contentView = nil
+    mounted = false
+    DispatchQueue.main.async { releaseIdleMemory() }
+  }
+  private var mounted = false
   func show() {
+    state.presented = true
+    if !mounted, let makeContent {
+      panel.contentView = makeContent()
+      mounted = true
+    }
+    willShow()
     state.unlocked = false
     panel.isMovable = false
     position()
@@ -191,6 +216,8 @@ final class PanelHost: NSObject {
   }
   func hide() {
     panel.orderOut(nil)
+    state.presented = false
+    if constrained { DispatchQueue.main.async { [weak self] in self?.shedHiddenContent() } }
     if let monitor {
       NSEvent.removeMonitor(monitor)
       self.monitor = nil

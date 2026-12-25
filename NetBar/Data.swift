@@ -90,23 +90,90 @@ func ipAddress(_ id: String) -> String? {
   }
   return ipv6
 }
-struct AppTraffic: Identifiable {
-  let id: String, flow: Flow
-  static func parse(_ raw: String) -> [Self] {
-    let sections = raw.components(separatedBy: ",bytes_in,bytes_out")
-    guard sections.count >= 3, let last = sections.last else { return [] }
-    var totals = [String: Flow]()
-    for line in last.split(separator: "\n") {
+struct AppTraffic: Identifiable, Codable {
+  let id: AppIdentity
+  let flow: Flow
+  static func sorted(_ totals: [AppIdentity: Flow]) -> [Self] {
+    totals.map { Self(id: $0.key, flow: $0.value) }.sorted {
+      $0.flow.total == $1.flow.total ? $0.id.name < $1.id.name : $0.flow.total > $1.flow.total
+    }
+  }
+}
+
+struct NetworkSnapshot {
+  struct Entry {
+    let name: String
+    let bytes: Flow
+  }
+  let time: Double
+  let entries: [ProcessKey: Entry]
+  static func parse(_ raw: String, time: Double, key: (Int32) -> ProcessKey = ProcessKey.read)
+    -> Self?
+  {
+    guard let header = raw.range(of: ",bytes_in,bytes_out", options: .backwards) else { return nil }
+    var entries = [ProcessKey: Entry]()
+    for line in raw[header.upperBound...].split(separator: "\n") {
       var cols = line.split(separator: ",", omittingEmptySubsequences: false)
       if cols.last == "" { cols.removeLast() }
-      guard cols.count >= 3, let up = Double(cols.removeLast()),
-        let down = Double(cols.removeLast()), down >= 0, up >= 0, down + up > 0
+      guard cols.count >= 3, let up = UInt64(cols.removeLast()),
+        let down = UInt64(cols.removeLast())
       else { continue }
-      let name = cols.joined(separator: ",").replacingOccurrences(
-        of: "[.][0-9]+$", with: "", options: .regularExpression)
-      totals[name] = (totals[name] ?? Flow()) + Flow(down: down, up: up)
+      let process = cols.joined(separator: ",")
+      guard let dot = process.lastIndex(of: "."),
+        let pid = Int32(process[process.index(after: dot)...]), pid > 0
+      else { continue }
+      entries[key(pid)] = Entry(
+        name: String(process[..<dot]), bytes: Flow(down: Double(down), up: Double(up)))
     }
-    return totals.map { Self(id: $0.key, flow: $0.value) }.sorted { $0.flow.total > $1.flow.total }
+    return entries.isEmpty ? nil : Self(time: time, entries: entries)
+  }
+
+  func changes(since old: Self, identify: (Int32, String) -> AppIdentity = AppIdentity.identify)
+    -> [AppTraffic]
+  {
+    guard time > old.time, time - old.time < 45 else { return [] }
+    var totals = [AppIdentity: Flow]()
+    for (key, current) in entries {
+      let prior = old.entries[key]
+      guard prior == nil || prior?.name == current.name else { continue }
+      let before = prior?.bytes ?? Flow()
+      let delta = Flow(
+        down: max(0, current.bytes.down - before.down), up: max(0, current.bytes.up - before.up))
+      guard delta.total > 0 else { continue }
+      let app = identify(key.pid, current.name)
+      totals[app] = (totals[app] ?? Flow()) + delta
+    }
+    return AppTraffic.sorted(totals)
+  }
+}
+
+struct AppLedger: Codable {
+  var days = [String: [AppTraffic]]()
+  mutating func trim(_ now: Date) {
+    let ledger = Ledger()
+    let oldest = ledger.key(ledger.calendar.date(byAdding: .day, value: -29, to: now)!)
+    let last = ledger.key(now)
+    days = days.filter { $0.key >= oldest && $0.key <= last }
+  }
+  mutating func add(_ rows: [AppTraffic], at now: Date) {
+    guard !rows.isEmpty else { return }
+    let key = Ledger().key(now)
+    if days[key] == nil { trim(now) }
+    var totals = [AppIdentity: Flow]()
+    for item in (days[key] ?? []) + rows {
+      totals[item.id] = (totals[item.id] ?? Flow()) + item.flow
+    }
+    days[key] = AppTraffic.sorted(totals)
+  }
+  func sum(_ count: Int, now: Date) -> [AppTraffic] {
+    let ledger = Ledger()
+    let first = ledger.key(ledger.calendar.date(byAdding: .day, value: 1 - count, to: now)!)
+    let last = ledger.key(now)
+    var totals = [AppIdentity: Flow]()
+    for (day, rows) in days where day >= first && day <= last {
+      for item in rows { totals[item.id] = (totals[item.id] ?? Flow()) + item.flow }
+    }
+    return AppTraffic.sorted(totals)
   }
 }
 func runCommand(_ path: String, _ args: [String], timeout: Double) -> String? {
@@ -148,8 +215,8 @@ final class NetModel: ObservableObject {
   @Published var link = "Offline"
   @Published var local: String?
   @Published var wifi = WiFi()
-  @Published var rate = Flow()
-  @Published var samples = [Flow]()
+  var rate = Flow()
+  var samples = [Flow]()
   @Published var ping: String?
   @Published var external: String?
   @Published var speed: Flow?
@@ -157,11 +224,19 @@ final class NetModel: ObservableObject {
   @Published var note = ""
   @Published var tab = 0
   @Published var apps = [AppTraffic]()
-  @Published var scanning = false
-  @Published var now = Date()
+  var scanning = false, unavailable = false
+  var snapshot: NetworkSnapshot?
+  var history = AppLedger(), historyDirty = false
+  @Published var period = 1
+  var live: Bool { isVisible() && tab == 1 && period == 0 }
+  var historyFile: URL {
+    file.deletingLastPathComponent().appendingPathComponent("applications.json")
+  }
+  var now = Date()
   let monitor = NWPathMonitor(), queue = DispatchQueue(label: "netbar.metrics", qos: .utility)
   var ledger = Ledger(), meter = Meter(), iteration = 0, epoch = 0
   var onChange: () -> Void = {}
+  var panelOpen: () -> Bool = { false }
   var isVisible: () -> Bool = { false }
   var dirty = false
   let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -171,6 +246,13 @@ final class NetModel: ObservableObject {
       let days = try? JSONDecoder().decode([String: Flow].self, from: bytes)
     {
       ledger.days = days
+    }
+    if let data = try? Data(contentsOf: historyFile),
+      let stored = try? JSONDecoder().decode(AppLedger.self, from: data)
+    {
+      history = stored
+      history.trim(Date())
+      historyDirty = history.days.count != stored.days.count
     }
     monitor.pathUpdateHandler = { [weak self] path in
       let candidates = path.availableInterfaces.filter { path.usesInterfaceType($0.type) }
@@ -187,7 +269,7 @@ final class NetModel: ObservableObject {
     let next = device?.name ?? ""
     let address = ipAddress(next)
     guard id != next || local != address else { return }
-    epoch += 1
+    resetScan()
     id = next
     local = address
     link =
@@ -204,6 +286,7 @@ final class NetModel: ObservableObject {
     apps = []
     note = ""
     details()
+    scanApps()
     onChange()
   }
   func details() {
@@ -223,52 +306,96 @@ final class NetModel: ObservableObject {
     }
   }
   func tick() {
+    // Keep sampling even when the panel has no visible graphs to redraw.
+    if panelOpen() { objectWillChange.send() }
     iteration += 1
-    now = Date()
+    let instant = Date()
+    if !Calendar.current.isDate(now, inSameDayAs: instant) {
+      history.trim(instant)
+      historyDirty = true
+    }
+    now = instant
     if !id.isEmpty,
       let (total, current) = meter.record(
         id, ProcessInfo.processInfo.systemUptime, sampleTraffic(id))
     {
       rate = current
       ledger.add(total, at: now)
-      dirty = true
+      if total.total > 0 { dirty = true }
     } else {
       rate = Flow()
     }
     samples.append(rate)
     if samples.count > 60 { samples.removeFirst() }
     if iteration % 15 == 0 { save() }
-    if !isVisible() && !apps.isEmpty { apps = [] }
+    if !live && !apps.isEmpty { apps = [] }
+    if iteration % (live ? 2 : 15) == 0 { scanApps() }
     if isVisible() {
       if iteration % 5 == 0 { details() }
-      if tab == 1 && iteration % 3 == 0 { scanApps() }
+
     }
     onChange()
   }
   func save() {
-    guard dirty else { return }
+    guard dirty || historyDirty else { return }
     do {
       try FileManager.default.createDirectory(
         at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-      try JSONEncoder().encode(ledger.days).write(to: file, options: .atomic)
-      dirty = false
+      if dirty {
+        try JSONEncoder().encode(ledger.days).write(to: file, options: .atomic)
+        dirty = false
+      }
+      if historyDirty {
+        try JSONEncoder().encode(history).write(to: historyFile, options: .atomic)
+        historyDirty = false
+      }
     } catch { note = "Salvataggio dei consumi non riuscito" }
   }
+  func resetScan() {
+    snapshot = nil
+    apps = []
+    epoch += 1
+  }
   func scanApps() {
-    guard !scanning, !id.isEmpty, isVisible(), tab == 1 else { return }
+    guard !scanning, !id.isEmpty else { return }
     scanning = true
     let version = epoch
-    DispatchQueue.global(qos: .utility).async {
-      let data = runCommand(
-        "/usr/bin/nettop", ["-P", "-n", "-x", "-L", "2", "-d", "-J", "bytes_in,bytes_out"],
-        timeout: 5)
-      let rows = AppTraffic.parse(data ?? "")
+    let previous = snapshot
+    queue.async {
+      let result = autoreleasepool { () -> (NetworkSnapshot?, [AppTraffic]) in
+        let text = runCommand(
+          "/usr/bin/nettop", ["-P", "-n", "-x", "-L", "1", "-J", "bytes_in,bytes_out"], timeout: 5)
+        let sample = text.flatMap {
+          NetworkSnapshot.parse($0, time: ProcessInfo.processInfo.systemUptime)
+        }
+        return (sample, previous.flatMap { sample?.changes(since: $0) } ?? [])
+      }
       DispatchQueue.main.async {
         self.scanning = false
-        if self.epoch == version && self.isVisible() && self.tab == 1 {
-          self.apps = rows
-          if data == nil { self.note = "Traffico per app non disponibile" }
+        guard version == self.epoch else {
+          self.scanApps()
+          return
         }
+        guard let sample = result.0 else {
+          self.unavailable = true
+          self.apps = []
+          return
+        }
+        self.unavailable = false
+        self.snapshot = sample
+        if let previous {
+          let elapsed = sample.time - previous.time
+          if elapsed > 0 && elapsed < 45 {
+            if !result.1.isEmpty {
+              self.history.add(result.1, at: Date())
+              self.historyDirty = true
+            }
+            if self.live && elapsed < 5 {
+              self.apps = result.1.map { AppTraffic(id: $0.id, flow: $0.flow.rate(elapsed)) }
+            }
+          }
+        }
+        if self.isVisible() && self.tab == 1 { self.objectWillChange.send() }
       }
     }
   }

@@ -14,6 +14,8 @@ final class Delegate: NSObject, NSApplicationDelegate {
     b.action = #selector(toggle)
     pop.configure(b, Panel(m: m, state: pop.state))
 
+    m.panelOpen = { [weak self] in self?.pop.visible == true }
+    pop.willShow = { [weak self] in self?.m.objectWillChange.send() }
     m.isVisible = { [weak self] in self?.pop.visible == true && self?.pop.state.compact == false }
     m.onChange = { [weak self] in self?.draw() }
     Suite.shared.launch { [weak self] in self?.pop.show() }
@@ -29,7 +31,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
     m.save()
     m.meter = Meter()
     m.samples = []
-    m.epoch += 1
+    m.resetScan()
     m.external = nil
     m.speed = nil
     m.ping = nil
@@ -47,22 +49,26 @@ final class Delegate: NSObject, NSApplicationDelegate {
     }
     pop.show()
     m.details()
-    m.scanApps()
+    if m.live { m.scanApps() }
   }
   func draw() {
     guard let b = item.button else { return }
     let prefs = UserDefaults.standard
     let bits = prefs.bool(forKey: "bits")
     let style = prefs.integer(forKey: "style")
-    let down = "↓ " + amount(m.rate.down, rate: true, bits: bits)
-    let up = "↑ " + amount(m.rate.up, rate: true, bits: bits)
+    let incoming = amount(m.rate.down, rate: true, bits: bits)
+    let outgoing = amount(m.rate.up, rate: true, bits: bits)
+    let down = "↓ " + incoming
+    let up = "↑ " + outgoing
     let key = "\(style)" + m.id + m.link + down + up
     if key == last { return }
+    let needsImage = MenuStyle.current != .icon || !last.hasPrefix("\(style)" + m.id + m.link)
     last = key
     b.toolTip = "NetBar · " + m.link + "    " + down + "    " + up
     b.setAccessibilityLabel(b.toolTip!)
+    guard needsImage else { return }
     MenuFace.net(
-      amount(m.rate.down, rate: true, bits: bits), amount(m.rate.up, rate: true, bits: bits),
+      incoming, outgoing,
       online: !m.id.isEmpty
     ).apply(b)
   }

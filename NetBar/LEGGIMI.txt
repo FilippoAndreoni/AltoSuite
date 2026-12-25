@@ -1,9 +1,11 @@
-NetBar 0.2.1 · Beta universale · macOS 14 o successivo
+NetBar 1.3.0 · Beta universale · macOS 14 o successivo
 Compila con bash NetBar/build.sh dalla radice del progetto. Copia .build/apps/NetBar.app in Applicazioni.
 
 La barra misura ogni secondo i byte ricevuti e inviati sull’interfaccia attiva. In Impostazioni puoi selezionare byte o bit al secondo. I grafici usano scale indipendenti. La velocità del collegamento Wi-Fi è distinta dalla velocità di Internet.
 
-Consumi mostra oggi, gli ultimi 7 o gli ultimi 30 giorni incluso oggi. Sono stime dal primo avvio, mentre l’app è in esecuzione. Includono traffico locale e test, possono differire dai dati del gestore e non sommano interfacce multiple. Durante stop, cambi di rete e azzeramenti dei contatori alcuni intervalli vengono scartati. I totali giornalieri sono conservati in ~/Library/Application Support/NetBar/usage.json. In Consumi nettop stima il traffico recente dei primi cinque processi. Non conserva un elenco storico di siti o app.
+Consumi mostra la velocità attuale (Ora) o i consumi di oggi, gli ultimi 7 o gli ultimi 30 giorni incluso oggi. Sono stime dal primo avvio, mentre l’app è in esecuzione. Includono traffico locale e test, possono differire dai dati del gestore e non sommano interfacce multiple. Durante stop, cambi di rete e azzeramenti dei contatori alcuni intervalli vengono scartati. I totali giornalieri sono conservati in ~/Library/Application Support/NetBar/usage.json.
+
+La classifica per app usa nettop su tutte le interfacce. In Ora si aggiorna ogni 2 secondi, in background ogni 15 secondi. Scorri per vedere le altre app. Sono stime che possono differire dai totali, soprattutto con VPN, traffico locale e connessioni brevi. Alcuni servizi di sistema compaiono separatamente. La cronologia parte dal primo avvio di NetBar con lo storico per app. NetBar salva nomi, identificativi delle app e byte giornalieri ricevuti e inviati in ~/Library/Application Support/NetBar/applications.json per 30 giorni. Non registra siti o indirizzi IP.
 
 Solo su richiesta, Ping invia tre richieste a 1.1.1.1, Mostra IP pubblico interroga api64.ipify.org e Speed test usa networkQuality di macOS. Il test di velocità può consumare molti dati. Gli indirizzi copiati finiscono negli appunti, quindi possono essere conservati da ClipBar se attivo.
 

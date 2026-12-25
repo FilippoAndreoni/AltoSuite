@@ -1,4 +1,4 @@
-ClipBar 0.4.0 · macOS 14 o successivo, Apple Silicon e Intel
+ClipBar 1.4.0 · macOS 14 o successivo, Apple Silicon e Intel
 
 Apri il DMG, trascina l’app in Applicazioni ed espelli il disco. Apri l’app da Applicazioni.
 

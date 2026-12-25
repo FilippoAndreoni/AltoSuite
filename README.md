@@ -16,15 +16,15 @@ Queste istruzioni riguardano i nuovi DMG. Per le beta precedenti in formato ZIP 
 2. Apri l’app da Applicazioni. Segui la breve configurazione iniziale.
 3. In Impostazioni trovi Avvia al login e Aggiornamenti automatici, attivi per impostazione predefinita. Il pulsante ⓘ apre le informazioni sull’app e il comando per disinstallarla.
 
-I cinque DMG della versione 0.4.1-beta.1 sono firmati con Developer ID e autenticati da Apple. Le copie compilate in locale senza Developer ID possono essere bloccate da Gatekeeper. [Informazioni Apple](https://support.apple.com/it-it/102445).
+I cinque DMG della versione 1.4.1-beta.1 sono firmati con Developer ID e autenticati da Apple. Le copie compilate in locale senza Developer ID possono essere bloccate da Gatekeeper. [Informazioni Apple](https://support.apple.com/it-it/102445).
 
-**StatBar** è pronta all’apertura. Le letture disponibili dipendono dal modello. Il controllo manuale è sperimentale, integrato e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola. Richiede autorizzazione amministratore al momento dell’uso. Testato in simulazione. Consigliamo Automatico.
+**StatBar** mostra le app che usano più CPU e RAM. In Sistema scegli CPU o RAM e passa da Grafico ad App. Le letture disponibili dipendono dal modello. Il controllo manuale è sperimentale, integrato e limitato al MacBook Pro M1 da 13″ del 2020 con una ventola. Richiede autorizzazione amministratore al momento dell’uso. Testato in simulazione. Consigliamo Automatico.
 
 **TokenBar** legge i consumi locali. Per aggiornare le quote puoi usare Codex, Claude Code o entrambi. Accedi al servizio nel rispettivo programma e scegli *Verifica accessi*. Se il programma manca, *Configura* apre la guida ufficiale o il selettore del Finder. Homebrew e le chiavi API non sono necessari per i contatori. L’aggiornamento delle quote è facoltativo. Per Claude viene eseguito /usage in un progetto già autorizzato. Il report aziendale di spesa richiede una chiave Admin Anthropic separata.
 
 **ClipBar** inizia in pausa. Scegli *Attiva* per conservare le copie sul Mac. Premi ⇧⌘V, fai clic su una voce e incolla con ⌘V. Per evitare che informazioni sensibili finiscano nella cronologia, sospendi la raccolta prima di copiarle. Consulta [archiviazione e limiti](ClipBar/LEGGIMI.txt).
 
-**NetBar** mostra le velocità di download e upload e i totali giornalieri. Le verifiche di IP pubblico, ping e velocità sono facoltative. [Dettagli](NetBar/LEGGIMI.txt).
+**NetBar** mostra download e upload in tempo reale e i consumi per app di oggi, 7 o 30 giorni. Conserva sul Mac nomi, identificativi e totali giornalieri per app per 30 giorni. Le verifiche di IP pubblico, ping e velocità sono facoltative. [Dettagli](NetBar/LEGGIMI.txt).
 
 **ToolBar** elabora file e testo in locale. Trascina un file sull’icona oppure incollalo con ⌘V. Puoi unire PDF, estrarre testo, comprimere immagini e video e creare copie senza modificare gli originali. [Dettagli](ToolBar/LEGGIMI.txt).
 

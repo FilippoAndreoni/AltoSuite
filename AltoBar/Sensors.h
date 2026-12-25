@@ -73,3 +73,4 @@ static inline SystemInfo metrics(void) {
 }
 typedef struct { double cpu,gpu,hot; } Temperature;
 Temperature readTemperatures(void);
+#include "../Shared/Processes.h"

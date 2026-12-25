@@ -57,7 +57,7 @@ for name in StatBar TokenBar ClipBar NetBar ToolBar;do
  test "$(.build/sparkle/bin/generate_keys --account AltoSuite -p)" = "$(plutil -extract SUPublicEDKey raw "$plist")"
  signature=$("$signer" --account AltoSuite -p "$file")
  swift Tools/verify.swift "$(plutil -extract SUPublicEDKey raw "$plist")" "$file" "$signature"
- tag=${RELEASE_TAG:-v0.4.0-beta.1}
+ tag=${RELEASE_TAG:-v1.4.1-beta.1}
  cat > "$dest/updates/$name.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">

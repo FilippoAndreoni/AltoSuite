@@ -123,6 +123,8 @@ final class PanelHost: NSObject {
   private var monitor: Any?
   private var compare = false
   var keepOpen: () -> Bool = { false }
+  private var makeContent: (() -> NSView)?
+  var willShow: () -> Void = {}
   var visible: Bool { panel.isVisible }
   func configure<V: View>(_ button: NSStatusBarButton, _ root: V) {
     self.button = button
@@ -137,7 +139,7 @@ final class PanelHost: NSObject {
     panel.isReleasedWhenClosed = false
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     panel.dismiss = { [weak self] in self?.hide() }
-    panel.contentView = NSHostingView(rootView: root)
+    makeContent = { NSHostingView(rootView: root) }
     state.action = { [weak self] op in self?.handle(op) }
     NotificationCenter.default.addObserver(
       self, selector: #selector(reanchor),
@@ -178,6 +180,11 @@ final class PanelHost: NSObject {
     panel.invalidateShadow()
   }
   func show() {
+    if let makeContent {
+      panel.contentView = makeContent()
+      self.makeContent = nil
+    }
+    willShow()
     state.unlocked = false
     panel.isMovable = false
     position()

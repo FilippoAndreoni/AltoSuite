@@ -85,19 +85,19 @@ final class Sampler {
 }
 final class StateModel: ObservableObject {
   let fan = FanSession()
-  @Published var live = Reading()
-  @Published var history = [Reading]()
+  var live = Reading()
+  var history = [Reading]()
   @Published var selected = 0
   @Published var screen = 0
   let power = Power()
   @Published var visible = (0..<6).map {
     defaults.object(forKey: "show\($0)") as? Bool ?? ($0 < 3)
   }
-  @Published var interval = defaults.integer(forKey: "interval")
   @Published var style = defaults.integer(forKey: "style")
   @Published var colors = defaults.bool(forKey: "color")
   var action: (String) -> Void = { _ in }
-  func push(_ r: Reading) {
+  func push(_ r: Reading, publish: Bool = true) {
+    if publish { objectWillChange.send() }
     live = r
     fan.check(r)
     history.removeAll { r.time.timeIntervalSince($0.time) > 60 }

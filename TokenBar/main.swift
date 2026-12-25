@@ -19,6 +19,7 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
       self, selector: #selector(updateAppearance), name: .menuStyleChanged, object: nil)
     guard let b = item.button else { return }
 
+    reader.changes.start(reader.roots, queue: queue)
     try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
     defaults.register(defaults: ["auto": false])
     UNUserNotificationCenter.current().delegate = self
@@ -27,12 +28,13 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
     b.target = self
     b.action = #selector(toggle)
     b.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+    pop.willShow = { [weak self] in self?.model.objectWillChange.send() }
     pop.configure(
       b,
       Panel(
         model: model, state: pop.state,
         refresh: { [weak self] in
-          self?.update()
+          self?.update(force: true)
           self?.query(true)
         }))
     update()
@@ -65,8 +67,12 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
     default: break
     }
   }
+  var lastMenu = ""
   func drawMenu(_ s: Snapshot) {
     guard let b = item.button else { return }
+    let key = "\(MenuStyle.current.rawValue):" + s.menuTitle
+    guard key != lastMenu else { return }
+    lastMenu = key
     s.menuFace.apply(b)
     b.setAccessibilityLabel("TokenBar " + s.menuTitle)
   }
@@ -76,7 +82,7 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
       pop.hide()
       return
     }
-    update()
+    update(force: true)
     pop.show()
     query(false)
   }
@@ -119,11 +125,11 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
       }
     }
   }
-  func update() {
+  func update(force: Bool = false) {
     if busy { return }
     busy = true
     queue.async {
-      let s = self.reader.scan()
+      let s = autoreleasepool { self.reader.scan(force: force) }
       DispatchQueue.main.async {
         for i in 0..<2 where s.meters[i].today.total > self.local.meters[i].today.total {
           self.activity[i] = Date()
@@ -152,6 +158,7 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
       }
     }
     if changed { model.history.save() }
+    if pop.visible { model.objectWillChange.send() }
     model.snapshot = s
     let title = s.menuTitle
     drawMenu(s)

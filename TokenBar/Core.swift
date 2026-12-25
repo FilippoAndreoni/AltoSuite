@@ -1,4 +1,5 @@
 import AppKit
+import CoreServices
 import SwiftUI
 
 typealias J = [String: Any]
@@ -66,7 +67,77 @@ struct Cursor {
   var offset: UInt64 = 0
   var last: Counts?
 }
+// The event callback and scan() run on the same serial reader queue.
+// A missing stream or dropped events always fall back to a complete directory walk.
+final class LogChanges {
+  private var stream: FSEventStreamRef?
+  private var paths = Set<String>()
+  private var reconcile = true
+  private var lastWalk = -Double.infinity
+
+  func start(_ roots: [URL], queue: DispatchQueue) {
+    var context = FSEventStreamContext(
+      version: 0, info: Unmanaged.passUnretained(self).toOpaque(), retain: nil, release: nil,
+      copyDescription: nil)
+    let flags = kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagWatchRoot
+    guard
+      let s = FSEventStreamCreate(
+        nil,
+        { _, context, count, raw, flags, _ in
+          guard let context else { return }
+          let changes = Unmanaged<LogChanges>.fromOpaque(context).takeUnretainedValue()
+          let files = raw.assumingMemoryBound(to: UnsafePointer<CChar>.self)
+          for i in 0..<count {
+            let f = Int(flags[i])
+            if f
+              & (kFSEventStreamEventFlagMustScanSubDirs | kFSEventStreamEventFlagRootChanged
+                | kFSEventStreamEventFlagItemIsDir) != 0 || changes.paths.count >= 1024
+            {
+              changes.reconcile = true
+            } else if !changes.reconcile {
+              let path = String(cString: files[i])
+              if path.hasSuffix(".jsonl") { changes.paths.insert(path) }
+            }
+          }
+        }, &context, roots.map(\.path) as CFArray,
+        FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 0.35, FSEventStreamCreateFlags(flags))
+    else { return }
+    FSEventStreamSetDispatchQueue(s, queue)
+    if FSEventStreamStart(s) {
+      stream = s
+    } else {
+      FSEventStreamInvalidate(s)
+      FSEventStreamRelease(s)
+    }
+  }
+  func take(force: Bool) -> Set<String>? {
+    defer {
+      paths.removeAll()
+      reconcile = false
+    }
+    let now = ProcessInfo.processInfo.systemUptime
+    if stream == nil || force || reconcile || now - lastWalk >= 300 {
+      lastWalk = now
+      return nil
+    }
+    return paths
+  }
+  func retry() { reconcile = true }
+  deinit {
+    if let s = stream {
+      FSEventStreamStop(s)
+      FSEventStreamInvalidate(s)
+      FSEventStreamRelease(s)
+    }
+  }
+}
 final class Reader {
+  let changes = LogChanges()
+  let roots = [
+    home.appendingPathComponent(".codex/sessions"), home.appendingPathComponent(".claude/projects"),
+  ]
+  var configStamp: Date?
+  var cachedLimits = [Int: Quota]()
   var positions = [URL: Cursor](), seen = Set<String>(), state = Snapshot()
   let iso = ISO8601DateFormatter(), simple = ISO8601DateFormatter()
   var today = Date.distantPast, start = Date.distantPast
@@ -118,29 +189,32 @@ final class Reader {
       state.meters[i].hours[Calendar.current.component(.hour, from: t), default: 0] += n.total
     }
   }
+  // Share one growable buffer across the entire scan, including large unrelated records.
+  private var lineBuffer: UnsafeMutablePointer<CChar>?
+  private var capacity = 0
+  private func releaseBuffer() {
+    free(lineBuffer)
+    lineBuffer = nil
+    capacity = 0
+  }
+  deinit { releaseBuffer() }
   func read(_ url: URL, _ i: Int) throws {
     var c = positions[url] ?? Cursor()
-    let h = try FileHandle(forReadingFrom: url)
-    defer { try? h.close() }
-    try h.seek(toOffset: c.offset)
-    var pending = Data()
-    while let chunk = try h.read(upToCount: 1024 * 1024), !chunk.isEmpty {
-      pending.append(chunk)
-      let consumed = pending.withUnsafeBytes { (buf: UnsafeRawBufferPointer) -> Int in
-        let base = buf.baseAddress!
-        var pos = 0
-        while pos < buf.count, let end = memchr(base + pos, 10, buf.count - pos) {
-          let len = base.distance(to: end) - pos
-          if wanted((base + pos).assumingMemoryBound(to: CChar.self), len, Int32(i)) != 0 {
-            parse(json(Data(bytes: base + pos, count: len)), i, &c)
-          }
-          pos += len + 1
-        }
-        return pos
+    // Only materialize matching events as Foundation objects.
+    guard let stream = fopen(url.path, "r") else { throw CocoaError(.fileReadUnknown) }
+    defer { fclose(stream) }
+    guard fseeko(stream, off_t(c.offset), SEEK_SET) == 0 else { throw CocoaError(.fileReadUnknown) }
+    while true {
+      let length = getline(&lineBuffer, &capacity, stream)
+      guard length > 0, let line = lineBuffer else { break }
+      // The writer may still be appending. Retry this record at the next update.
+      guard line[length - 1] == 10 else { break }
+      if wanted(line, length - 1, Int32(i)) != 0 {
+        autoreleasepool { parse(json(Data(bytes: line, count: length - 1)), i, &c) }
       }
-      c.offset += UInt64(consumed)
-      pending.removeFirst(consumed)
+      c.offset += UInt64(length)
     }
+    guard ferror(stream) == 0 else { throw CocoaError(.fileReadUnknown) }
     positions[url] = c
   }
   func config() -> J {
@@ -150,7 +224,17 @@ final class Reader {
     return json(d)
   }
   func loadClaude() {
+    let url = home.appendingPathComponent(".claude.json")
+    let stamp = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
+      .contentModificationDate
+    if let stamp, stamp == configStamp {
+      for q in cachedLimits.values { state.meters[1].record(q) }
+      return
+    }
+    cachedLimits.removeAll()
+    configStamp = nil
     let cfg = config()
+    if !cfg.isEmpty { configStamp = stamp }
     guard let cache = cfg["cachedUsageUtilization"] as? J, let ms = cache["fetchedAtMs"] as? Double,
       let id = cache["accountUuid"] as? String,
       id == (cfg["oauthAccount"] as? J)?["accountUuid"] as? String,
@@ -161,15 +245,18 @@ final class Reader {
         let str = row["resets_at"] as? String,
         let reset = simple.date(from: str) ?? iso.date(from: str)
       {
-        state.meters[1].record(
-          Quota(
-            source: "Claude CLI", minutes: m, used: pct, reset: reset,
-            seen: Date(timeIntervalSince1970: ms / 1000)))
+        let q = Quota(
+          source: "Claude CLI", minutes: m, used: pct, reset: reset,
+          seen: Date(timeIntervalSince1970: ms / 1000))
+        cachedLimits[m] = q
+        state.meters[1].record(q)
       }
     }
   }
-  func scan() -> Snapshot {
+  func scan(force: Bool = false) -> Snapshot {
+    defer { releaseBuffer() }
     let day = Calendar.current.startOfDay(for: Date())
+    let changed = changes.take(force: force || day != today)
     if day != today {
       today = day
       start = Calendar.current.date(byAdding: .day, value: -6, to: day)!
@@ -178,12 +265,12 @@ final class Reader {
       seen.removeAll()
     }
     state.errors = false
-    for (i, path) in [".codex/sessions", ".claude/projects"].enumerated() {
-      guard FileManager.default.fileExists(atPath: home.appendingPathComponent(path).path) else {
+    for (i, root) in roots.enumerated() {
+      guard FileManager.default.fileExists(atPath: root.path) else {
         if state.meters[i].week.total > 0 || !state.meters[i].limits.isEmpty {
           state.meters[i] = Meter()
           positions = positions.filter {
-            !$0.key.path.hasPrefix(home.appendingPathComponent(path).path + "/")
+            !$0.key.path.hasPrefix(root.path + "/")
           }
           seen = seen.filter { !$0.hasPrefix(i == 0 ? "o" : "a") }
         }
@@ -192,19 +279,32 @@ final class Reader {
       let keys: [URLResourceKey] = [
         .contentModificationDateKey, .fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey,
       ]
-      guard
-        let files = FileManager.default.enumerator(
-          at: home.appendingPathComponent(path), includingPropertiesForKeys: keys)
-      else {
-        state.errors = true
-        continue
+      let properties = Set(keys)
+      func inspect(_ file: URL) {
+        guard let v = try? file.resourceValues(forKeys: properties), v.isRegularFile == true,
+          v.isSymbolicLink != true,
+          (v.contentModificationDate ?? .distantPast) >= start, let size = v.fileSize
+        else { return }
+        if let c = positions[file], UInt64(size) < c.offset { positions[file] = nil }
+        guard UInt64(size) > (positions[file]?.offset ?? 0) else { return }
+        do { try autoreleasepool { try read(file, i) } } catch {
+          state.errors = true
+          changes.retry()
+        }
       }
-      for case let file as URL in files where file.pathExtension == "jsonl" {
-        guard let v = try? file.resourceValues(forKeys: Set(keys)), v.isRegularFile == true,
-          v.isSymbolicLink != true, (v.contentModificationDate ?? .distantPast) >= start,
-          let size = v.fileSize, UInt64(size) > (positions[file]?.offset ?? 0)
-        else { continue }
-        do { try read(file, i) } catch { state.errors = true }
+      if let changed {
+        for path in changed where path.hasPrefix(root.path + "/") {
+          let file = URL(fileURLWithPath: path)
+          guard file.resolvingSymlinksInPath().path == file.path else { continue }
+          inspect(file)
+        }
+      } else if let files = FileManager.default.enumerator(
+        at: root, includingPropertiesForKeys: keys)
+      {
+        for case let file as URL in files where file.pathExtension == "jsonl" { inspect(file) }
+      } else {
+        state.errors = true
+        changes.retry()
       }
     }
     state.meters[1].limits.removeAll()
@@ -241,7 +341,7 @@ func clock(_ t: Date) -> String {
   return df.string(from: t)
 }
 final class Model: ObservableObject {
-  @Published var snapshot = Snapshot()
+  var snapshot = Snapshot()
   @Published var messages = ["", ""]
   @Published var loading = [false, false]
   @Published var history = History()

@@ -31,3 +31,4 @@ static inline NetCount sampleTraffic(const char *name) {
  free(buf);
  return result;
 }
+#include "../Shared/Processes.h"

@@ -8,7 +8,7 @@ Per una release Developer ID verifica il certificato nel Portachiavi e configura
 security find-identity -v -p codesigning
 xcrun notarytool store-credentials AltoSuite
 export IDENTITY="Developer ID Application: Nome (TEAMID)"
-export RELEASE_TAG=v0.4.0-beta.1
+export RELEASE_TAG=v1.4.1-beta.1
 bash AltoBar/build.sh
 bash TokenBar/build.sh
 bash ClipBar/build.sh

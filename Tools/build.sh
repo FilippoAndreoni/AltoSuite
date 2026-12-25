@@ -6,9 +6,9 @@ app=$1
 chrome=Chrome.swift
 case "$app" in
  ToolBar) display=ToolBar; chrome=../Shared/Chrome.swift; flags=(-D TOOLBAR -framework Quartz -framework PDFKit ../Shared/Shelf.swift ../Shared/FilePanel.swift Export.swift Utilities.swift Panel.swift);;
- AltoBar) display=StatBar; flags=(-D STATBAR -import-objc-header Sensors.h -framework IOKit Fan.swift Energy.swift EnergyPanel.swift Data.swift Menu.swift Panel.swift);;
+ AltoBar) display=StatBar; flags=(-D STATBAR -import-objc-header Sensors.h -framework IOKit Ranking.swift Fan.swift Energy.swift EnergyPanel.swift ../Shared/Processes.swift Data.swift Menu.swift Panel.swift);;
  TokenBar) display=TokenBar; flags=(-D TOKENBAR -import-objc-header scan.h Core.swift Live.swift Panel.swift Connections.swift);;
- NetBar) display=NetBar; flags=(-D NETBAR -import-objc-header Traffic.h -framework CoreWLAN -framework Network Data.swift Panel.swift);;
+ NetBar) display=NetBar; flags=(-D NETBAR -import-objc-header Traffic.h -framework CoreWLAN -framework Network ../Shared/Processes.swift Data.swift Panel.swift);;
  ClipBar) display=ClipBar; flags=(-D CLIPBAR History.swift ../Shared/Shelf.swift ../Shared/FilePanel.swift);;
  *) exit 1;;
 esac

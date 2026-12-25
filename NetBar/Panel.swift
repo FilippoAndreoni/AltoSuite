@@ -72,7 +72,6 @@ struct Panel: View {
   @ObservedObject var m: NetModel
   @ObservedObject var state: PanelState
   @AppStorage("bits") var bits = false
-  @State var period = 1
   @State var speedConfirm = false
   @State var copied = ""
   func section(_ title: String) -> some View {
@@ -163,17 +162,21 @@ struct Panel: View {
     }
   }
   var usage: some View {
-    let f = m.ledger.sum(period, now: m.now)
+    let live = m.period == 0
+    let f = live ? m.rate : m.ledger.sum(m.period, now: m.now)
+    let rows = !state.presented ? [] : (live ? m.apps : m.history.sum(m.period, now: m.now))
+    let format: (Double) -> String = { amount($0, rate: live, bits: live && bits) }
     return VStack(alignment: .leading, spacing: 12) {
-      Picker("Periodo", selection: $period) {
+      Picker("Periodo", selection: $m.period) {
+        Text("Ora").tag(0)
         Text("Oggi").tag(1)
         Text("7 giorni").tag(7)
         Text("30 giorni").tag(30)
       }.pickerStyle(.segmented).labelsHidden()
       VStack(alignment: .leading, spacing: 9) {
         HStack(alignment: .firstTextBaseline) {
-          Text(amount(f.total)).font(.system(size: 24, weight: .semibold, design: .rounded))
-          Text("totali").foregroundStyle(.secondary)
+          Text(format(f.total)).font(.system(size: 24, weight: .semibold, design: .rounded))
+          Text(live ? "in totale" : "totali").foregroundStyle(.secondary)
         }
         GeometryReader { g in
           Capsule().fill(brand.opacity(0.24)).overlay(alignment: .leading) {
@@ -181,29 +184,43 @@ struct Panel: View {
           }
         }.frame(height: 7)
         HStack {
-          Text("↓ " + amount(f.down))
+          Text("↓ " + format(f.down))
           Spacer()
-          Text("↑ " + amount(f.up))
+          Text("↑ " + format(f.up))
         }.font(.callout.weight(.medium))
       }.card()
-      section("APP ATTIVE  ·  ORA")
-      VStack(spacing: 9) {
-        if m.apps.isEmpty {
-          Text(m.scanning ? "Misurazione…" : "Nessun traffico rilevato").foregroundStyle(.secondary)
+      section(live ? "APP ATTIVE" : "CONSUMI PER APP")
+      ZStack {
+        if rows.isEmpty {
+          Text(
+            m.unavailable
+              ? "Traffico per app non disponibile"
+              : live
+                ? (m.scanning ? "Misurazione…" : "Nessun traffico rilevato")
+                : "In attesa dei primi consumi"
+          ).foregroundStyle(.secondary)
+        } else {
+          ScrollView {
+            LazyVStack(spacing: 5) {
+              ForEach(rows) { app in
+                HStack(spacing: 5) {
+                  ProcessLabel(app: app.id)
+                  Spacer(minLength: 0)
+                  Text("↓ " + format(app.flow.down)).foregroundStyle(brand)
+                  Text("↑ " + format(app.flow.up)).foregroundStyle(.secondary)
+                }.font(.callout).lineLimit(1).frame(height: 20)
+              }
+            }.padding(.trailing, 6)
+          }.id(m.period)
         }
-        ForEach(m.apps.prefix(5)) { app in
-          HStack {
-            Text(app.id).lineLimit(1).truncationMode(.middle)
-            Spacer()
-            Text("↓ " + amount(app.flow.down, rate: true, bits: bits)).foregroundStyle(brand)
-            Text("↑ " + amount(app.flow.up, rate: true, bits: bits)).foregroundStyle(.secondary)
-          }.font(.callout)
-        }
-      }.frame(height:120,alignment:m.apps.isEmpty ? .center:.top).card()
+      }.frame(height: 120).card()
       Text(
-        "Totali dell’interfaccia attiva da quando usi NetBar. Le app mostrano una stima su tutte le interfacce nell’ultimo campione di un secondo."
+        "Totale sulla rete attiva. Le stime per app includono tutte le interfacce e possono differire dal totale."
       ).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-    }.onAppear { m.scanApps() }
+    }.onAppear { m.scanApps() }.onChange(of: m.period) { _, _ in
+      m.apps = []
+      m.scanApps()
+    }
   }
   var settings: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -216,7 +233,7 @@ struct Panel: View {
       AppPreferences()
       Divider()
       Text(
-        "NetBar salva solo i totali giornalieri sul Mac. I nomi delle app e gli indirizzi IP non vengono archiviati."
+        "NetBar conserva sul Mac nomi e consumi giornalieri delle app per 30 giorni. Nessun sito o indirizzo IP viene salvato."
       ).fixedSize(horizontal: false, vertical: true)
       Text(
         "Mostra IP pubblico usa ipify. Ping contatta 1.1.1.1. Il test di Apple può consumare molti dati."

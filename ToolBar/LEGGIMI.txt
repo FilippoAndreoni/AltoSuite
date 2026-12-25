@@ -1,4 +1,4 @@
-ToolBar 0.2.0 · Beta universale · macOS 14 o successivo
+ToolBar 1.2.0 · Beta universale · macOS 14 o successivo
 
 Trascina file sull’icona o premi +. Le azioni dipendono dalla selezione. Senza selezione si applicano a tutto l’elenco. Ordina le righe con la freccia prima di unire più PDF o creare un PDF da immagini. Scegli una cartella per l’esportazione. Dopo il salvataggio, ToolBar rimuove dall’elenco solo i file elaborati e torna alla zona di rilascio. I file originali e le copie esistenti rimangono invariati. L’elenco si svuota quando esci.
 

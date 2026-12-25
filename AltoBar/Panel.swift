@@ -71,12 +71,6 @@ struct Options: View {
         }
       }
       MenuStylePicker()
-      Picker("Aggiorna ogni", selection: $model.interval) {
-        ForEach([1, 2, 5], id: \.self) { n in Text("\(n) s").tag(n) }
-      }.pickerStyle(.segmented).onChange(of: model.interval) { _, v in
-        defaults.set(v, forKey: "interval")
-        model.action("timer")
-      }
       HStack {
         Toggle("Colori", isOn: $model.colors).onChange(of: model.colors) { _, v in
           defaults.set(v, forKey: "color")
@@ -102,6 +96,10 @@ extension View {
   }
 }
 struct MetricCard: View {
+  let presented: Bool
+  @AppStorage("cpuRanking") private var cpuRanking = false
+  @AppStorage("ramRanking") private var ramRanking = false
+  var ranking: Bool { i == 0 ? cpuRanking : i == 1 && ramRanking }
   @ObservedObject var model: StateModel
   let i: Int
   var r: Reading { model.live }
@@ -110,51 +108,66 @@ struct MetricCard: View {
       HStack {
         Heading(i: i)
         Spacer()
-        Text(
-          i == 0
-            ? processorTitle
-            : i == 1 ? number(r.used, 1) + " / " + number(totalRAM) + " GB" : r.fanText
-        ).foregroundStyle(.secondary).font(.caption)
-      }
-      HStack(alignment: .firstTextBaseline, spacing: 5) {
-        Text(r.value(i)).font(.system(size: 20, weight: .semibold, design: .rounded))
-        Text(i == 0 ? "in uso" : i == 1 ? "in uso" : "rpm").foregroundStyle(.secondary)
-        Spacer()
-        Text(i == 0 ? degrees(r.temp) : i == 1 ? r.pressureText : "Max " + number(r.limit) + " rpm")
-          .foregroundStyle(.secondary).font(.caption)
-      }
-      if i < 2 {
-        GeometryReader { g in
-          ZStack(alignment: .leading) {
-            Capsule().fill(hues[i].opacity(0.15))
-            Capsule().fill(hues[i]).frame(
-              width: g.size.width * (r.values[i].isFinite ? max(0, min(1, r.values[i] / 100)) : 0))
-          }
-        }.frame(height: 6)
-      }
-      Spark(samples: model.history, i: i, large: true).frame(height: i == 2 ? 42 : 62)
-      if i == 0 {
-        HStack(spacing: 4) {
-          Text("\(r.cores.count) core").font(.caption2).foregroundStyle(.secondary)
-          ForEach(r.cores.indices, id: \.self) { k in
-            GeometryReader { g in
-              ZStack(alignment: .leading) {
-                Capsule().fill(hues[0].opacity(0.14))
-                Capsule().fill(hues[0]).frame(width: g.size.width * r.cores[k] / 100)
-              }
-            }.frame(height: 4).help("Core \(k+1) · " + number(r.cores[k]) + "%")
-          }
+        if i < 2 {
+          Text(i == 0 ? processorTitle : number(r.used, 1) + " / " + number(totalRAM) + " GB").font(
+            .caption
+          ).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+          Spacer(minLength: 0)
+          Picker("Dettaglio", selection: i == 0 ? $cpuRanking : $ramRanking) {
+            Text("Grafico").tag(false)
+            Text("App").tag(true)
+          }.labelsHidden().pickerStyle(.segmented).controlSize(.small).frame(width: 128)
+        } else {
+          Text(r.fanText).foregroundStyle(.secondary).font(.caption)
         }
-      } else if i == 1 {
-        HStack {
-          Text("Cablata " + number(r.wired, 1) + " GB")
-          Spacer()
-          Text("Compressa " + number(r.compressed, 1) + " GB")
-          Spacer()
-          Text("Swap " + number(r.swap, 1) + " GB")
-        }.font(.caption2).foregroundStyle(.secondary).help("Cablata " + number(r.wired, 1) + " GB")
+      }
+      if ranking {
+        if presented { ResourceList(memory: i == 1) } else { Color.clear.frame(height: 106) }
       } else {
-        FanControls(fan: model.fan, r: r)
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+          Text(r.value(i)).font(.system(size: 20, weight: .semibold, design: .rounded))
+          Text(i == 0 ? "in uso" : i == 1 ? "in uso" : "rpm").foregroundStyle(.secondary)
+          Spacer()
+          Text(
+            i == 0 ? degrees(r.temp) : i == 1 ? r.pressureText : "Max " + number(r.limit) + " rpm"
+          )
+          .foregroundStyle(.secondary).font(.caption)
+        }
+        if i < 2 {
+          GeometryReader { g in
+            ZStack(alignment: .leading) {
+              Capsule().fill(hues[i].opacity(0.15))
+              Capsule().fill(hues[i]).frame(
+                width: g.size.width * (r.values[i].isFinite ? max(0, min(1, r.values[i] / 100)) : 0)
+              )
+            }
+          }.frame(height: 6)
+        }
+        Spark(samples: model.history, i: i, large: true).frame(height: i == 2 ? 42 : 62)
+        if i == 0 {
+          HStack(spacing: 4) {
+            Text("\(r.cores.count) core").font(.caption2).foregroundStyle(.secondary)
+            ForEach(r.cores.indices, id: \.self) { k in
+              GeometryReader { g in
+                ZStack(alignment: .leading) {
+                  Capsule().fill(hues[0].opacity(0.14))
+                  Capsule().fill(hues[0]).frame(width: g.size.width * r.cores[k] / 100)
+                }
+              }.frame(height: 4).help("Core \(k+1) · " + number(r.cores[k]) + "%")
+            }
+          }
+        } else if i == 1 {
+          HStack {
+            Text("Cablata " + number(r.wired, 1) + " GB")
+            Spacer()
+            Text("Compressa " + number(r.compressed, 1) + " GB")
+            Spacer()
+            Text("Swap " + number(r.swap, 1) + " GB")
+          }.font(.caption2).foregroundStyle(.secondary).help(
+            "Cablata " + number(r.wired, 1) + " GB")
+        } else {
+          FanControls(fan: model.fan, r: r)
+        }
       }
     }.card()
   }
@@ -220,7 +233,7 @@ struct Panel: View {
         }
         if !state.compact {
           if model.selected < 3 {
-            MetricCard(model: model, i: model.selected)
+            MetricCard(presented: state.presented, model: model, i: model.selected)
           } else {
             VStack(alignment: .leading, spacing: 9) {
               HStack {
