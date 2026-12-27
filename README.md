@@ -12,6 +12,8 @@ Cinque barre in una sola app gratuita per macOS 14 o successivo. Un unico DMG pe
 2. Apri il DMG, trascina Alto Suite in Applicazioni ed espelli il disco.
 3. Al primo avvio scegli *Apri Alto Suite*. La donazione è facoltativa. Attiva le barre che ti servono. Scegli per ognuna Estesa, Media o Solo icona. Per spostarle tieni premuto ⌘ mentre trascini.
 
+Quando apri una barra, il pannello precedente si chiude. Usa la puntina per tenerlo aperto. Puoi fissare più pannelli contemporaneamente.
+
 L’icona a griglia nei pannelli riapre Alto Suite. Da qui puoi gestire l’avvio al login e gli aggiornamenti automatici, attivi di default. In **Autorizzazioni** puoi verificare anche le notifiche e il servizio della ventola. Gli avvisi sulle quote si attivano in TokenBar. La suite segue la lingua di macOS e supporta italiano, inglese, francese e tedesco.
 
 ## Le cinque barre
